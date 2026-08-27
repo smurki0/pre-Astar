@@ -569,7 +569,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                             <FormControl>
                               <Input
                                 type="tel"
-                                placeholder="+966 5XX XXX XXXX"
+                                placeholder="+20 XXX XXX XXXX"
                                 className="rounded-lg"
                                 {...field}
                               />
