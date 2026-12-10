@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
-import { getSiteOrigin, getSeoSettings } from "@/lib/seo";
+import { getSiteOrigin, getSeoSettings, isLocalOrigin } from "@/lib/seo";
 import Script from "next/script";
 
 // Google Analytics (GA4). Rendered here in the root layout so EVERY visitor
@@ -130,7 +130,10 @@ export async function generateMetadata(): Promise<Metadata> {
     ? s.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean)
     : (baseMetadata.keywords as string[]);
   const ogImage = pick(s.og_image) || pick(s.twitter_image) || pick(s.business_logo);
-  const canonical = pick(s.canonical_url) || origin;
+  const canonicalSetting = pick(s.canonical_url);
+  // Never publish a localhost canonical: it makes Google drop every page.
+  const canonical =
+    canonicalSetting && !isLocalOrigin(canonicalSetting) ? canonicalSetting : origin;
 
   const robotsIndex = (s.robots_index || "index, follow").includes("noindex")
     ? { index: false, follow: false }
