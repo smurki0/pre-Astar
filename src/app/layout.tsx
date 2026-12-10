@@ -34,6 +34,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const GOOGLE_SITE_VERIFICATION =
+  "9d5JpUKdKQOg0R89aT6hLsMkeH6R8qquiBykRdlEQY4";
+
 const baseMetadata: Metadata = {
   title: {
     default: "Astar | استآر - أزياء محتشمة عصرية",
@@ -72,7 +75,7 @@ const baseMetadata: Metadata = {
     creator: "@astar_fashion",
   },
   verification: {
-    google: "google-site-verification-code",
+    google: GOOGLE_SITE_VERIFICATION,
   },
   alternates: {
     canonical: "https://astar.com",
@@ -161,7 +164,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ...(ogImage ? { images: [ogImage] } : {}),
     },
     verification: {
-      google: pick(s.google_site_verification),
+      google: pick(s.google_site_verification) || GOOGLE_SITE_VERIFICATION,
       yandex: pick(s.yandex_verification),
       other: pick(s.bing_webmaster_verification)
         ? { "msvalidate.01": s.bing_webmaster_verification }
