@@ -14,15 +14,20 @@ export const revalidate = 3600
  * query-param SPA, so every entry 404'd. This generates the REAL crawlable
  * `?view=` URLs the storefront actually serves.
  */
+// Next.js writes item.url into <loc> without XML escaping, so the `&` in
+// query strings (e.g. ?view=shop&category=x) produced invalid XML and Google
+// Search Console reported "Parsing error". Escape it here.
+const xmlLoc = (url: string) => url.replace(/&/g, '&amp;')
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await getSiteOrigin()
   const now = new Date()
 
   const entries: MetadataRoute.Sitemap = [
-    { url: buildStoreUrl(origin), lastModified: now, changeFrequency: 'daily', priority: 1.0 },
-    { url: buildStoreUrl(origin, 'shop'), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    { url: buildStoreUrl(origin, 'about'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
-    { url: buildStoreUrl(origin, 'contact'), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: xmlLoc(buildStoreUrl(origin)), lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+    { url: xmlLoc(buildStoreUrl(origin, 'shop')), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: xmlLoc(buildStoreUrl(origin, 'about')), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: xmlLoc(buildStoreUrl(origin, 'contact')), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
   ]
 
   try {
@@ -42,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const p of products) {
       entries.push({
-        url: buildStoreUrl(origin, 'product', { id: p.id }),
+        url: xmlLoc(buildStoreUrl(origin, 'product', { id: p.id })),
         lastModified: p.updatedAt,
         changeFrequency: 'weekly',
         priority: 0.8,
@@ -50,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const c of categories) {
       entries.push({
-        url: buildStoreUrl(origin, 'shop', { category: c.slug }),
+        url: xmlLoc(buildStoreUrl(origin, 'shop', { category: c.slug })),
         lastModified: c.updatedAt,
         changeFrequency: 'weekly',
         priority: 0.7,
