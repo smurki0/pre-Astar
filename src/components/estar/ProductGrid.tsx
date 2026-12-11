@@ -37,7 +37,7 @@ interface ProductGridProps {
   filters?: FilterState
   searchQuery?: string
   gridView?: 'grid' | 'list'
-  onProductClick?: (id: string) => void
+  onProductClick?: (slug: string) => void
   className?: string
 }
 
@@ -512,7 +512,7 @@ export function ProductGrid({
       <ProductCard
         key={product.id}
         product={product}
-        onClick={() => onProductClick?.(product.id)}
+        onClick={() => onProductClick?.(product.slug)}
         onAddToCart={() => handleAddToCart(product)}
         onAddToWishlist={() => handleToggleWishlist(product)}
         onToggleCompare={() => handleToggleCompare(product)}

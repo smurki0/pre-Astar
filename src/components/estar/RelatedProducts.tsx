@@ -267,8 +267,9 @@ export function RelatedProducts({
     }
   }
 
-  const navigateToProduct = (productId: string) => {
-    router.push(`/?view=product&id=${productId}`)
+  const navigateToProduct = (product: { id: string; slug: string }) => {
+    // Real server-rendered product page (indexable URL).
+    router.push(`/product/${product.slug}`)
   }
 
   // Don't render if disabled
@@ -303,7 +304,7 @@ export function RelatedProducts({
                 <ProductCardSimple
                   key={product.id}
                   product={product}
-                  onClick={() => navigateToProduct(product.id)}
+                  onClick={() => navigateToProduct(product)}
                   onAddToCart={() => handleAddToCart(product)}
                   onToggleWishlist={() => handleToggleWishlist(product)}
                   isInWishlist={isInWishlist(product.id)}

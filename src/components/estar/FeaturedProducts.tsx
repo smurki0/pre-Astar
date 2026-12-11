@@ -17,6 +17,7 @@ interface FeaturedProductsProps {
 
 interface ProductResponse {
   id: string;
+  slug: string;
   nameEn: string;
   nameAr: string;
   price: number;
@@ -120,7 +121,7 @@ export function FeaturedProducts({
                 <ProductCardSkeleton key={i} />
               ))
             : products.map((product) => (
-                <Link key={product.id} href={`/?view=product&id=${product.id}`}>
+                <Link key={product.id} href={`/product/${product.slug}`}>
                   <ProductCard
                     product={product as unknown as Product}
                     onAddToCart={handleAddToCart}

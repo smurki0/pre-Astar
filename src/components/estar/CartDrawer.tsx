@@ -127,7 +127,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                         {/* Product Details */}
                         <div className="flex-1 min-w-0">
                           <Link
-                            href={`/?view=product&id=${item.product.id}`}
+                            href={`/product/${item.product.slug}`}
                             onClick={() => onOpenChange(false)}
                             className="font-medium text-foreground hover:text-primary transition-colors line-clamp-1"
                           >

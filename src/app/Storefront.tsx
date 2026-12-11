@@ -271,6 +271,8 @@ function ShopPage({
   setGridView: React.Dispatch<React.SetStateAction<'grid' | 'list'>>
   categoryParam?: string | null
 }) {
+  const router = useRouter()
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Breadcrumb */}
@@ -334,7 +336,7 @@ function ShopPage({
             filters={filters} 
             searchQuery={searchQuery}
             gridView={gridView}
-            onProductClick={(id) => navigateTo('product', { id })}
+            onProductClick={(slug) => router.push(`/product/${slug}`)}
           />
         </div>
       </div>
