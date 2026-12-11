@@ -558,8 +558,36 @@ html[data-winter='true'] body::before {
   background:
     radial-gradient(38rem 30rem at 12% 6%, rgba(156, 199, 193, 0.3), transparent 62%),
     radial-gradient(34rem 28rem at 88% 16%, rgba(183, 207, 224, 0.26), transparent 64%),
-    radial-gradient(32rem 26rem at 50% 104%, rgba(120, 160, 150, 0.2), transparent 66%);
+    radial-gradient(32rem 26rem at 50% 104%, rgba(120, 160, 150, 0.2), transparent 66%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.16), transparent 22%, transparent 78%, rgba(120, 160, 150, 0.14));
+  opacity: var(--winter-glow-opacity, 0.8);
   animation: winter-glow 34s ease-in-out infinite alternate;
+}
+
+/* Glow strength, set from the admin winter tab. */
+html[data-winter='true'][data-winter-glow='soft'] {
+  --winter-glow-opacity: 0.45;
+}
+
+html[data-winter='true'][data-winter-glow='medium'] {
+  --winter-glow-opacity: 0.8;
+}
+
+html[data-winter='true'][data-winter-glow='strong'] {
+  --winter-glow-opacity: 1;
+}
+
+/* Fine frost grain over the page: gives the flat background a material. */
+html[data-winter='true'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
 }
 
 html[data-winter='true'].dark body::before {
@@ -572,11 +600,9 @@ html[data-winter='true'].dark body::before {
 @keyframes winter-glow {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.75;
   }
   100% {
     transform: translate3d(2%, -1.5%, 0) scale(1.06);
-    opacity: 1;
   }
 }
 

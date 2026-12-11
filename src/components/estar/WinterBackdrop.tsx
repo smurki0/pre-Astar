@@ -8,7 +8,7 @@ import { useSiteSettings } from '@/hooks/useSiteSettings'
  *
  * Layers, back to front:
  *   1. cool wash and two slow aurora glows
- *   2. ghost wordmarks (outlined, very low contrast)
+ *   2. one ghost wordmark lockup: the word, a hairline, the season word
  *   3. ghost shapes: soft drifts and thin rings
  *   4. falling snow, three speeds
  *   5. small twinkling frost sparks
@@ -24,6 +24,9 @@ export function WinterBackdrop() {
 
   const en = (settings.winter_ghost_text_en || 'ASTAR').trim() || 'ASTAR'
   const ar = (settings.winter_ghost_text_ar || 'شتاء').trim() || 'شتاء'
+  const showWordmark = settings.winter_wordmark_enabled !== 'false'
+  const wordmarkStyle = settings.winter_wordmark_style || 'outline'
+  const position = settings.winter_wordmark_position || 'left'
 
   // Fixed, deterministic snow so server and client markup always match.
   // The site-wide layer already adds snow, so the hero keeps a lighter set.
@@ -47,6 +50,24 @@ export function WinterBackdrop() {
     { x: '88%', y: '30%', s: 8, d: 3.2 },
   ]
 
+  // One lockup, one axis. The word, a hairline, the season word.
+  const lockupPosition =
+    position === 'center'
+      ? 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center items-center'
+      : position === 'right'
+        ? 'right-5 md:right-10 top-1/2 -translate-y-1/2 text-right items-end'
+        : 'left-5 md:left-10 top-1/2 -translate-y-1/2 text-left items-start'
+
+  const wordClass =
+    wordmarkStyle === 'filled'
+      ? 'text-white/[0.07]'
+      : wordmarkStyle === 'soft'
+        ? 'text-white/[0.05]'
+        : 'text-transparent'
+
+  const wordStroke =
+    wordmarkStyle === 'outline' ? { WebkitTextStroke: '1px rgba(255,255,255,0.16)' } : undefined
+
   return (
     <div
       aria-hidden="true"
@@ -57,19 +78,25 @@ export function WinterBackdrop() {
       <div className="absolute -left-40 top-0 h-[34rem] w-[34rem] rounded-full bg-[#9CC7C1]/20 blur-3xl animate-[winter-aurora_26s_ease-in-out_infinite_alternate] motion-reduce:animate-none" />
       <div className="absolute -right-32 bottom-[-6rem] h-[30rem] w-[30rem] rounded-full bg-[#B7CFE0]/20 blur-3xl animate-[winter-aurora_32s_ease-in-out_infinite_alternate-reverse] motion-reduce:animate-none" />
 
-      {/* 2. Ghost wordmarks: outline only, half cut at the edges */}
-      <span
-        className="absolute -left-10 -top-6 rotate-[-7deg] text-[18vw] font-black leading-none tracking-[0.16em] text-transparent animate-[winter-drift_44s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
-        style={{ WebkitTextStroke: '1px rgba(255,255,255,0.10)' }}
-      >
-        {en}
-      </span>
-      <span className="absolute -right-10 bottom-[-3vw] rotate-[5deg] text-[16vw] font-black leading-none tracking-[0.2em] text-white/[0.03]">
-        {en}
-      </span>
-      <span className="absolute left-1/3 top-1/2 -translate-y-1/2 rotate-[-13deg] text-[10vw] font-light leading-none tracking-[0.42em] text-white/[0.08]">
-        {ar}
-      </span>
+      {/* 2. Ghost wordmark lockup */}
+      {showWordmark && (
+        <div
+          className={`absolute flex max-w-[62%] flex-col gap-3 md:max-w-[46%] ${lockupPosition}`}
+        >
+          <span
+            className={`block whitespace-nowrap font-black leading-[0.85] tracking-[0.12em] ${wordClass} text-[15vw] md:text-[8.5vw]`}
+            style={wordStroke}
+          >
+            {en}
+          </span>
+          <span className="flex items-center gap-3">
+            <span className="h-px w-8 bg-white/25 md:w-12" />
+            <span className="text-[10px] font-light tracking-[0.45em] text-white/45 md:text-xs">
+              {ar}
+            </span>
+          </span>
+        </div>
+      )}
 
       {/* 3. Ghost shapes: drifts and thin rings */}
       <div className="absolute -left-24 top-1/4 h-[26rem] w-[26rem] rounded-full bg-white/[0.05] blur-3xl" />

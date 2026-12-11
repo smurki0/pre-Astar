@@ -64,10 +64,18 @@ interface SiteSettings {
   announcement_text_en: string
   announcement_enabled: string
 
-  // Winter theme (hero decorations)
+  // Winter theme
   winter_theme_enabled: string
   winter_ghost_text_ar: string
   winter_ghost_text_en: string
+  winter_snow_enabled: string
+  winter_snow_density: string
+  winter_glow_enabled: string
+  winter_glow_intensity: string
+  winter_wordmark_enabled: string
+  winter_wordmark_position: string
+  winter_wordmark_style: string
+  winter_accent_color: string
   
   // Visual Identity
   primary_color: string
@@ -214,6 +222,14 @@ const defaultSettings: SiteSettings = {
   winter_theme_enabled: 'false',
   winter_ghost_text_ar: 'شتاء',
   winter_ghost_text_en: 'ASTAR',
+  winter_snow_enabled: 'true',
+  winter_snow_density: 'normal',
+  winter_glow_enabled: 'true',
+  winter_glow_intensity: 'medium',
+  winter_wordmark_enabled: 'true',
+  winter_wordmark_position: 'left',
+  winter_wordmark_style: 'outline',
+  winter_accent_color: '',
 
   // Visual Identity
   primary_color: '#C4A4A4',
@@ -322,14 +338,39 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
   // next-themes rewrites the class list when the light/dark theme changes.
   React.useEffect(() => {
     if (typeof document === 'undefined') return
+    const root = document.documentElement
     const isAdmin =
       new URLSearchParams(window.location.search).get('view') === 'admin'
-    if (settings.winter_theme_enabled === 'true' && !isAdmin) {
-      document.documentElement.setAttribute('data-winter', 'true')
+    const on = settings.winter_theme_enabled === 'true' && !isAdmin
+
+    if (on) {
+      root.setAttribute('data-winter', 'true')
     } else {
-      document.documentElement.removeAttribute('data-winter')
+      root.removeAttribute('data-winter')
     }
-  }, [settings.winter_theme_enabled])
+
+    // Background glow: on/off and strength, read by globals.css.
+    if (on && settings.winter_glow_enabled !== 'false') {
+      root.setAttribute('data-winter-glow', settings.winter_glow_intensity || 'medium')
+    } else {
+      root.removeAttribute('data-winter-glow')
+    }
+
+    // Season accent colour. Inline styles beat the stylesheet, so the override
+    // is written with `important` to win over the winter palette.
+    const accent = (settings.winter_accent_color || '').trim()
+    const accentVars = ['--primary', '--ring', '--accent', '--sidebar-primary']
+    if (on && /^#[0-9a-f]{6}$/i.test(accent)) {
+      accentVars.forEach((name) => root.style.setProperty(name, accent, 'important'))
+    } else {
+      accentVars.forEach((name) => root.style.removeProperty(name))
+    }
+  }, [
+    settings.winter_theme_enabled,
+    settings.winter_glow_enabled,
+    settings.winter_glow_intensity,
+    settings.winter_accent_color,
+  ])
 
   React.useEffect(() => {
     fetchSettings()

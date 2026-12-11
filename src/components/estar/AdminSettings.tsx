@@ -129,6 +129,14 @@ const defaultSettings: SiteSettings = {
   winter_theme_enabled: 'false',
   winter_ghost_text_ar: 'شتاء',
   winter_ghost_text_en: 'ASTAR',
+  winter_snow_enabled: 'true',
+  winter_snow_density: 'normal',
+  winter_glow_enabled: 'true',
+  winter_glow_intensity: 'medium',
+  winter_wordmark_enabled: 'true',
+  winter_wordmark_position: 'left',
+  winter_wordmark_style: 'outline',
+  winter_accent_color: '',
 
   // Visual Identity
   primary_color: '#C4A4A4',
@@ -1364,7 +1372,7 @@ export function AdminSettings() {
                 <CardHeader>
                   <CardTitle>الثيم الشتوي</CardTitle>
                   <CardDescription>
-                    زخرفة هادئة لخلفية الهيرو: كلمات شبحية وأشكال خفيفة. تعمل مع الوضع الفاتح والداكن.
+                    ثيم موسم كامل: لوحة ألوان، ثلج على كل الصفحات، توهج خلفي، وكلمة شبحية في الهيرو. يعمل مع الوضع الفاتح والداكن.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
@@ -1372,13 +1380,144 @@ export function AdminSettings() {
                     <div>
                       <p className="font-medium">تشغيل الثيم الشتوي</p>
                       <p className="text-sm text-muted-foreground">
-                        يظهر في خلفية الهيرو فقط. أوقفه وقتما تريد.
+                        المفتاح الرئيسي. إيقافه يخفي كل تأثيرات الموسم.
                       </p>
                     </div>
                     <Switch
                       checked={settings.winter_theme_enabled === 'true'}
                       onCheckedChange={(checked) =>
                         updateSetting('winter_theme_enabled', checked ? 'true' : 'false')
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>لون الموسم (اختياري)</Label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        type="color"
+                        aria-label="لون الموسم"
+                        value={
+                          /^#[0-9a-f]{6}$/i.test(settings.winter_accent_color || '')
+                            ? settings.winter_accent_color
+                            : '#66857d'
+                        }
+                        onChange={(e) => updateSetting('winter_accent_color', e.target.value)}
+                        className="h-10 w-14 cursor-pointer rounded-md border border-border bg-transparent"
+                      />
+                      <Input
+                        value={settings.winter_accent_color}
+                        onChange={(e) => updateSetting('winter_accent_color', e.target.value)}
+                        placeholder="#66857d"
+                        dir="ltr"
+                        className="max-w-[10rem]"
+                      />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => updateSetting('winter_accent_color', '')}
+                      >
+                        اللون الافتراضي
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      يغيّر لون الأزرار والروابط. اتركه فارغًا لباليت الشتاء الجاهزة.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>تساقط الثلج</CardTitle>
+                  <CardDescription>طبقة ثلج فوق كل صفحات المتجر، وليس الهيرو فقط.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-4">
+                    <div>
+                      <p className="font-medium">إظهار الثلج</p>
+                      <p className="text-sm text-muted-foreground">أوقفه إذا كان يشتت الزوار.</p>
+                    </div>
+                    <Switch
+                      checked={settings.winter_snow_enabled !== 'false'}
+                      onCheckedChange={(checked) =>
+                        updateSetting('winter_snow_enabled', checked ? 'true' : 'false')
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>كثافة الثلج</Label>
+                    <Select
+                      value={settings.winter_snow_density || 'normal'}
+                      onValueChange={(v) => updateSetting('winter_snow_density', v)}
+                    >
+                      <SelectTrigger className="max-w-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="light">خفيف (14 ندفة)</SelectItem>
+                        <SelectItem value="normal">متوسط (28 ندفة)</SelectItem>
+                        <SelectItem value="heavy">كثيف (44 ندفة)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>خلفية الصفحة والتوهج</CardTitle>
+                  <CardDescription>هالات ضوء باردة وحبيبات صقيع خفيفة خلف المحتوى في كل الصفحات.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-4">
+                    <div>
+                      <p className="font-medium">إظهار التوهج</p>
+                      <p className="text-sm text-muted-foreground">ثلاث هالات تتحرك ببطء خلف المحتوى.</p>
+                    </div>
+                    <Switch
+                      checked={settings.winter_glow_enabled !== 'false'}
+                      onCheckedChange={(checked) =>
+                        updateSetting('winter_glow_enabled', checked ? 'true' : 'false')
+                      }
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>قوة التوهج</Label>
+                    <Select
+                      value={settings.winter_glow_intensity || 'medium'}
+                      onValueChange={(v) => updateSetting('winter_glow_intensity', v)}
+                    >
+                      <SelectTrigger className="max-w-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="soft">هادئ</SelectItem>
+                        <SelectItem value="medium">متوسط</SelectItem>
+                        <SelectItem value="strong">قوي</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>الكلمة الشبحية في الهيرو</CardTitle>
+                  <CardDescription>كلمة كبيرة شفافة مع خط رفيع وكلمة الموسم تحتها.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-4">
+                    <div>
+                      <p className="font-medium">إظهار الكلمة</p>
+                      <p className="text-sm text-muted-foreground">أخفها إذا أردت هيرو أنظف.</p>
+                    </div>
+                    <Switch
+                      checked={settings.winter_wordmark_enabled !== 'false'}
+                      onCheckedChange={(checked) =>
+                        updateSetting('winter_wordmark_enabled', checked ? 'true' : 'false')
                       }
                     />
                   </div>
@@ -1401,21 +1540,82 @@ export function AdminSettings() {
                         dir="ltr"
                       />
                     </div>
+                    <div className="space-y-2">
+                      <Label>المكان</Label>
+                      <Select
+                        value={settings.winter_wordmark_position || 'left'}
+                        onValueChange={(v) => updateSetting('winter_wordmark_position', v)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="left">يسار</SelectItem>
+                          <SelectItem value="center">وسط</SelectItem>
+                          <SelectItem value="right">يمين</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>الشكل</Label>
+                      <Select
+                        value={settings.winter_wordmark_style || 'outline'}
+                        onValueChange={(v) => updateSetting('winter_wordmark_style', v)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="outline">إطار فقط</SelectItem>
+                          <SelectItem value="filled">تعبئة خفيفة</SelectItem>
+                          <SelectItem value="soft">شفاف جدًا</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
 
                   <div className="space-y-2">
                     <Label>معاينة</Label>
-                    <div className="relative h-40 overflow-hidden rounded-lg bg-gradient-to-br from-slate-700 to-slate-900">
-                      <span className="absolute -left-2 top-2 rotate-[-8deg] text-5xl font-black tracking-[0.2em] text-white/10">
-                        {settings.winter_ghost_text_en || 'ASTAR'}
-                      </span>
-                      <span className="absolute bottom-3 right-4 rotate-[6deg] text-3xl font-light tracking-[0.35em] text-white/10">
-                        {settings.winter_ghost_text_ar || 'شتاء'}
-                      </span>
+                    <div className="relative h-44 overflow-hidden rounded-lg bg-gradient-to-br from-slate-700 to-slate-900">
                       <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full border border-white/10" />
                       <div className="absolute left-10 top-10 h-3 w-3 rounded-full bg-white/30" />
                       <div className="absolute left-1/2 bottom-8 h-2 w-2 rounded-full bg-white/25" />
-                      <p className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs text-white/60">
+                      {settings.winter_wordmark_enabled !== 'false' && (
+                        <div
+                          className={`absolute top-1/2 flex max-w-[70%] -translate-y-1/2 flex-col gap-2 ${
+                            settings.winter_wordmark_position === 'center'
+                              ? 'left-1/2 -translate-x-1/2 items-center text-center'
+                              : settings.winter_wordmark_position === 'right'
+                                ? 'right-4 items-end text-right'
+                                : 'left-4 items-start text-left'
+                          }`}
+                        >
+                          <span
+                            className={`whitespace-nowrap text-3xl font-black tracking-[0.12em] ${
+                              settings.winter_wordmark_style === 'filled'
+                                ? 'text-white/10'
+                                : settings.winter_wordmark_style === 'soft'
+                                  ? 'text-white/[0.06]'
+                                  : 'text-transparent'
+                            }`}
+                            style={
+                              settings.winter_wordmark_style === 'outline' ||
+                              !settings.winter_wordmark_style
+                                ? { WebkitTextStroke: '1px rgba(255,255,255,0.2)' }
+                                : undefined
+                            }
+                          >
+                            {settings.winter_ghost_text_en || 'ASTAR'}
+                          </span>
+                          <span className="flex items-center gap-2">
+                            <span className="h-px w-6 bg-white/30" />
+                            <span className="text-[10px] tracking-[0.4em] text-white/50">
+                              {settings.winter_ghost_text_ar || 'شتاء'}
+                            </span>
+                          </span>
+                        </div>
+                      )}
+                      <p className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-white/60">
                         {settings.winter_theme_enabled === 'true' ? 'مفعّل' : 'متوقف'}
                       </p>
                     </div>

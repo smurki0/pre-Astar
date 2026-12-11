@@ -20,14 +20,18 @@ export function WinterSnow() {
   React.useEffect(() => setMounted(true), [])
 
   const enabled = settings.winter_theme_enabled === 'true'
+  const snowOn = settings.winter_snow_enabled !== 'false'
+  const density = settings.winter_snow_density || 'normal'
   const isAdmin =
     mounted &&
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('view') === 'admin'
 
-  if (!mounted || !enabled || isAdmin) return null
+  if (!mounted || !enabled || !snowOn || isAdmin) return null
 
-  const flakes = Array.from({ length: 28 }, (_, i) => {
+  const count = density === 'light' ? 14 : density === 'heavy' ? 44 : 28
+
+  const flakes = Array.from({ length: count }, (_, i) => {
     const seed = (i * 53) % 97
     return {
       left: `${(i * 3.7 + (seed % 11)) % 100}%`,

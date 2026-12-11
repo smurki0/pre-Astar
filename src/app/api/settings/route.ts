@@ -23,6 +23,14 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   winter_theme_enabled: { value: 'false', type: 'boolean' },
   winter_ghost_text_ar: { value: 'شتاء', type: 'text' },
   winter_ghost_text_en: { value: 'ASTAR', type: 'text' },
+  winter_snow_enabled: { value: 'true', type: 'boolean' },
+  winter_snow_density: { value: 'normal', type: 'text' },
+  winter_glow_enabled: { value: 'true', type: 'boolean' },
+  winter_glow_intensity: { value: 'medium', type: 'text' },
+  winter_wordmark_enabled: { value: 'true', type: 'boolean' },
+  winter_wordmark_position: { value: 'left', type: 'text' },
+  winter_wordmark_style: { value: 'outline', type: 'text' },
+  winter_accent_color: { value: '', type: 'text' },
 
   // Visual Identity
   primary_color: { value: '#C4A4A4', type: 'text' },
