@@ -21,6 +21,11 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   price_format: { value: '#,###.## ج.م', type: 'text' },
   timezone: { value: 'Asia/Riyadh', type: 'text' },
   
+  // Winter theme
+  winter_theme_enabled: { value: 'false', type: 'boolean' },
+  winter_ghost_text_ar: { value: 'شتاء', type: 'text' },
+  winter_ghost_text_en: { value: 'ASTAR', type: 'text' },
+
   // Visual Identity
   primary_color: { value: '#C4A4A4', type: 'text' },
   secondary_color: { value: '#9B6B6B', type: 'text' },

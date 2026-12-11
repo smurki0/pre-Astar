@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { useLanguage } from '@/lib/i18n';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { WinterBackdrop } from './WinterBackdrop'
 
 interface Banner {
   id: string;
@@ -205,6 +206,7 @@ export function HeroSection() {
         )}
         
         {!heroImage && <div className="absolute inset-0 bg-black/30" />}
+        <WinterBackdrop />
         <div className="relative h-full flex items-center">
           <div className="container px-4 md:px-8 lg:px-16">
             <div className="max-w-xl space-y-4 md:space-y-6 text-white">
@@ -265,6 +267,8 @@ export function HeroSection() {
                   <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
                 </div>
+
+                <WinterBackdrop />
 
                 {/* Content */}
                 <div className="relative h-full flex items-center">

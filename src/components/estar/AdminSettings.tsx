@@ -57,6 +57,7 @@ import { dispatchSettingsUpdate } from '@/hooks/useSiteSettings'
 import {
   Settings,
   Palette,
+  Snowflake,
   Home,
   Store,
   CreditCard,
@@ -124,6 +125,11 @@ const defaultSettings: SiteSettings = {
   price_format: '#,###.## ج.م',
   timezone: 'Asia/Riyadh',
   
+  // Winter theme
+  winter_theme_enabled: 'false',
+  winter_ghost_text_ar: 'شتاء',
+  winter_ghost_text_en: 'ASTAR',
+
   // Visual Identity
   primary_color: '#C4A4A4',
   secondary_color: '#9B6B6B',
@@ -924,6 +930,7 @@ export function AdminSettings() {
   const tabs = [
     { id: 'general', label: 'عام', icon: Settings },
     { id: 'visual', label: 'الهوية البصرية', icon: Palette },
+    { id: 'winter', label: 'الثيم الشتوي', icon: Snowflake },
     { id: 'homepage', label: 'الصفحة الرئيسية', icon: Home },
     { id: 'store', label: 'المتجر', icon: Store },
     { id: 'payment', label: 'الدفع', icon: CreditCard },
@@ -1343,6 +1350,74 @@ export function AdminSettings() {
                           <SelectItem value="18">كبير (18px)</SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* ==================== WINTER THEME ==================== */}
+          {activeTab === 'winter' && (
+            <div className="grid gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>الثيم الشتوي</CardTitle>
+                  <CardDescription>
+                    زخرفة هادئة لخلفية الهيرو: كلمات شبحية وأشكال خفيفة. تعمل مع الوضع الفاتح والداكن.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-4">
+                    <div>
+                      <p className="font-medium">تشغيل الثيم الشتوي</p>
+                      <p className="text-sm text-muted-foreground">
+                        يظهر في خلفية الهيرو فقط. أوقفه وقتما تريد.
+                      </p>
+                    </div>
+                    <Switch
+                      checked={settings.winter_theme_enabled === 'true'}
+                      onCheckedChange={(checked) =>
+                        updateSetting('winter_theme_enabled', checked ? 'true' : 'false')
+                      }
+                    />
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label>الكلمة الشبحية (عربي)</Label>
+                      <Input
+                        value={settings.winter_ghost_text_ar}
+                        onChange={(e) => updateSetting('winter_ghost_text_ar', e.target.value)}
+                        placeholder="شتاء"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>الكلمة الشبحية (إنجليزي)</Label>
+                      <Input
+                        value={settings.winter_ghost_text_en}
+                        onChange={(e) => updateSetting('winter_ghost_text_en', e.target.value)}
+                        placeholder="ASTAR"
+                        dir="ltr"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>معاينة</Label>
+                    <div className="relative h-40 overflow-hidden rounded-lg bg-gradient-to-br from-slate-700 to-slate-900">
+                      <span className="absolute -left-2 top-2 rotate-[-8deg] text-5xl font-black tracking-[0.2em] text-white/10">
+                        {settings.winter_ghost_text_en || 'ASTAR'}
+                      </span>
+                      <span className="absolute bottom-3 right-4 rotate-[6deg] text-3xl font-light tracking-[0.35em] text-white/10">
+                        {settings.winter_ghost_text_ar || 'شتاء'}
+                      </span>
+                      <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full border border-white/10" />
+                      <div className="absolute left-10 top-10 h-3 w-3 rounded-full bg-white/30" />
+                      <div className="absolute left-1/2 bottom-8 h-2 w-2 rounded-full bg-white/25" />
+                      <p className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs text-white/60">
+                        {settings.winter_theme_enabled === 'true' ? 'مفعّل' : 'متوقف'}
+                      </p>
                     </div>
                   </div>
                 </CardContent>

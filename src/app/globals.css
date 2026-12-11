@@ -411,3 +411,14 @@
     transform: none !important;
   }
 }
+
+/* Winter theme: slow drift for the ghost snow dots in the hero. */
+@keyframes winter-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(6px, -10px, 0);
+  }
+}

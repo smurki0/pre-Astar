@@ -63,6 +63,11 @@ interface SiteSettings {
   announcement_text_ar: string
   announcement_text_en: string
   announcement_enabled: string
+
+  // Winter theme (hero decorations)
+  winter_theme_enabled: string
+  winter_ghost_text_ar: string
+  winter_ghost_text_en: string
   
   // Visual Identity
   primary_color: string
@@ -205,6 +210,11 @@ const defaultSettings: SiteSettings = {
   announcement_text_en: 'Free shipping on orders over 2000 EGP',
   announcement_enabled: 'true',
   
+  // Winter theme (off unless the admin turns it on)
+  winter_theme_enabled: 'false',
+  winter_ghost_text_ar: 'شتاء',
+  winter_ghost_text_en: 'ASTAR',
+
   // Visual Identity
   primary_color: '#C4A4A4',
   secondary_color: '#9B6B6B',
