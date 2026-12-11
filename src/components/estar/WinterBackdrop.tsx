@@ -51,12 +51,13 @@ export function WinterBackdrop() {
   ]
 
   // One lockup, one axis. The word, a hairline, the season word.
+  // It sits along the bottom edge, clear of the headline and the CTA.
   const lockupPosition =
     position === 'center'
-      ? 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center items-center'
+      ? 'justify-center pb-16 text-center items-center'
       : position === 'right'
-        ? 'right-5 md:right-10 top-1/2 -translate-y-1/2 text-right items-end'
-        : 'left-5 md:left-10 top-1/2 -translate-y-1/2 text-left items-start'
+        ? 'justify-end pr-5 md:pr-10 text-right items-end'
+        : 'justify-start pl-5 md:pl-10 text-left items-start'
 
   const wordClass =
     wordmarkStyle === 'filled'
@@ -81,20 +82,22 @@ export function WinterBackdrop() {
       {/* 2. Ghost wordmark lockup */}
       {showWordmark && (
         <div
-          className={`absolute flex max-w-[62%] flex-col gap-3 md:max-w-[46%] ${lockupPosition}`}
+          className={`absolute inset-x-0 bottom-7 flex md:bottom-9 ${lockupPosition}`}
         >
-          <span
-            className={`block whitespace-nowrap font-black leading-[0.85] tracking-[0.12em] ${wordClass} text-[15vw] md:text-[8.5vw]`}
-            style={wordStroke}
-          >
-            {en}
-          </span>
-          <span className="flex items-center gap-3">
-            <span className="h-px w-8 bg-white/25 md:w-12" />
-            <span className="text-[10px] font-light tracking-[0.45em] text-white/45 md:text-xs">
-              {ar}
+          <div className="flex max-w-[70%] flex-col gap-2 md:max-w-[45%]">
+            <span
+              className={`block whitespace-nowrap font-black leading-[0.85] tracking-[0.14em] ${wordClass} text-[11vw] md:text-[5vw]`}
+              style={wordStroke}
+            >
+              {en}
             </span>
-          </span>
+            <span className="flex items-center gap-3">
+              <span className="h-px w-8 bg-white/25 md:w-12" />
+              <span className="text-[10px] font-light tracking-[0.45em] text-white/45 md:text-xs">
+                {ar}
+              </span>
+            </span>
+          </div>
         </div>
       )}
 

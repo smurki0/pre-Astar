@@ -1582,16 +1582,17 @@ export function AdminSettings() {
                       <div className="absolute left-1/2 bottom-8 h-2 w-2 rounded-full bg-white/25" />
                       {settings.winter_wordmark_enabled !== 'false' && (
                         <div
-                          className={`absolute top-1/2 flex max-w-[70%] -translate-y-1/2 flex-col gap-2 ${
+                          className={`absolute inset-x-0 bottom-8 flex ${
                             settings.winter_wordmark_position === 'center'
-                              ? 'left-1/2 -translate-x-1/2 items-center text-center'
+                              ? 'justify-center pb-6'
                               : settings.winter_wordmark_position === 'right'
-                                ? 'right-4 items-end text-right'
-                                : 'left-4 items-start text-left'
+                                ? 'justify-end pr-4'
+                                : 'justify-start pl-4'
                           }`}
                         >
+                          <div className="flex flex-col gap-2">
                           <span
-                            className={`whitespace-nowrap text-3xl font-black tracking-[0.12em] ${
+                            className={`whitespace-nowrap text-3xl font-black tracking-[0.14em] ${
                               settings.winter_wordmark_style === 'filled'
                                 ? 'text-white/10'
                                 : settings.winter_wordmark_style === 'soft'
@@ -1613,6 +1614,7 @@ export function AdminSettings() {
                               {settings.winter_ghost_text_ar || 'شتاء'}
                             </span>
                           </span>
+                          </div>
                         </div>
                       )}
                       <p className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-white/60">
