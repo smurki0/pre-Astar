@@ -14,8 +14,23 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-// Cache each product page for 5 minutes.
+// Prerender every product page so its HTML is complete and inline, then
+// refresh it every 5 minutes. New products are rendered on first request.
+export const dynamic = 'force-static'
 export const revalidate = 300
+
+export async function generateStaticParams() {
+  try {
+    const products = await db.product.findMany({
+      where: { active: true },
+      select: { slug: true },
+      take: 5000,
+    })
+    return products.map((p) => ({ slug: p.slug }))
+  } catch {
+    return []
+  }
+}
 
 const getProduct = async (slug: string) => {
   return db.product.findUnique({
