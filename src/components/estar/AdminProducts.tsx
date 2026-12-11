@@ -764,10 +764,12 @@ export function AdminProducts() {
       const variants: { name: string; sku: string; color?: string; colorHex?: string; size?: string; quantity: number; available?: boolean }[] = []
       
       if (formData.colors.length > 0 && formData.sizes.length > 0) {
-        // Create variants for each color × size combination
-        formData.colors.forEach((color) => {
+        // Create variants for each color × size combination.
+        // The colour index keeps the SKU unique even when two colour names
+        // start with the same letters (e.g. "أزرق فاتح" / "أزرق غامق").
+        formData.colors.forEach((color, colorIndex) => {
           formData.sizes.forEach((size) => {
-            const variantSku = `${formData.sku}-${color.name.substring(0, 3).toUpperCase()}-${size.name}`
+            const variantSku = `${formData.sku}-C${colorIndex + 1}-${size.name}`
             variants.push({
               name: `${color.name} - ${size.name}`,
               sku: variantSku,
@@ -781,8 +783,8 @@ export function AdminProducts() {
         })
       } else if (formData.colors.length > 0) {
         // Only colors, no sizes
-        formData.colors.forEach((color) => {
-          const variantSku = `${formData.sku}-${color.name.substring(0, 3).toUpperCase()}`
+        formData.colors.forEach((color, colorIndex) => {
+          const variantSku = `${formData.sku}-C${colorIndex + 1}`
           variants.push({
             name: color.name,
             sku: variantSku,
@@ -854,7 +856,9 @@ export function AdminProducts() {
         featured: formData.featured,
         active: formData.active,
         images: taggedImages,
-        variants: variants.length > 0 ? variants : undefined,
+        // Always send the array, even when empty, so removing every colour or
+        // size in the form also clears them from the product.
+        variants,
       }
 
       const url = isEdit

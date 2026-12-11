@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Check, ChevronLeft, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react'
@@ -68,6 +68,22 @@ export function ProductDetail({ product }: ProductDetailProps) {
     product.variants.find((v) => v.color && v.size)?.size ?? null
   )
   const [quantity, setQuantity] = useState(1)
+
+  // Images that belong to the selected colour. Fallback order: the colour's own
+  // images, then the shared (untagged) images, then everything.
+  const gallery = useMemo(() => {
+    const all = product.images
+    if (!selectedColor) return all
+    const own = all.filter((img) => img.color === selectedColor)
+    if (own.length > 0) return own
+    const shared = all.filter((img) => !img.color)
+    return shared.length > 0 ? shared : all
+  }, [product.images, selectedColor])
+
+  // Keep the thumbnail index inside the new gallery when the colour changes.
+  useEffect(() => {
+    setSelectedImage((prev) => (prev < gallery.length ? prev : 0))
+  }, [gallery])
 
   const colors = useMemo(() => {
     const map = new Map<string, string>()
@@ -157,10 +173,10 @@ export function ProductDetail({ product }: ProductDetailProps) {
           {/* Gallery */}
           <div>
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary">
-              {product.images[selectedImage]?.url ? (
+              {gallery[selectedImage]?.url ? (
                 <Image
-                  src={product.images[selectedImage].url}
-                  alt={product.images[selectedImage].alt || product.nameAr}
+                  src={gallery[selectedImage].url}
+                  alt={gallery[selectedImage].alt || product.nameAr}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -168,9 +184,9 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 />
               ) : null}
             </div>
-            {product.images.length > 1 && (
+            {gallery.length > 1 && (
               <div className="mt-3 flex gap-3 overflow-x-auto">
-                {product.images.map((img, i) => (
+                {gallery.map((img, i) => (
                   <button
                     key={img.id}
                     type="button"
@@ -223,7 +239,10 @@ export function ProductDetail({ product }: ProductDetailProps) {
                     <button
                       key={name}
                       type="button"
-                      onClick={() => setSelectedColor(name)}
+                      onClick={() => {
+                        setSelectedColor(name)
+                        setSelectedImage(0)
+                      }}
                       title={name}
                       aria-label={name}
                       className={cn(
