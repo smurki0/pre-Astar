@@ -82,11 +82,12 @@ export function WinterBackdrop() {
       {/* 2. Ghost wordmark lockup */}
       {showWordmark && (
         <div
+          dir="ltr"
           className={`absolute inset-x-0 bottom-7 flex md:bottom-9 ${lockupPosition}`}
         >
-          <div className="flex max-w-[70%] flex-col gap-2 md:max-w-[45%]">
+          <div className="flex max-w-[80%] flex-col gap-2 md:max-w-[50%]">
             <span
-              className={`block whitespace-nowrap font-black leading-[0.85] tracking-[0.14em] ${wordClass} text-[11vw] md:text-[5vw]`}
+              className={`block whitespace-nowrap font-black leading-[0.85] tracking-[0.14em] ${wordClass} text-[9vw] md:text-[4.5vw]`}
               style={wordStroke}
             >
               {en}
