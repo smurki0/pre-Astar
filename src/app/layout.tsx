@@ -97,7 +97,12 @@ const baseMetadata: Metadata = {
 // rest of the time (professional cache-busting, no perf hit).
 const DEFAULT_FAVICON = "/favicon.svg";
 
-export const dynamic = "force-dynamic";
+// Pages are cached for 5 minutes instead of being forced dynamic on every
+// request. A forced-dynamic layout streamed product pages after the shell, so
+// their text landed in a hidden div that only JavaScript could place. Caching
+// lets the full HTML be sent at once, which crawlers can read without running
+// scripts. Admin SEO/settings changes still show up within 5 minutes.
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   let favicon = DEFAULT_FAVICON;

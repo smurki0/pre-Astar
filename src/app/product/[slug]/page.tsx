@@ -14,10 +14,7 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-// Render the full HTML for a slug on first request, then cache it for 5 minutes.
-// Static delivery keeps the page content inline in the HTML (not streamed later
-// into a hidden div), which is what crawlers and link previews read.
-export const dynamic = 'force-static'
+// Cache each product page for 5 minutes.
 export const revalidate = 300
 
 const getProduct = async (slug: string) => {
