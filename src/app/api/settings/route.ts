@@ -20,7 +20,7 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   price_format: { value: '#,###.## ج.م', type: 'text' },
   
   // Winter theme
-  winter_theme_enabled: { value: 'true', type: 'boolean' },
+  winter_theme_enabled: { value: 'false', type: 'boolean' },
   winter_ghost_text_ar: { value: 'شتاء', type: 'text' },
   winter_ghost_text_en: { value: 'ASTAR', type: 'text' },
 
