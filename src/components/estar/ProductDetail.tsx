@@ -1,0 +1,339 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { Check, ChevronLeft, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Separator } from '@/components/ui/separator'
+import { cn } from '@/lib/utils'
+import { getColorHexSafe } from '@/lib/colors'
+import { useCartStore, useWishlistStore, type Product } from '@/store'
+import { Header } from './Header'
+import { Footer } from './Footer'
+
+const egpFormatter = new Intl.NumberFormat('ar-EG')
+const formatPrice = (value: number): string => egpFormatter.format(value)
+
+export interface ProductDetailData {
+  id: string
+  nameEn: string
+  nameAr: string
+  slug: string
+  descriptionEn: string
+  descriptionAr: string
+  price: number
+  comparePrice: number | null
+  sku: string
+  barcode: string | null
+  quantity: number
+  weight: number | null
+  images: { id: string; url: string; alt: string | null; color: string | null }[]
+  variants: {
+    id: string
+    name: string
+    color: string | null
+    colorHex: string | null
+    size: string | null
+    price: number | null
+    quantity: number
+  }[]
+  category: { id: string; nameEn: string; nameAr: string; slug: string } | null
+}
+
+interface ProductDetailProps {
+  product: ProductDetailData
+  origin: string
+}
+
+const isLightColor = (hex: string) => {
+  const light = ['#FFFFFF', '#FFFDD0', '#F5F5DC', '#FFC0CB', '#93C572']
+  return light.includes(hex.toUpperCase())
+}
+
+/**
+ * Client wrapper for the server-rendered /product/<slug> page.
+ * All text and images are in the server HTML; this only adds cart, wishlist
+ * and variant selection.
+ */
+export function ProductDetail({ product, origin }: ProductDetailProps) {
+  const { addItem } = useCartStore()
+  const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
+
+  const [selectedImage, setSelectedImage] = useState(0)
+  const [selectedColor, setSelectedColor] = useState<string | null>(
+    product.variants.find((v) => v.color)?.color ?? null
+  )
+  const [selectedSize, setSelectedSize] = useState<string | null>(
+    product.variants.find((v) => v.color && v.size)?.size ?? null
+  )
+  const [quantity, setQuantity] = useState(1)
+
+  const colors = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const v of product.variants) {
+      if (v.color) map.set(v.color, v.colorHex || getColorHexSafe(v.color))
+    }
+    return Array.from(map.entries())
+  }, [product.variants])
+
+  const sizes = useMemo(() => {
+    const set = new Set<string>()
+    for (const v of product.variants) {
+      if (v.size && (!selectedColor || v.color === selectedColor)) set.add(v.size)
+    }
+    return Array.from(set)
+  }, [product.variants, selectedColor])
+
+  const variant = useMemo(
+    () =>
+      product.variants.find(
+        (v) => (!selectedColor || v.color === selectedColor) && (!selectedSize || v.size === selectedSize)
+      ) ?? product.variants[0] ?? null,
+    [product.variants, selectedColor, selectedSize]
+  )
+
+  const currentPrice = variant?.price ?? product.price
+  const stock = variant ? variant.quantity : product.quantity
+  const inStock = stock > 0
+  const wished = isInWishlist(product.id)
+
+  const cartProduct: Product = {
+    id: product.id,
+    nameEn: product.nameEn,
+    nameAr: product.nameAr,
+    slug: product.slug,
+    descriptionEn: product.descriptionEn,
+    descriptionAr: product.descriptionAr,
+    price: currentPrice,
+    comparePrice: product.comparePrice,
+    sku: product.sku,
+    quantity: product.quantity,
+    categoryId: product.category?.id || '',
+    images: product.images.map((img) => ({ id: img.id, url: img.url, alt: img.alt })),
+    variants: product.variants,
+    category: product.category
+      ? { id: product.category.id, nameEn: product.category.nameEn, nameAr: product.category.nameAr }
+      : undefined,
+    featured: false,
+    active: true,
+  }
+
+  const handleAddToCart = () => {
+    if (!inStock) return
+    addItem(cartProduct, variant?.id ?? null, quantity)
+  }
+
+  const handleWishlist = () => {
+    if (wished) removeFromWishlist(product.id)
+    else addToWishlist(cartProduct)
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header />
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Breadcrumb */}
+        <nav aria-label="مسار التنقل" className="mb-4 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+          <Link href="/" className="hover:text-primary">الرئيسية</Link>
+          <ChevronLeft className="h-3 w-3" />
+          <Link href="/?view=shop" className="hover:text-primary">المتجر</Link>
+          {product.category && (
+            <>
+              <ChevronLeft className="h-3 w-3" />
+              <Link
+                href={`/?view=shop&category=${product.category.slug}`}
+                className="hover:text-primary"
+              >
+                {product.category.nameAr}
+              </Link>
+            </>
+          )}
+          <ChevronLeft className="h-3 w-3" />
+          <span className="text-foreground">{product.nameAr}</span>
+        </nav>
+
+        <div className="grid gap-8 lg:grid-cols-2">
+          {/* Gallery */}
+          <div>
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary">
+              {product.images[selectedImage]?.url ? (
+                <Image
+                  src={product.images[selectedImage].url}
+                  alt={product.images[selectedImage].alt || product.nameAr}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              ) : null}
+            </div>
+            {product.images.length > 1 && (
+              <div className="mt-3 flex gap-3 overflow-x-auto">
+                {product.images.map((img, i) => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    onClick={() => setSelectedImage(i)}
+                    aria-label={`صورة ${i + 1}`}
+                    className={cn(
+                      'relative h-20 w-20 flex-none overflow-hidden rounded-lg border-2 bg-secondary',
+                      i === selectedImage ? 'border-primary' : 'border-transparent'
+                    )}
+                  >
+                    <Image src={img.url} alt={img.alt || product.nameAr} fill sizes="80px" className="object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Info */}
+          <div>
+            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{product.nameAr}</h1>
+            <p className="mt-1 text-muted-foreground">{product.nameEn}</p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="text-2xl font-bold text-primary">
+                {formatPrice(currentPrice)} ج.م
+              </span>
+              {product.comparePrice && product.comparePrice > currentPrice && (
+                <>
+                  <span className="text-lg text-muted-foreground line-through">
+                    {formatPrice(product.comparePrice)} ج.م
+                  </span>
+                  <span className="rounded-md bg-primary/15 px-2 py-1 text-sm text-primary">
+                    وفر {formatPrice(product.comparePrice - currentPrice)} ج.م
+                  </span>
+                </>
+              )}
+            </div>
+
+            <p className={cn('mt-2 text-sm', inStock ? 'text-green-600' : 'text-destructive')}>
+              {inStock ? `متوفر (${stock} قطعة)` : 'غير متوفر حالياً'}
+            </p>
+
+            <Separator className="my-6" />
+
+            {colors.length > 0 && (
+              <div className="mb-5">
+                <h2 className="mb-2 font-medium">اللون{selectedColor ? `: ${selectedColor}` : ''}</h2>
+                <div className="flex flex-wrap gap-3">
+                  {colors.map(([name, hex]) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setSelectedColor(name)}
+                      title={name}
+                      aria-label={name}
+                      className={cn(
+                        'relative h-10 w-10 rounded-full shadow-sm',
+                        selectedColor === name ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
+                      )}
+                      style={{
+                        backgroundColor: hex,
+                        border: isLightColor(hex) ? '2px solid var(--border)' : '2px solid transparent',
+                      }}
+                    >
+                      {selectedColor === name && (
+                        <Check className={cn('absolute inset-0 m-auto h-4 w-4', isLightColor(hex) ? 'text-foreground' : 'text-white')} />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sizes.length > 0 && (
+              <div className="mb-5">
+                <h2 className="mb-2 font-medium">المقاس</h2>
+                <div className="flex flex-wrap gap-2">
+                  {sizes.map((size) => (
+                    <Button
+                      key={size}
+                      type="button"
+                      variant={selectedSize === size ? 'default' : 'outline'}
+                      onClick={() => setSelectedSize(size)}
+                    >
+                      {size}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex items-center rounded-lg border">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="تقليل"
+                >
+                  <Minus className="h-4 w-4" />
+                </Button>
+                <Input
+                  className="h-9 w-14 rounded-none border-0 text-center"
+                  value={quantity}
+                  onChange={(e) => {
+                    const n = parseInt(e.target.value, 10)
+                    if (!Number.isNaN(n)) setQuantity(Math.min(Math.max(1, n), Math.max(1, stock || 1)))
+                  }}
+                  inputMode="numeric"
+                  aria-label="الكمية"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setQuantity((q) => Math.min(Math.max(1, stock || 1), q + 1))}
+                  aria-label="زيادة"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <Button type="button" className="flex-1" onClick={handleAddToCart} disabled={!inStock}>
+                <ShoppingCart className="ml-2 h-4 w-4" />
+                أضيفي إلى السلة
+              </Button>
+
+              <Button type="button" variant="outline" size="icon" onClick={handleWishlist} aria-label="المفضلة">
+                <Heart className={cn('h-5 w-5', wished && 'fill-destructive text-destructive')} />
+              </Button>
+            </div>
+
+            <div className="space-y-2 rounded-xl bg-secondary/50 p-4 text-sm">
+              <p className="flex items-center gap-2"><Truck className="h-4 w-4" /> شحن سريع لكل المحافظات</p>
+              <p className="flex items-center gap-2"><RotateCcw className="h-4 w-4" /> استبدال خلال 14 يوم</p>
+              <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> دفع آمن</p>
+            </div>
+
+            <p className="mt-4 text-xs text-muted-foreground">رقم المنتج: {product.sku}</p>
+          </div>
+        </div>
+
+        {/* Description: server-rendered text */}
+        <section className="mt-10">
+          <h2 className="mb-3 text-xl font-bold">التفاصيل</h2>
+          <div className="whitespace-pre-line leading-8 text-foreground/90">
+            {product.descriptionAr || product.descriptionEn || 'لا يوجد وصف لهذا المنتج.'}
+          </div>
+          {product.descriptionEn && product.descriptionAr && (
+            <details className="mt-4 text-sm text-muted-foreground">
+              <summary className="cursor-pointer">Description in English</summary>
+              <p className="mt-2 whitespace-pre-line">{product.descriptionEn}</p>
+            </details>
+          )}
+        </section>
+
+        <p className="mt-8 text-xs text-muted-foreground">
+          رابط الصفحة: <span dir="ltr">{origin}/product/{product.slug}</span>
+        </p>
+      </div>
+      <Footer />
+    </div>
+  )
+}

@@ -101,7 +101,8 @@ export async function generateMetadata({
     const description =
       clean(product.descriptionAr || product.descriptionEn) ||
       `تسوقي ${name} من ${brand}. جودة عالية وأسعار مناسبة، مع شحن سريع.`;
-    const url = buildStoreUrl(origin, "product", { id: product.id });
+    // Old query-param URL points search engines to the real /product/<slug> page.
+    const url = `${origin}/product/${product.slug}`;
     const image = absolute(origin, product.images[0]?.url);
 
     return {
@@ -199,7 +200,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       ...(product.category ? { category: product.category.nameAr } : {}),
       offers: {
         "@type": "Offer",
-        url: buildStoreUrl(origin, "product", { id: product.id }),
+        url: `${origin}/product/${product.slug}`,
         price: product.price.toFixed(2),
         priceCurrency: "EGP",
         availability:

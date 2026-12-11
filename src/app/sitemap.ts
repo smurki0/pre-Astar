@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const [products, categories] = await Promise.all([
       db.product.findMany({
         where: { active: true },
-        select: { id: true, updatedAt: true },
+        select: { id: true, slug: true, updatedAt: true },
         orderBy: { updatedAt: 'desc' },
         take: 5000,
       }),
@@ -47,7 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const p of products) {
       entries.push({
-        url: xmlLoc(buildStoreUrl(origin, 'product', { id: p.id })),
+        // Real server-rendered product pages with slug in the path.
+        url: xmlLoc(`${origin}/product/${p.slug}`),
         lastModified: p.updatedAt,
         changeFrequency: 'weekly',
         priority: 0.8,

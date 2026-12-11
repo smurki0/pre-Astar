@@ -1,0 +1,241 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { getSiteOrigin, getSeoSettings, buildStoreUrl } from "@/lib/seo";
+import { ProductDetail } from "@/components/estar/ProductDetail";
+
+/**
+ * Server-rendered product page at /product/<slug>.
+ * Gives Google full HTML with structured data for rich results.
+ * The client-side ProductDetail component hydrates for interactivity.
+ */
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+const getProduct = async (slug: string) => {
+  return db.product.findUnique({
+    where: { slug, active: true },
+    select: {
+      id: true,
+      nameEn: true,
+      nameAr: true,
+      slug: true,
+      descriptionEn: true,
+      descriptionAr: true,
+      price: true,
+      comparePrice: true,
+      sku: true,
+      barcode: true,
+      quantity: true,
+      weight: true,
+      images: {
+        select: { id: true, url: true, alt: true, color: true, position: true },
+        orderBy: { position: "asc" },
+      },
+      variants: {
+        select: {
+          id: true,
+          name: true,
+          color: true,
+          colorHex: true,
+          size: true,
+          price: true,
+          quantity: true,
+        },
+      },
+      category: {
+        select: { id: true, nameEn: true, nameAr: true, slug: true },
+      },
+    },
+  });
+};
+
+const absolute = (origin: string, url?: string | null) => {
+  if (!url) return undefined;
+  if (/^https?:\/\//i.test(url)) return url;
+  return `${origin}${url.startsWith("/") ? "" : "/"}${url}`;
+};
+
+const clean = (s?: string | null, max = 160) => {
+  const t = (s || "").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  return `${t.slice(0, max - 1).trimEnd()}…`;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const [product, origin, settings] = await Promise.all([
+    getProduct(slug),
+    getSiteOrigin(),
+    getSeoSettings(),
+  ]);
+
+  if (!product) return { title: "المنتج غير موجود" };
+
+  const brand = settings.business_name || "Astar استآر";
+  const name = product.nameAr || product.nameEn;
+  const description =
+    clean(product.descriptionAr || product.descriptionEn) ||
+    `تسوقي ${name} من ${brand}. جودة عالية وأسعار مناسبة، مع شحن سريع.`;
+
+  const url = `${origin}/product/${product.slug}`;
+  const image = absolute(origin, product.images[0]?.url);
+
+  return {
+    title: name,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      title: name,
+      description,
+      url,
+      ...(image
+        ? { images: [{ url: image, alt: product.images[0]?.alt || name }] }
+        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: name,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const { slug } = await params;
+  const [product, origin, settings] = await Promise.all([
+    getProduct(slug),
+    getSiteOrigin(),
+    getSeoSettings(),
+  ]);
+
+  if (!product) notFound();
+
+  // Product JSON-LD for rich results
+  const name = product.nameAr || product.nameEn;
+  const images = product.images
+    .map((img) => absolute(origin, img.url))
+    .filter((u): u is string => Boolean(u));
+  const price = product.price.toFixed(2);
+  const availability =
+    product.quantity > 0
+      ? "https://schema.org/InStock"
+      : "https://schema.org/OutOfStock";
+
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    ...(product.descriptionAr || product.descriptionEn
+      ? { description: clean(product.descriptionAr || product.descriptionEn, 300) }
+      : {}),
+    sku: product.sku,
+    ...(images.length ? { image: images } : {}),
+    ...(product.category ? { category: product.category.nameAr } : {}),
+    brand: {
+      "@type": "Brand",
+      name: settings.business_name || "Astar استآر",
+    },
+    offers: {
+      "@type": "Offer",
+      url: `${origin}/product/${product.slug}`,
+      price,
+      priceCurrency: "EGP",
+      availability,
+      ...(product.comparePrice && product.comparePrice > product.price
+        ? {
+            priceValidUntil: new Date(
+              Date.now() + 30 * 24 * 60 * 60 * 1000
+            ).toISOString().split("T")[0],
+          }
+        : {}),
+    },
+  };
+
+  // Breadcrumb JSON-LD
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "الرئيسية",
+        item: origin,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "المتجر",
+        item: `${origin}/?view=shop`,
+      },
+      ...(product.category
+        ? [
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: product.category.nameAr,
+              item: `${origin}/?view=shop&category=${product.category.slug}`,
+            },
+          ]
+        : []),
+      {
+        "@type": "ListItem",
+        position: product.category ? 4 : 3,
+        name,
+        item: `${origin}/product/${product.slug}`,
+      },
+    ],
+  };
+
+  // Pass product data to client component for hydration
+  const productData = {
+    id: product.id,
+    nameEn: product.nameEn,
+    nameAr: product.nameAr,
+    slug: product.slug,
+    descriptionEn: product.descriptionEn,
+    descriptionAr: product.descriptionAr,
+    price: product.price,
+    comparePrice: product.comparePrice,
+    sku: product.sku,
+    barcode: product.barcode,
+    quantity: product.quantity,
+    weight: product.weight,
+    images: product.images.map((img) => ({
+      id: img.id,
+      url: img.url,
+      alt: img.alt,
+      color: img.color,
+    })),
+    variants: product.variants.map((v) => ({
+      id: v.id,
+      name: v.name,
+      color: v.color,
+      colorHex: v.colorHex,
+      size: v.size,
+      price: v.price,
+      quantity: v.quantity,
+    })),
+    category: product.category,
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <ProductDetail product={productData} origin={origin} />
+    </>
+  );
+}
