@@ -112,6 +112,13 @@ function AppContent() {
     setMounted(true)
   }, [])
 
+  // Warm the main pages once so moving between them is instant.
+  React.useEffect(() => {
+    ;['/?view=home', '/?view=shop', '/?view=about', '/?view=contact'].forEach((href) =>
+      router.prefetch(href)
+    )
+  }, [router])
+
   // Scroll to top whenever the "view" changes. The whole app lives on a single
   // route ("/") and only swaps content via ?view= query params, so Next.js does
   // NOT auto-reset scroll. Without this, clicking a link near the bottom changes
