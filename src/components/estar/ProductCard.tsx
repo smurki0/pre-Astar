@@ -27,6 +27,8 @@ interface ProductCardProps {
   onAddToCart?: (productId: string) => void;
   onToggleWishlist?: (productId: string) => void;
   isInWishlist?: boolean;
+  // Runs on hover/touch so the product page can start loading before the click.
+  onIntent?: () => void;
 }
 
 export function ProductCard({
@@ -34,6 +36,7 @@ export function ProductCard({
   onAddToCart,
   onToggleWishlist,
   isInWishlist: isWishlistProp = false,
+  onIntent,
 }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isWishlistedLocal, setIsWishlistedLocal] = useState(isWishlistProp);
@@ -89,8 +92,13 @@ export function ProductCard({
   return (
     <Card
       className="group relative overflow-hidden border border-border shadow-sm hover:shadow-lg hover:border-primary/20 transition-all duration-300 bg-card"
-      onMouseEnter={() => setIsHovered(true)}
+      onMouseEnter={() => {
+        setIsHovered(true);
+        onIntent?.();
+      }}
       onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => onIntent?.()}
+      onFocus={() => onIntent?.()}
     >
       {/* Image Container */}
       <div className="relative aspect-[3/4] overflow-hidden bg-muted">

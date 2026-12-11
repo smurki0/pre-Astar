@@ -184,6 +184,11 @@ export function RelatedProducts({
   const [products, setProducts] = useState<ProductResponse[]>([])
   const [loading, setLoading] = useState(true)
 
+  // Warm the related product pages so opening one is instant.
+  useEffect(() => {
+    products.slice(0, 4).forEach((p) => router.prefetch(`/product/${p.slug}`))
+  }, [products, router])
+
   const { settings } = useSiteSettings()
   const enabled = settings.enable_related_products === 'true'
 

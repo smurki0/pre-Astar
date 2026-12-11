@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Package, ChevronLeft, ChevronRight, Heart, ShoppingCart, Scale, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -254,6 +255,7 @@ export function ProductGrid({
   onProductClick,
   className,
 }: ProductGridProps) {
+  const router = useRouter()
   const [products, setProducts] = useState<ProductResponse[]>([])
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
@@ -266,6 +268,12 @@ export function ProductGrid({
   const { addItem: addToCart } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
   const { items: compareItems, addItem: addToCompare, removeItem: removeFromCompare, isInCompare } = useCompareStore()
+
+  // Warm the first product pages as soon as the grid has them, so the click is
+  // instant instead of waiting for a cold server render.
+  useEffect(() => {
+    products.slice(0, 8).forEach((p) => router.prefetch(`/product/${p.slug}`))
+  }, [products, router])
 
   useEffect(() => {
     const fetchProducts = async () => {

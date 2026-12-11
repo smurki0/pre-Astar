@@ -77,7 +77,13 @@ function stripTrailingSlash(url: string): string {
 }
 
 /** Load all settings whose key starts with an SEO-related prefix, as a map. */
+// The root layout reads these on every request, so keep them in memory for 30
+// seconds instead of querying the database each time.
+let seoCache: { at: number; data: Record<string, string> } | null = null
+const SEO_CACHE_MS = 30_000
+
 export async function getSeoSettings(): Promise<Record<string, string>> {
+  if (seoCache && Date.now() - seoCache.at < SEO_CACHE_MS) return seoCache.data
   try {
     const rows = await db.setting.findMany({
       where: {
@@ -93,7 +99,9 @@ export async function getSeoSettings(): Promise<Record<string, string>> {
         ],
       },
     })
-    return Object.fromEntries(rows.map((r) => [r.key, r.value]))
+    const data = Object.fromEntries(rows.map((r) => [r.key, r.value]))
+    seoCache = { at: Date.now(), data }
+    return data
   } catch {
     return {}
   }

@@ -16,7 +16,12 @@ interface Props {
 
 // The root layout is forced dynamic, so this page renders per request.
 
-const getProduct = async (slug: string) => {
+// Keep each product in memory for a minute so repeat visits skip the database
+// round trip. Stock and price stay fresh enough, and the page stays fast.
+const productCache = new Map<string, { at: number; data: Awaited<ReturnType<typeof queryProduct>> }>()
+const PRODUCT_CACHE_MS = 60_000
+
+const queryProduct = async (slug: string) => {
   return db.product.findUnique({
     where: { slug, active: true },
     select: {
@@ -52,6 +57,14 @@ const getProduct = async (slug: string) => {
       },
     },
   });
+};
+
+const getProduct = async (slug: string) => {
+  const hit = productCache.get(slug)
+  if (hit && Date.now() - hit.at < PRODUCT_CACHE_MS) return hit.data
+  const data = await queryProduct(slug)
+  productCache.set(slug, { at: Date.now(), data })
+  return data
 };
 
 const absolute = (origin: string, url?: string | null) => {
