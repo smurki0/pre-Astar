@@ -418,54 +418,54 @@
    Palette works in both the light and the dark site theme.
    ============================================================ */
 html[data-winter='true'] {
-  --background: #f5f9f8;
-  --foreground: #26302e;
-  --card: #ffffff;
-  --card-foreground: #26302e;
-  --popover: #ffffff;
-  --popover-foreground: #26302e;
-  --primary: #66857d;
-  --primary-foreground: #ffffff;
-  --secondary: #e9f1ef;
-  --secondary-foreground: #35514a;
-  --muted: #edf3f2;
-  --muted-foreground: #6e7f7b;
-  --accent: #e3efec;
-  --accent-foreground: #35514a;
-  --border: #dde7e4;
-  --input: #dde7e4;
-  --ring: #66857d;
-  --sidebar: #f5f9f8;
-  --sidebar-border: #dde7e4;
-  --sidebar-accent: #e3efec;
-  --sidebar-accent-foreground: #35514a;
-  --sidebar-ring: #66857d;
+  --background: #f5f9f8 !important;
+  --foreground: #26302e !important;
+  --card: #ffffff !important;
+  --card-foreground: #26302e !important;
+  --popover: #ffffff !important;
+  --popover-foreground: #26302e !important;
+  --primary: #66857d !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #e9f1ef !important;
+  --secondary-foreground: #35514a !important;
+  --muted: #edf3f2 !important;
+  --muted-foreground: #6e7f7b !important;
+  --accent: #e3efec !important;
+  --accent-foreground: #35514a !important;
+  --border: #dde7e4 !important;
+  --input: #dde7e4 !important;
+  --ring: #66857d !important;
+  --sidebar: #f5f9f8 !important;
+  --sidebar-border: #dde7e4 !important;
+  --sidebar-accent: #e3efec !important;
+  --sidebar-accent-foreground: #35514a !important;
+  --sidebar-ring: #66857d !important;
 }
 
 html[data-winter='true'].dark {
-  --background: #0d1413;
-  --foreground: #eaf2f0;
-  --card: #16201e;
-  --card-foreground: #eaf2f0;
-  --popover: #16201e;
-  --popover-foreground: #eaf2f0;
-  --primary: #9fbdb6;
-  --primary-foreground: #0d1413;
-  --secondary: #1d2927;
-  --secondary-foreground: #cfdedb;
-  --muted: #1b2725;
-  --muted-foreground: #93a6a1;
-  --accent: #22302d;
-  --accent-foreground: #cfe3de;
-  --border: #283734;
-  --input: #283734;
-  --ring: #9fbdb6;
-  --sidebar: #0d1413;
-  --sidebar-border: #283734;
-  --sidebar-accent: #22302d;
-  --sidebar-accent-foreground: #cfe3de;
-  --sidebar-ring: #9fbdb6;
-  --product-bg: #16201e;
+  --background: #0d1413 !important;
+  --foreground: #eaf2f0 !important;
+  --card: #16201e !important;
+  --card-foreground: #eaf2f0 !important;
+  --popover: #16201e !important;
+  --popover-foreground: #eaf2f0 !important;
+  --primary: #9fbdb6 !important;
+  --primary-foreground: #0d1413 !important;
+  --secondary: #1d2927 !important;
+  --secondary-foreground: #cfdedb !important;
+  --muted: #1b2725 !important;
+  --muted-foreground: #93a6a1 !important;
+  --accent: #22302d !important;
+  --accent-foreground: #cfe3de !important;
+  --border: #283734 !important;
+  --input: #283734 !important;
+  --ring: #9fbdb6 !important;
+  --sidebar: #0d1413 !important;
+  --sidebar-border: #283734 !important;
+  --sidebar-accent: #22302d !important;
+  --sidebar-accent-foreground: #cfe3de !important;
+  --sidebar-ring: #9fbdb6 !important;
+  --product-bg: #16201e !important;
 }
 
 /* Ghost wordmark drift */
