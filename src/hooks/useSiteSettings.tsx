@@ -317,6 +317,20 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
     }
   }, [])
 
+  // Winter season theme: flag the document so globals.css can switch the
+  // palette. Skipped on the admin dashboard. A data attribute is used because
+  // next-themes rewrites the class list when the light/dark theme changes.
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return
+    const isAdmin =
+      new URLSearchParams(window.location.search).get('view') === 'admin'
+    if (settings.winter_theme_enabled === 'true' && !isAdmin) {
+      document.documentElement.setAttribute('data-winter', 'true')
+    } else {
+      document.documentElement.removeAttribute('data-winter')
+    }
+  }, [settings.winter_theme_enabled])
+
   React.useEffect(() => {
     fetchSettings()
 

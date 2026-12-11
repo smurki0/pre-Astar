@@ -412,13 +412,128 @@
   }
 }
 
-/* Winter theme: slow drift for the ghost snow dots in the hero. */
+/* ============================================================
+   Winter season theme
+   Applied only when the admin enables it (class `winter` on <html>).
+   Palette works in both the light and the dark site theme.
+   ============================================================ */
+html[data-winter='true'] {
+  --background: #f5f9f8;
+  --foreground: #26302e;
+  --card: #ffffff;
+  --card-foreground: #26302e;
+  --popover: #ffffff;
+  --popover-foreground: #26302e;
+  --primary: #66857d;
+  --primary-foreground: #ffffff;
+  --secondary: #e9f1ef;
+  --secondary-foreground: #35514a;
+  --muted: #edf3f2;
+  --muted-foreground: #6e7f7b;
+  --accent: #e3efec;
+  --accent-foreground: #35514a;
+  --border: #dde7e4;
+  --input: #dde7e4;
+  --ring: #66857d;
+  --sidebar: #f5f9f8;
+  --sidebar-border: #dde7e4;
+  --sidebar-accent: #e3efec;
+  --sidebar-accent-foreground: #35514a;
+  --sidebar-ring: #66857d;
+}
+
+html[data-winter='true'].dark {
+  --background: #0d1413;
+  --foreground: #eaf2f0;
+  --card: #16201e;
+  --card-foreground: #eaf2f0;
+  --popover: #16201e;
+  --popover-foreground: #eaf2f0;
+  --primary: #9fbdb6;
+  --primary-foreground: #0d1413;
+  --secondary: #1d2927;
+  --secondary-foreground: #cfdedb;
+  --muted: #1b2725;
+  --muted-foreground: #93a6a1;
+  --accent: #22302d;
+  --accent-foreground: #cfe3de;
+  --border: #283734;
+  --input: #283734;
+  --ring: #9fbdb6;
+  --sidebar: #0d1413;
+  --sidebar-border: #283734;
+  --sidebar-accent: #22302d;
+  --sidebar-accent-foreground: #cfe3de;
+  --sidebar-ring: #9fbdb6;
+  --product-bg: #16201e;
+}
+
+/* Ghost wordmark drift */
 @keyframes winter-drift {
   0%,
   100% {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) rotate(-7deg);
   }
   50% {
-    transform: translate3d(6px, -10px, 0);
+    transform: translate3d(14px, -8px, 0) rotate(-7deg);
+  }
+}
+
+/* Falling snow */
+@keyframes winter-fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 92vh, 0);
+  }
+}
+
+@keyframes winter-fall-sway {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(18px, 24vh, 0);
+  }
+  50% {
+    transform: translate3d(-12px, 48vh, 0);
+  }
+  75% {
+    transform: translate3d(14px, 72vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 92vh, 0);
+  }
+}
+
+/* Aurora glows */
+@keyframes winter-aurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(60px, -40px, 0) scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+/* Frost sparks */
+@keyframes winter-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-winter='true'] .animate-\[winter-drift_44s_ease-in-out_infinite_alternate\] {
+    animation: none !important;
   }
 }

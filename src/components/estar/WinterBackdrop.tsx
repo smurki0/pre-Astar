@@ -4,42 +4,46 @@ import * as React from 'react'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 
 /**
- * Winter theme layer for the hero section.
+ * Winter scene for the hero.
  *
- * It sits behind the hero text and in front of the hero image/overlay, and it
- * works with both the light and dark site themes because the hero itself is
- * dark. Everything here is decorative:
- *   - ghost wordmarks: the brand word repeated in very low opacity
- *   - ghost shapes: soft drifts, thin rings and small snow dots
+ * Layers, back to front:
+ *   1. cool wash and two slow aurora glows
+ *   2. ghost wordmarks (outlined, very low contrast)
+ *   3. ghost shapes: soft drifts and thin rings
+ *   4. falling snow, three speeds
+ *   5. small twinkling frost sparks
+ *   6. frost edge that softens the bottom of the hero
  *
- * The admin enables it in Settings -> الثيم الشتوي. Disabled by default.
- * The layer is aria-hidden and does not catch pointer events.
+ * Everything is decorative, aria-hidden and pointer-events-none. Animations are
+ * pure transform/opacity and stop for users who ask for reduced motion.
  */
 export function WinterBackdrop() {
   const { settings } = useSiteSettings()
 
-  // The setting comes from the API as a string. Anything other than "true"
-  // keeps the layer off.
   if (settings.winter_theme_enabled !== 'true') return null
 
   const en = (settings.winter_ghost_text_en || 'ASTAR').trim() || 'ASTAR'
   const ar = (settings.winter_ghost_text_ar || 'شتاء').trim() || 'شتاء'
 
-  // Small, fixed snow dots. Fixed positions keep the layer calm and stop it
-  // from looking random on every render.
-  const dots = [
-    { x: '8%', y: '18%', s: 3, o: '0.5' },
-    { x: '16%', y: '62%', s: 2, o: '0.35' },
-    { x: '24%', y: '34%', s: 4, o: '0.3' },
-    { x: '31%', y: '78%', s: 2, o: '0.4' },
-    { x: '42%', y: '12%', s: 3, o: '0.25' },
-    { x: '49%', y: '55%', s: 2, o: '0.35' },
-    { x: '58%', y: '26%', s: 4, o: '0.2' },
-    { x: '64%', y: '70%', s: 3, o: '0.3' },
-    { x: '72%', y: '42%', s: 2, o: '0.4' },
-    { x: '80%', y: '16%', s: 3, o: '0.25' },
-    { x: '86%', y: '58%', s: 4, o: '0.2' },
-    { x: '92%', y: '30%', s: 2, o: '0.35' },
+  // Fixed, deterministic snow so server and client markup always match.
+  const flakes = Array.from({ length: 22 }, (_, i) => {
+    const seed = (i * 37) % 100
+    return {
+      left: `${(i * 4.6 + (seed % 7)) % 99}%`,
+      size: 2 + (i % 4),
+      duration: 14 + (i % 5) * 4,
+      delay: -(i % 11) * 1.7,
+      opacity: 0.25 + ((i % 5) * 0.09),
+      sway: i % 2 === 0,
+    }
+  })
+
+  const sparks = [
+    { x: '14%', y: '22%', s: 10, d: 0 },
+    { x: '38%', y: '68%', s: 7, d: 1.4 },
+    { x: '62%', y: '18%', s: 9, d: 2.6 },
+    { x: '78%', y: '52%', s: 6, d: 0.8 },
+    { x: '88%', y: '30%', s: 8, d: 3.2 },
   ]
 
   return (
@@ -47,44 +51,70 @@ export function WinterBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 select-none overflow-hidden"
     >
-      {/* Cool winter wash. Kept very light so product photos stay readable. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-sky-200/10 via-transparent to-slate-900/25 dark:from-sky-300/10 dark:via-transparent dark:to-black/35" />
+      {/* 1. Cool wash + aurora */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#BFD8DA]/25 via-transparent to-[#0F1B1A]/45 dark:from-[#8FB6B3]/20 dark:to-black/60" />
+      <div className="absolute -left-40 top-0 h-[34rem] w-[34rem] rounded-full bg-[#9CC7C1]/20 blur-3xl animate-[winter-aurora_26s_ease-in-out_infinite_alternate] motion-reduce:animate-none" />
+      <div className="absolute -right-32 bottom-[-6rem] h-[30rem] w-[30rem] rounded-full bg-[#B7CFE0]/20 blur-3xl animate-[winter-aurora_32s_ease-in-out_infinite_alternate-reverse] motion-reduce:animate-none" />
 
-      {/* Ghost wordmarks */}
-      <span className="absolute -left-4 top-6 rotate-[-8deg] text-[18vw] font-black leading-none tracking-[0.18em] text-white/[0.06] dark:text-white/[0.05]">
+      {/* 2. Ghost wordmarks: outline only, half cut at the edges */}
+      <span
+        className="absolute -left-10 -top-6 rotate-[-7deg] text-[18vw] font-black leading-none tracking-[0.16em] text-transparent animate-[winter-drift_44s_ease-in-out_infinite_alternate] motion-reduce:animate-none"
+        style={{ WebkitTextStroke: '1px rgba(255,255,255,0.10)' }}
+      >
         {en}
       </span>
-      <span className="absolute -right-6 bottom-10 rotate-[6deg] text-[15vw] font-black leading-none tracking-[0.22em] text-white/[0.05] dark:text-white/[0.04]">
+      <span className="absolute -right-10 bottom-[-3vw] rotate-[5deg] text-[16vw] font-black leading-none tracking-[0.2em] text-white/[0.03]">
         {en}
       </span>
-      <span className="absolute left-1/3 top-1/2 -translate-y-1/2 rotate-[-14deg] text-[9vw] font-light leading-none tracking-[0.4em] text-white/[0.07] dark:text-white/[0.06]">
+      <span className="absolute left-1/3 top-1/2 -translate-y-1/2 rotate-[-13deg] text-[10vw] font-light leading-none tracking-[0.42em] text-white/[0.08]">
         {ar}
       </span>
 
-      {/* Ghost shapes: soft drifts */}
-      <div className="absolute -left-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-white/[0.05] blur-3xl dark:bg-white/[0.04]" />
-      <div className="absolute -right-20 bottom-0 h-[22rem] w-[22rem] rounded-full bg-white/[0.04] blur-3xl dark:bg-white/[0.03]" />
+      {/* 3. Ghost shapes: drifts and thin rings */}
+      <div className="absolute -left-24 top-1/4 h-[26rem] w-[26rem] rounded-full bg-white/[0.05] blur-3xl" />
+      <div className="absolute -right-20 bottom-0 h-[20rem] w-[20rem] rounded-full bg-white/[0.04] blur-3xl" />
+      <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border border-white/15" />
+      <div className="absolute right-24 top-24 h-40 w-40 rounded-full border border-white/10" />
+      <div className="absolute -left-10 bottom-10 h-56 w-56 rounded-full border border-white/[0.08]" />
 
-      {/* Ghost shapes: thin rings */}
-      <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border border-white/10 dark:border-white/[0.08]" />
-      <div className="absolute right-24 top-24 h-40 w-40 rounded-full border border-white/[0.07] dark:border-white/[0.06]" />
-      <div className="absolute -left-10 bottom-10 h-56 w-56 rounded-full border border-white/[0.06] dark:border-white/[0.05]" />
-
-      {/* Ghost shapes: snow dots, gently drifting */}
-      {dots.map((d, i) => (
+      {/* 4. Falling snow, three speeds */}
+      {flakes.map((f, i) => (
         <span
           key={i}
-          className="absolute rounded-full bg-white animate-[winter-drift_18s_ease-in-out_infinite] motion-reduce:animate-none"
+          className="absolute top-[-6%] rounded-full bg-white motion-reduce:animate-none"
           style={{
-            left: d.x,
-            top: d.y,
-            width: d.s,
-            height: d.s,
-            opacity: Number(d.o) * 0.5,
-            animationDelay: `${i * 1.4}s`,
+            left: f.left,
+            width: f.size,
+            height: f.size,
+            opacity: f.opacity * 0.5,
+            animation: `${f.sway ? 'winter-fall-sway' : 'winter-fall'} ${f.duration}s linear infinite`,
+            animationDelay: `${f.delay}s`,
           }}
         />
       ))}
+
+      {/* 5. Frost sparks */}
+      {sparks.map((s, i) => (
+        <span
+          key={`s-${i}`}
+          className="absolute text-white/40 animate-[winter-twinkle_7s_ease-in-out_infinite] motion-reduce:animate-none"
+          style={{
+            left: s.x,
+            top: s.y,
+            fontSize: s.s,
+            animationDelay: `${s.d}s`,
+            lineHeight: 1,
+          }}
+        >
+          ✦
+        </span>
+      ))}
+
+      {/* 6. Frost edge: softly joins the hero to the page below */}
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background/35 via-background/10 to-transparent" />
+
+      {/* Slow frost line along the very bottom */}
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
     </div>
   )
 }
