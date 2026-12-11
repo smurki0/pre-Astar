@@ -537,3 +537,51 @@ html[data-winter='true'].dark {
     animation: none !important;
   }
 }
+
+/* Winter: soft background glow behind every page.
+   The body becomes transparent so the fixed glow can sit behind the content
+   while the page background stays on <html>. */
+html[data-winter='true'] {
+  background-color: var(--background);
+}
+
+html[data-winter='true'] body {
+  background-color: transparent;
+}
+
+html[data-winter='true'] body::before {
+  content: '';
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 30rem at 12% 6%, rgba(156, 199, 193, 0.3), transparent 62%),
+    radial-gradient(34rem 28rem at 88% 16%, rgba(183, 207, 224, 0.26), transparent 64%),
+    radial-gradient(32rem 26rem at 50% 104%, rgba(120, 160, 150, 0.2), transparent 66%);
+  animation: winter-glow 34s ease-in-out infinite alternate;
+}
+
+html[data-winter='true'].dark body::before {
+  background:
+    radial-gradient(38rem 30rem at 12% 6%, rgba(120, 170, 162, 0.22), transparent 62%),
+    radial-gradient(34rem 28rem at 88% 16%, rgba(120, 150, 180, 0.18), transparent 64%),
+    radial-gradient(32rem 26rem at 50% 104%, rgba(90, 130, 120, 0.16), transparent 66%);
+}
+
+@keyframes winter-glow {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(2%, -1.5%, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-winter='true'] body::before {
+    animation: none !important;
+  }
+}

@@ -26,7 +26,8 @@ export function WinterBackdrop() {
   const ar = (settings.winter_ghost_text_ar || 'شتاء').trim() || 'شتاء'
 
   // Fixed, deterministic snow so server and client markup always match.
-  const flakes = Array.from({ length: 22 }, (_, i) => {
+  // The site-wide layer already adds snow, so the hero keeps a lighter set.
+  const flakes = Array.from({ length: 12 }, (_, i) => {
     const seed = (i * 37) % 100
     return {
       left: `${(i * 4.6 + (seed % 7)) % 99}%`,

@@ -20,6 +20,7 @@ import { MaintenanceChecker } from "@/components/estar/MaintenanceChecker";
 import { SiteSettingsProvider } from "@/hooks/useSiteSettings";
 import { WhatsAppSettingsProvider } from "@/hooks/useWhatsAppSettings";
 import { WhatsAppButton } from "@/components/estar/WhatsAppButton";
+import { WinterSnow } from "@/components/estar/WinterSnow";
 import { FaviconManager } from "@/components/estar/FaviconManager";
 import SessionProvider from "@/components/estar/SessionProvider";
 import { Analytics } from "@vercel/analytics/next"
@@ -226,6 +227,7 @@ export default function RootLayout({
             <SEOHead />
             <CustomAnalytics />
             <SiteSettingsProvider>
+              <WinterSnow />
               <FaviconManager />
               <WhatsAppSettingsProvider>
                 <SessionProvider refetchInterval={0} refetchOnWindowFocus>
