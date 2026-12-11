@@ -44,7 +44,6 @@ export interface ProductDetailData {
 
 interface ProductDetailProps {
   product: ProductDetailData
-  origin: string
 }
 
 const isLightColor = (hex: string) => {
@@ -57,7 +56,7 @@ const isLightColor = (hex: string) => {
  * All text and images are in the server HTML; this only adds cart, wishlist
  * and variant selection.
  */
-export function ProductDetail({ product, origin }: ProductDetailProps) {
+export function ProductDetail({ product }: ProductDetailProps) {
   const { addItem } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
 
@@ -329,9 +328,6 @@ export function ProductDetail({ product, origin }: ProductDetailProps) {
           )}
         </section>
 
-        <p className="mt-8 text-xs text-muted-foreground">
-          رابط الصفحة: <span dir="ltr">{origin}/product/{product.slug}</span>
-        </p>
       </div>
       <Footer />
     </div>
