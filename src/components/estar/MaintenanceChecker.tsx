@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast'
 import { csrfFetch } from '@/lib/csrf-fetch'
 
 export function MaintenanceChecker({ children }: { children: React.ReactNode }) {
-  const { settings, loading: settingsLoading } = useSiteSettings()
+  const { settings } = useSiteSettings()
   const { setUser, isAdmin, isAuthenticated } = useUserStore()
   const { toast } = useToast()
   
@@ -95,14 +95,10 @@ export function MaintenanceChecker({ children }: { children: React.ReactNode }) 
     }
   }
 
-  // Show loader during initial load
-  if (settingsLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    )
-  }
+  // Do NOT hide the page while settings load. The server cannot know the
+  // maintenance flag during the first render, so returning a spinner here put an
+  // empty loader in the HTML for every page and only JavaScript could replace it.
+  // Crawlers then saw no content. Render the page unless maintenance is on.
 
   // Bypass for authenticated admins
   if (isAdmin()) {
