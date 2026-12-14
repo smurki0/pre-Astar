@@ -13,7 +13,6 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/estar/ThemeProvider";
 import { I18nProvider as LanguageProvider } from "@/lib/i18n";
-import { CartDrawer } from "@/components/estar/CartDrawer";
 import { Analytics as CustomAnalytics } from "@/components/estar/Analytics";
 import { SEOHead } from "@/components/estar/SEOHead";
 import { MaintenanceChecker } from "@/components/estar/MaintenanceChecker";
@@ -23,7 +22,6 @@ import { WhatsAppButton } from "@/components/estar/WhatsAppButton";
 import { WinterSnow } from "@/components/estar/WinterSnow";
 import { FaviconManager } from "@/components/estar/FaviconManager";
 import SessionProvider from "@/components/estar/SessionProvider";
-import { Analytics } from "@vercel/analytics/next"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

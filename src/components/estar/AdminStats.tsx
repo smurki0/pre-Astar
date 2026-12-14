@@ -2,14 +2,10 @@
 
 import * as React from 'react'
 import {
-  TrendingUp,
-  TrendingDown,
   DollarSign,
   ShoppingCart,
   Users,
   Package,
-  ArrowUpRight,
-  ArrowDownRight,
   RefreshCw,
 } from 'lucide-react'
 import {
@@ -36,7 +32,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import { useToast } from '@/hooks/use-toast'
 import { csrfFetch } from '@/lib/csrf-fetch'

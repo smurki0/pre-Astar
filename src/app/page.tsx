@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React, { cache } from "react";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import Storefront from "./Storefront";
 import { db } from "@/lib/db";

@@ -1,4 +1,4 @@
-import NextAuth, { NextAuthOptions } from 'next-auth'
+import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { db } from './db'
 import bcrypt from 'bcryptjs'
@@ -117,7 +117,7 @@ export const authOptions: NextAuthOptions = {
     },
 
     // SignIn callback - called on sign in
-    async signIn({ user, account }) {
+    async signIn({ user: _user, account }) {
       if (account?.provider === 'credentials') {
         return true
       }
@@ -147,19 +147,6 @@ export const authOptions: NextAuthOptions = {
   debug: process.env.NODE_ENV === 'development',
 }
 
-// Export NextAuth handler types
-export type AuthSession = {
-  user: {
-    id: string
-    email: string
-    name?: string | null
-    image?: string | null
-    role: string
-    phone?: string | null
-  }
-  expires: string
-}
-
 // Helper functions
 export async function getServerSession() {
   const { getServerSession: getSession } = await import('next-auth')
@@ -176,10 +163,4 @@ export async function isAdmin(): Promise<boolean> {
 export async function isAuthenticated(): Promise<boolean> {
   const session = await getServerSession()
   return !!session?.user
-}
-
-// Get current user ID
-export async function getCurrentUserId(): Promise<string | null> {
-  const session = await getServerSession()
-  return session?.user?.id || null
 }

@@ -21,14 +21,12 @@ import {
   EyeOff,
   Loader2,
   Check,
-  AlertCircle,
   Home,
   Briefcase,
   MapPinned,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Card,
   CardContent,
@@ -38,8 +36,6 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Dialog,
   DialogContent,
@@ -119,7 +115,7 @@ export function UserProfile({
   onAddressAdd,
   onAddressDelete,
 }: UserProfileProps) {
-  const { language, isRTL, dir } = useLanguage();
+  const { language, dir } = useLanguage();
   // Source of truth is the NextAuth session (the app authenticates via NextAuth).
   // The legacy zustand store is kept in sync only for backward compatibility.
   const { user, updateSession } = useSession();

@@ -1,7 +1,6 @@
 'use client'
 
-import * as React from 'react'
-import Image from 'next/image'
+import { SmartImage } from './SmartImage'
 import { X, Trash2, Check, Minus, Star, Package } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -127,10 +126,12 @@ export function CompareModal({ open, onOpenChange }: CompareModalProps) {
                     <td key={item.productId} className="p-3 text-center">
                       <div className="relative aspect-square w-36 mx-auto rounded-lg overflow-hidden bg-muted shadow-sm">
                         {item.product.images?.[0]?.url ? (
-                          <Image
+                          <SmartImage
                             src={item.product.images[0].url}
                             alt={item.product.nameAr}
                             fill
+                            sizes="144px"
+                            quality={60}
                             className="object-cover"
                           />
                         ) : (

@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTheme } from 'next-themes'
 import {
@@ -187,7 +188,7 @@ export function Header() {
                 <SheetHeader className="p-0 pe-2 text-start">
                   <SheetTitle className="flex items-center gap-2">
                     {siteLogo ? (
-                      <img src={siteLogo} alt={siteNameEn} className="h-8 w-auto" />
+                      <Image src={siteLogo} alt={siteNameEn} width={200} height={40} sizes="200px" className="h-8 w-auto object-contain" />
                     ) : (
                       <>
                         <span className={cn('font-serif text-2xl', winter ? 'text-sky-700 dark:text-sky-300' : 'text-primary')}>{siteNameEn}</span>
@@ -303,7 +304,7 @@ export function Header() {
                 className="flex items-center gap-2"
               >
                 {siteLogo ? (
-                  <img src={siteLogo} alt={siteNameEn} className="h-8 md:h-10 w-auto" />
+                  <Image src={siteLogo} alt={siteNameEn} width={200} height={40} sizes="200px" loading="eager" fetchPriority="high" className="h-8 md:h-10 w-auto object-contain" />
                 ) : (
                   <>
                     <span className="font-serif text-2xl md:text-3xl text-primary font-semibold tracking-tight">

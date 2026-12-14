@@ -13,6 +13,7 @@ import { getProductColorHex } from '@/lib/colors'
 import { useRouter } from 'next/navigation'
 import { csrfFetch } from '@/lib/csrf-fetch'
 import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta'
+import { SmartImage } from './SmartImage'
 
 interface RelatedProductsProps {
   categoryId?: string
@@ -70,10 +71,12 @@ function ProductCardSimple({
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-muted">
         {product.images?.[0]?.url ? (
-          <img
+          <SmartImage
             src={product.images[0].url}
             alt={product.nameAr}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            fill
+            sizes="(max-width: 767px) 50vw, 25vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">

@@ -4,27 +4,19 @@ import { csrfFetch } from '@/lib/csrf-fetch'
 import * as React from 'react'
 import {
   Search,
-  Filter,
   Star,
   MessageSquare,
   MoreHorizontal,
   CheckCircle,
   XCircle,
-  AlertTriangle,
-  Trash2,
   ThumbsUp,
-  ThumbsDown,
   Flag,
-  UserX,
-  Pin,
   MessageCircle,
   Clock,
   Package,
-  ShieldCheck,
-  Ban,
   Loader2,
 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -47,7 +39,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -157,11 +148,7 @@ export function AdminReviews() {
   // Dialog states (unchanged)
   const [deleteDialog, setDeleteDialog] = React.useState<Review | null>(null)
   const [replyDialog, setReplyDialog] = React.useState<Review | null>(null)
-  const [banDialog, setBanDialog] = React.useState<Review | null>(null)
-  const [rejectDialog, setRejectDialog] = React.useState<Review | null>(null)
   const [replyText, setReplyText] = React.useState('')
-  const [banReason, setBanReason] = React.useState('')
-  const [rejectReason, setRejectReason] = React.useState('')
   const [actionLoading, setActionLoading] = React.useState<Record<string, boolean>>({})
 
   // OPTIMIZED fetchReviews - FIXED deps + debouncing
@@ -400,14 +387,6 @@ export function AdminReviews() {
       setReplyDialog(null)
     }
   }
-
-  // Status config & helpers (unchanged)
-  const statusConfig = {
-    pending: { label: 'قيد المراجعة', color: 'bg-amber-100 text-amber-700' },
-    approved: { label: 'معتمد', color: 'bg-emerald-100 text-emerald-700' },
-    rejected: { label: 'مرفوض', color: 'bg-red-100 text-red-700' },
-    spam: { label: 'رسائل مزعجة', color: 'bg-gray-100 text-gray-700' },
-  } as const
 
   const renderStars = (rating: number) => Array.from({ length: 5 }).map((_, i) => (
     <Star key={i} className={cn('h-4 w-4', i < rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300')} />

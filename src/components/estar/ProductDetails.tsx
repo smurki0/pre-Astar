@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import Image from 'next/image'
+import { SmartImage } from './SmartImage'
 import Script from 'next/script'
 import {
   Heart,
@@ -502,13 +502,15 @@ export function ProductDetails({
           {/* Main Image */}
           <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-card mb-4">
             {galleryImages?.[selectedImage]?.url ? (
-              <Image
+              <SmartImage
                 src={galleryImages[selectedImage].url}
                 alt={product.nameAr}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
                 priority
+                fetchPriority="high"
+                quality={85}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-muted">
@@ -570,11 +572,12 @@ export function ProductDetails({
                       : 'border-transparent hover:border-primary/30'
                   )}
                 >
-                  <Image
+                  <SmartImage
                     src={image.url}
                     alt={`${product.nameAr} - ${index + 1}`}
                     fill
                     sizes="80px"
+                    quality={60}
                     className="object-cover"
                   />
                 </button>

@@ -16,7 +16,12 @@ import {
   Ban,
   Calendar,
   MessageSquare,
+  KeyRound,
+  Copy,
+  MessageCircle,
+  Loader2,
 } from 'lucide-react'
+import { resetLinkWhatsAppUrl } from '@/lib/password-recovery'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -123,6 +128,10 @@ export function AdminUsers() {
   const [deleteDialog, setDeleteDialog] = React.useState<User | null>(null)
   const [blockDialog, setBlockDialog] = React.useState<User | null>(null)
   const [blockReason, setBlockReason] = React.useState('')
+  // One-time password-reset link, shown once right after it is issued.
+  const [resetLink, setResetLink] = React.useState<{ user: User; url: string; expiresAt: string } | null>(null)
+  const [issuingResetFor, setIssuingResetFor] = React.useState<string | null>(null)
+  const [resetLinkCopied, setResetLinkCopied] = React.useState(false)
 
   // Fetch users
   const fetchUsers = React.useCallback(async () => {
@@ -292,6 +301,45 @@ export function AdminUsers() {
       toast({
         title: 'خطأ',
         description: 'فشل في حذف المستخدم',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  // Issue a one-time password-reset link to send the customer on WhatsApp
+  const handleCreateResetLink = async (user: User) => {
+    setIssuingResetFor(user.id)
+    try {
+      const response = await csrfFetch(`/api/admin/users/${user.id}/password-reset`, {
+        method: 'POST',
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        throw new Error(data.error || 'فشل إنشاء رابط الاستعادة')
+      }
+      setResetLinkCopied(false)
+      setResetLink({ user, url: data.resetUrl, expiresAt: data.expiresAt })
+    } catch (error) {
+      toast({
+        title: 'خطأ',
+        description: error instanceof Error ? error.message : 'فشل إنشاء رابط الاستعادة',
+        variant: 'destructive',
+      })
+    } finally {
+      setIssuingResetFor(null)
+    }
+  }
+
+  const handleCopyResetLink = async () => {
+    if (!resetLink) return
+    try {
+      await navigator.clipboard.writeText(resetLink.url)
+      setResetLinkCopied(true)
+      toast({ title: 'تم النسخ', description: 'تم نسخ رابط الاستعادة' })
+    } catch {
+      toast({
+        title: 'خطأ',
+        description: 'تعذّر النسخ التلقائي. انسخ الرابط يدويًا من الحقل.',
         variant: 'destructive',
       })
     }
@@ -565,7 +613,7 @@ export function AdminUsers() {
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start" className="w-48">
+                            <DropdownMenuContent align="start" className="w-60">
                               <DropdownMenuLabel>الإجراءات</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               
@@ -581,6 +629,18 @@ export function AdminUsers() {
                                 </DropdownMenuItem>
                               )}
                               
+                              <DropdownMenuItem
+                                onClick={() => handleCreateResetLink(user)}
+                                disabled={issuingResetFor === user.id}
+                              >
+                                {issuingResetFor === user.id ? (
+                                  <Loader2 className="h-4 w-4 ml-2 animate-spin" />
+                                ) : (
+                                  <KeyRound className="h-4 w-4 ml-2" />
+                                )}
+                                رابط استعادة كلمة المرور
+                              </DropdownMenuItem>
+
                               <DropdownMenuSeparator />
                               <DropdownMenuLabel>تغيير الصلاحية</DropdownMenuLabel>
                               
@@ -665,6 +725,62 @@ export function AdminUsers() {
               >
                 <Ban className="h-4 w-4 ml-2" />
                 حظر
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Password Reset Link Dialog (link is shown once) */}
+        <Dialog open={!!resetLink} onOpenChange={(open) => { if (!open) setResetLink(null) }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <KeyRound className="h-5 w-5 text-primary" />
+                رابط استعادة كلمة المرور
+              </DialogTitle>
+              <DialogDescription>
+                ابعت الرابط ده لـ&quot;{resetLink?.user.name || resetLink?.user.email}&quot; على واتساب.
+                الرابط صالح لمدة ساعتين ويُستخدم مرة واحدة، وبيظهر هنا مرة واحدة بس — لو قفلت النافذة هتحتاج تنشئ رابط جديد.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 py-2">
+              <Input
+                readOnly
+                dir="ltr"
+                value={resetLink?.url || ''}
+                onFocus={(e) => e.target.select()}
+                className="text-left text-xs"
+                aria-label="رابط استعادة كلمة المرور"
+              />
+              {resetLink && !resetLinkWhatsAppUrl(resetLink.user.phone, resetLink.url, resetLink.user.name) && (
+                <p className="text-xs text-muted-foreground">
+                  لا يوجد رقم هاتف صالح لهذا المستخدم، انسخ الرابط وابعته بأي وسيلة تواصل.
+                </p>
+              )}
+            </div>
+            <DialogFooter className="gap-2 sm:gap-2">
+              <Button variant="outline" onClick={handleCopyResetLink}>
+                {resetLinkCopied ? (
+                  <CheckCircle className="h-4 w-4 ml-2 text-emerald-600" />
+                ) : (
+                  <Copy className="h-4 w-4 ml-2" />
+                )}
+                {resetLinkCopied ? 'تم النسخ' : 'نسخ الرابط'}
+              </Button>
+              {resetLink && resetLinkWhatsAppUrl(resetLink.user.phone, resetLink.url, resetLink.user.name) && (
+                <Button asChild className="bg-[#25d366] text-white hover:bg-[#1eb85a]">
+                  <a
+                    href={resetLinkWhatsAppUrl(resetLink.user.phone, resetLink.url, resetLink.user.name)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle className="h-4 w-4 ml-2" />
+                    إرسال واتساب
+                  </a>
+                </Button>
+              )}
+              <Button variant="ghost" onClick={() => setResetLink(null)}>
+                إغلاق
               </Button>
             </DialogFooter>
           </DialogContent>

@@ -15,12 +15,11 @@ import {
   Loader2,
   ArrowRight,
   AlertCircle,
-  Check,
+  MessageCircle,
   Snowflake,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -43,6 +42,7 @@ import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { forgotPasswordWhatsAppUrl } from '@/lib/password-recovery'
 
 // Zod schemas for validation
 const loginSchema = z.object({
@@ -70,19 +70,15 @@ interface AuthModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultTab?: 'login' | 'signup';
-  onLogin?: (data: LoginFormData) => Promise<void>;
-  onSignup?: (data: SignupFormData) => Promise<void>;
 }
 
 export function AuthModal({
   open,
   onOpenChange,
   defaultTab = 'login',
-  onLogin,
-  onSignup,
 }: AuthModalProps) {
   const { language, isRTL, dir } = useLanguage();
-  const { login: sessionLogin, logout: sessionLogout } = useSession();
+  const { login: sessionLogin } = useSession();
   const { settings } = useSiteSettings();
   const winter = settings.winter_theme_enabled === 'true';
   const winterSnow = winter && settings.winter_snow_enabled !== 'false';
@@ -92,7 +88,7 @@ export function AuthModal({
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [resetPasswordSent, setResetPasswordSent] = React.useState(false);
+  const [showForgotHelp, setShowForgotHelp] = React.useState(false);
   
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -119,7 +115,7 @@ export function AuthModal({
       loginForm.reset();
       signupForm.reset();
       setError(null);
-      setResetPasswordSent(false);
+      setShowForgotHelp(false);
       setShowPassword(false);
       setShowConfirmPassword(false);
     }
@@ -184,20 +180,14 @@ export function AuthModal({
     }
   };
   
-  const handleForgotPassword = async () => {
-    const email = loginForm.getValues('email');
-    if (!email) {
-      setError(language === 'ar' ? 'الرجاء إدخال البريد الإلكتروني' : 'Please enter your email');
-      return;
-    }
-    
-    setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setResetPasswordSent(true);
-    setIsSubmitting(false);
-  };
+  // Password recovery runs over WhatsApp: the customer messages the shop
+  // and an admin sends back a one-time reset link. Nothing is "sent" from
+  // here, so never claim otherwise.
+  const forgotWhatsAppUrl = forgotPasswordWhatsAppUrl(settings.site_whatsapp, {
+    email: loginForm.watch('email'),
+  });
   
-  const handleSocialLogin = async (provider: 'google' | 'apple') => {
+  const handleSocialLogin = async (_provider: 'google' | 'apple') => {
     setIsSubmitting(true);
     
     // TODO: Implement real social login with NextAuth providers
@@ -336,38 +326,56 @@ export function AuthModal({
                       )}
                     />
                     
-                    {/* Forgot Password */}
+                    {/* Forgot Password: recovery is via WhatsApp, where an
+                        admin sends a one-time reset link back. */}
                     <div className="flex justify-end">
                       <Button
                         type="button"
                         variant="link"
                         className="p-0 h-auto text-sm text-primary"
-                        onClick={handleForgotPassword}
-                        disabled={isSubmitting}
+                        onClick={() => setShowForgotHelp((v) => !v)}
+                        aria-expanded={showForgotHelp}
                       >
                         {language === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot password?'}
                       </Button>
                     </div>
-                    
-                    {/* Reset Password Sent */}
+
                     <AnimatePresence>
-                      {resetPasswordSent && (
+                      {showForgotHelp && (
                         <motion.div
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
                           exit={{ opacity: 0, height: 0 }}
-                          className="p-3 bg-green-100 text-green-700 rounded-lg flex items-center gap-2 text-sm"
+                          className="overflow-hidden"
                         >
-                          <Check className="h-4 w-4" />
-                          <span>
-                            {language === 'ar'
-                              ? 'تم إرسال رابط إعادة تعيين كلمة المرور'
-                              : 'Password reset link has been sent'}
-                          </span>
+                          <div className="space-y-3 rounded-lg bg-secondary/50 p-3 text-sm">
+                            <p className="text-muted-foreground">
+                              {language === 'ar'
+                                ? 'استعادة كلمة المرور تتم عبر واتساب: ابعتي لنا رسالة وسنرسل لكِ رابطًا آمنًا لتعيين كلمة مرور جديدة.'
+                                : 'Password recovery is via WhatsApp: message us and we will send you a secure link to set a new password.'}
+                            </p>
+                            {forgotWhatsAppUrl ? (
+                              <Button
+                                asChild
+                                className="w-full rounded-full bg-[#25d366] text-white hover:bg-[#1eb85a]"
+                              >
+                                <a href={forgotWhatsAppUrl} target="_blank" rel="noopener noreferrer">
+                                  <MessageCircle className="h-4 w-4" />
+                                  {language === 'ar' ? 'طلب رابط الاستعادة عبر واتساب' : 'Request reset link on WhatsApp'}
+                                </a>
+                              </Button>
+                            ) : (
+                              <p className="text-destructive">
+                                {language === 'ar'
+                                  ? 'رقم واتساب المتجر غير متاح حاليًا. تواصلي معنا من صفحة اتصل بنا.'
+                                  : 'The shop WhatsApp number is unavailable right now. Please use the contact page.'}
+                              </p>
+                            )}
+                          </div>
                         </motion.div>
                       )}
                     </AnimatePresence>
-                    
+
                     <Button
                       type="submit"
                       className="w-full rounded-full h-11"

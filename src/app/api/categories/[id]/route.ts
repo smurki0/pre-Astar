@@ -4,7 +4,7 @@ import { requireAdmin } from '@/lib/auth';
 
 // GET /api/categories/[id] - Get single category
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {

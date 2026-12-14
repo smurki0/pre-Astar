@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import Image from 'next/image'
+import { SmartImage } from './SmartImage'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { AlertCircle, ChevronLeft, ChevronRight, LayoutGrid, RefreshCw, ShoppingBag, Snowflake } from 'lucide-react'
@@ -251,12 +251,15 @@ function CategoryCard({
             : 'border-[#b98a8a]/25 hover:border-[#b98a8a]/60 focus-visible:ring-[#b98a8a]',
         )}
       >
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           {showImage ? (
-            <Image
+            <SmartImage
               src={category.image as string}
               alt={name}
               fill
+              // First row (2 mobile / 4 desktop) eager, the rest lazy.
+              priority={index < 4}
+              fetchPriority={index < 4 ? 'high' : undefined}
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
               onError={() => setImageError(true)}

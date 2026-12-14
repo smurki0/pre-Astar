@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { getProductColorHex } from '@/lib/colors'
 import { csrfFetch } from '@/lib/csrf-fetch'
 import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta'
+import { SmartImage } from './SmartImage'
 
 // Map filter color IDs to Arabic color names (for API filtering)
 const colorIdToName: Record<string, string> = {
@@ -67,6 +68,8 @@ function ProductCard({
   isInCompare,
   compareEnabled,
   wishlistEnabled = true,
+  priority = false,
+  imageSizes = '(max-width: 1023px) 50vw, (max-width: 1279px) 25vw, 20vw',
 }: {
   product: ProductResponse
   onClick?: () => void
@@ -77,6 +80,8 @@ function ProductCard({
   isInCompare?: boolean
   compareEnabled?: boolean
   wishlistEnabled?: boolean
+  priority?: boolean
+  imageSizes?: string
 }) {
   const discount = product.comparePrice 
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
@@ -89,10 +94,14 @@ function ProductCard({
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-muted">
         {product.images?.[0]?.url ? (
-          <img
+          <SmartImage
             src={product.images[0].url}
             alt={product.nameAr}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            fill
+            priority={priority}
+            fetchPriority={priority ? 'high' : undefined}
+            sizes={imageSizes}
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -528,9 +537,16 @@ export function ProductGrid({
       ? "grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       : "grid grid-cols-1 md:grid-cols-2"
   )}>
-    {currentProducts.map((product) => (
+    {currentProducts.map((product, index) => (
       <ProductCard
         key={product.id}
+        // First row eager (2 mobile / 4 desktop), rest lazy.
+        priority={index < 4}
+        imageSizes={
+          gridView === 'grid'
+            ? '(max-width: 1023px) 50vw, (max-width: 1279px) 25vw, 20vw'
+            : '(max-width: 767px) 100vw, 50vw'
+        }
         product={product}
         onClick={() => onProductClick?.(product.slug)}
         onAddToCart={() => handleAddToCart(product)}
@@ -561,12 +577,15 @@ export function ProductGrid({
             <div className="flex items-center gap-2">
               {compareItems.slice(0, 3).map((item) => (
                 <div key={item.productId} className="relative">
-                  <div className="w-10 h-10 rounded bg-muted overflow-hidden">
+                  <div className="relative w-10 h-10 rounded bg-muted overflow-hidden">
                     {item.product.images?.[0]?.url ? (
-                      <img
+                      <SmartImage
                         src={item.product.images[0].url}
                         alt={item.product.nameAr}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="40px"
+                        quality={60}
+                        className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">

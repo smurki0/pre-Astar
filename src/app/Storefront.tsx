@@ -34,6 +34,7 @@ import { AdminNewsletter } from '@/components/estar/AdminNewsletter'
 import { AdminReviews } from '@/components/estar/AdminReviews'
 import { AdminWhatsApp } from '@/components/estar/AdminWhatsApp'
 import { CartDrawer } from '@/components/estar/CartDrawer'
+import { SmartImage } from '@/components/estar/SmartImage'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { useCartStore, useWishlistStore } from '@/store'
 import { useSession } from '@/hooks/useSession'
@@ -66,10 +67,12 @@ import {
   AlertCircle,
   Snowflake,
   Sparkles,
+  MessageCircle,
 } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { forgotPasswordWhatsAppUrl } from '@/lib/password-recovery'
 
 // Types
 type ViewType = 
@@ -511,12 +514,15 @@ function CartPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
             <Card key={`${item.productId}-${item.variantId}`}>
               <CardContent className="p-4">
                 <div className="flex gap-4">
-                  <div className="w-24 h-24 bg-muted rounded-lg flex-shrink-0">
+                  <div className="relative w-24 h-24 bg-muted rounded-lg flex-shrink-0 overflow-hidden">
                     {item.product.images?.[0]?.url ? (
-                      <img 
-                        src={item.product.images[0].url} 
+                      <SmartImage
+                        src={item.product.images[0].url}
                         alt={item.product.nameAr}
-                        className="w-full h-full object-cover rounded-lg"
+                        fill
+                        sizes="96px"
+                        quality={60}
+                        className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -707,15 +713,19 @@ function WishlistPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Re
       </h1>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <Card key={item.productId} className="group relative overflow-hidden">
             <CardContent className="p-0">
-              <div className="relative aspect-[3/4] bg-muted">
+              <div className="relative aspect-[3/4] bg-muted overflow-hidden">
                 {item.product.images?.[0]?.url ? (
-                  <img 
-                    src={item.product.images[0].url} 
+                  <SmartImage
+                    src={item.product.images[0].url}
                     alt={item.product.nameAr}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    fill
+                    priority={index < 4}
+                    fetchPriority={index < 4 ? 'high' : undefined}
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -771,6 +781,7 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState('')
   const [showPassword, setShowPassword] = React.useState(false)
+  const [showForgotHelp, setShowForgotHelp] = React.useState(false)
   const { settings } = useSiteSettings()
   const reduceMotion = useReducedMotion()
   const winter = settings.winter_theme_enabled === 'true'
@@ -990,6 +1001,52 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
                   </button>
                 </div>
               </div>
+              {isLogin && (
+                <div>
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      variant="link"
+                      onClick={() => setShowForgotHelp((v) => !v)}
+                      aria-expanded={showForgotHelp}
+                      className={cn('h-auto p-0 text-sm font-semibold', accentText)}
+                    >
+                      نسيت كلمة المرور؟
+                    </Button>
+                  </div>
+                  {showForgotHelp && (
+                    <motion.div
+                      initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mt-3 space-y-3 rounded-xl bg-secondary/50 p-4 text-sm"
+                    >
+                      <p className="text-muted-foreground">
+                        استعادة كلمة المرور تتم عبر واتساب: ابعتي لنا رسالة وسنرسل لكِ رابطًا آمنًا
+                        لتعيين كلمة مرور جديدة.
+                      </p>
+                      {forgotPasswordWhatsAppUrl(settings.site_whatsapp, { email, phone }) ? (
+                        <Button
+                          asChild
+                          className="h-11 w-full rounded-xl bg-[#25d366] font-semibold text-white hover:bg-[#1eb85a]"
+                        >
+                          <a
+                            href={forgotPasswordWhatsAppUrl(settings.site_whatsapp, { email, phone })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <MessageCircle className="h-5 w-5" aria-hidden />
+                            طلب رابط الاستعادة عبر واتساب
+                          </a>
+                        </Button>
+                      ) : (
+                        <p className="text-destructive">
+                          رقم واتساب المتجر غير متاح حاليًا. تواصلي معنا من صفحة اتصل بنا.
+                        </p>
+                      )}
+                    </motion.div>
+                  )}
+                </div>
+              )}
               <motion.div whileTap={reduceMotion ? undefined : { scale: 0.98 }}>
                 <Button
                   type="submit"

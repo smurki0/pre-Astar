@@ -21,16 +21,6 @@ import {
   SECURITY_CONFIG,
 } from '@/lib/security'
 
-// Paths that are public (no auth or CSRF)
-const publicPaths = [
-  '/',
-  '/api/settings',
-  '/api/categories',
-  '/api/products',
-  '/api/contact',
-  '/api/newsletter/subscribe',
-]
-
 // Auth endpoints with stricter rate limits
 // Auth endpoints with stricter (anti-brute-force) rate limits.
 // NOTE: /api/admin is intentionally NOT here — admin dashboards make many

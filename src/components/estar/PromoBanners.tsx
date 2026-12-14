@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
+import { SmartImage } from './SmartImage';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,7 @@ interface Banner {
 }
 
 // Accept local /public uploads (relative paths) and any absolute http(s) URL.
-// Images render with `unoptimized` so we are not bound to next.config remotePatterns.
+// next.config allows every http(s) host through the image optimizer.
 const isValidImageUrl = (url: string | null | undefined): boolean => {
   if (!url || typeof url !== 'string') return false;
   const trimmed = url.trim();
@@ -146,13 +146,12 @@ export function PromoBanners({ position, className, title, titleAr }: PromoBanne
             >
               <div className="relative aspect-[4/5] w-full">
                 {banner.image && (
-                  <Image
+                  <SmartImage
                     src={banner.image}
                     alt={heading || 'Promotion'}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 1024px) 100vw, 256px"
-                    unoptimized
                   />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -207,13 +206,12 @@ export function PromoBanners({ position, className, title, titleAr }: PromoBanne
               )}
             >
               {banner.image && (
-                <Image
+                <SmartImage
                   src={banner.image}
                   alt={h || 'Promotion'}
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                   sizes={wide ? '100vw' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'}
-                  unoptimized
                 />
               )}
               <div

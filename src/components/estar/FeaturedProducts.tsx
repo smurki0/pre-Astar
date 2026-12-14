@@ -120,9 +120,12 @@ export function FeaturedProducts({
             ? Array.from({ length: limit }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
               ))
-            : products.map((product) => (
+            : products.map((product, index) => (
                 <Link key={product.id} href={`/product/${product.slug}`}>
                   <ProductCard
+                    // First row only (2 on mobile, 4 on desktop): eager so
+                    // near-the-fold cards don't wait for lazy loading.
+                    eager={index < 4}
                     product={product as unknown as Product}
                     onAddToCart={handleAddToCart}
                     onToggleWishlist={handleToggleWishlist}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { SmartImage } from './SmartImage';
 import { ArrowRight, Package } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -130,7 +130,7 @@ function CategoryCard({ category }: CategoryCardProps) {
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden">
           {category.image ? (
-            <Image
+            <SmartImage
               src={imageUrl}
               alt={category.nameEn}
               fill
@@ -138,7 +138,7 @@ function CategoryCard({ category }: CategoryCardProps) {
                 'object-cover transition-transform duration-500',
                 isHovered && 'scale-110'
               )}
-              sizes="(max-width: 768px) 50vw, 16vw"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw"
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent flex items-center justify-center">

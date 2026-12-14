@@ -4,8 +4,7 @@ import crypto from 'crypto'
 import { 
   getClientIP, 
   checkRateLimit, 
-  logSecurityEvent,
-  validateEmail
+  logSecurityEvent
 } from '@/lib/security'
 
 // Paymob HMAC verification
@@ -98,7 +97,7 @@ async function getPaymobWebhookConfig() {
 async function processSuccessfulPayment(
   paymobOrderId: string,
   transactionId: string,
-  amountCents: number
+  _amountCents: number
 ) {
   try {
     // Find order by Paymob order ID in notes

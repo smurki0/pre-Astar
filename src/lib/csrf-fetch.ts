@@ -25,17 +25,3 @@ export async function csrfFetch(
     headers,
   })
 }
-
-/**
- * Helper to add CSRF token to any fetch options
- */
-export function addCsrfHeader(headers: HeadersInit = {}): Headers {
-  const csrfToken = getCsrfTokenFromCookie()
-  const result = new Headers(headers)
-  
-  if (csrfToken) {
-    result.set('x-csrf-token', csrfToken)
-  }
-  
-  return result
-}

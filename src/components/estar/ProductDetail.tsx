@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Image from 'next/image'
+import { SmartImage } from './SmartImage'
 import Link from 'next/link'
 import { Check, ChevronLeft, Heart, MessageCircle, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -207,11 +207,13 @@ export function ProductDetail({ product }: ProductDetailProps) {
           <div>
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary">
               {gallery[selectedImage]?.url ? (
-                <Image
+                <SmartImage
                   src={gallery[selectedImage].url}
                   alt={gallery[selectedImage].alt || product.nameAr}
                   fill
                   priority
+                  fetchPriority="high"
+                  quality={85}
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />
@@ -230,7 +232,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                       i === selectedImage ? 'border-primary' : 'border-transparent'
                     )}
                   >
-                    <Image src={img.url} alt={img.alt || product.nameAr} fill sizes="80px" className="object-cover" />
+                    <SmartImage src={img.url} alt={img.alt || product.nameAr} fill sizes="80px" quality={60} className="object-cover" />
                   </button>
                 ))}
               </div>

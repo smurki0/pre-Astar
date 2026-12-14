@@ -7,8 +7,7 @@ import {
   detectSQLInjection,
   detectXSS,
   logSecurityEvent,
-  validateEmail,
-  SECURITY_CONFIG 
+  validateEmail
 } from '@/lib/security'
 
 // Paymob API URLs

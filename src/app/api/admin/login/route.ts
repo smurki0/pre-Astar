@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { comparePassword, generateToken, setAuthCookie, AuthUser } from '@/lib/auth';
-import { cookies } from 'next/headers';
 
 // POST /api/admin/login - Admin-only login for maintenance bypass
 export async function POST(request: NextRequest) {

@@ -623,18 +623,3 @@ export async function sendTestEmail(to: string): Promise<{ success: boolean; err
     text: `اختبار البريد ناجح!\n\nمزود الخدمة: ${settings.provider === 'sendgrid' ? 'SendGrid' : 'SMTP'}\n\nهذا بريد تجريبي للتأكد من صحة إعدادات البريد الإلكتروني.\n\nأُرسل في: ${new Date().toLocaleString('ar-EG')}`,
   })
 }
-
-// Get email provider status
-export async function getEmailProviderStatus(): Promise<{
-  activeProvider: string
-  smtpConfigured: boolean
-  sendgridConfigured: boolean
-}> {
-  const settings = await getEmailSettings()
-  
-  return {
-    activeProvider: settings.provider,
-    smtpConfigured: !!(settings.host && settings.user),
-    sendgridConfigured: !!(settings.sendgridApiKey && settings.sendgridFromEmail),
-  }
-}

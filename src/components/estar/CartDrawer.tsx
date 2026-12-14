@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Truck } from 'lucide-react'
@@ -13,6 +12,7 @@ import { getProductColorHex } from '@/lib/colors'
 import { useLanguage } from '@/lib/i18n'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { cn } from '@/lib/utils'
+import { SmartImage } from './SmartImage'
 
 interface CartDrawerProps {
   open: boolean
@@ -108,10 +108,13 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                       >
                         <div className="relative w-20 h-20 rounded-md overflow-hidden bg-muted shrink-0">
                           {image ? (
-                            <img
+                            <SmartImage
                               src={image}
                               alt={item.product.nameEn}
-                              className="w-full h-full object-cover"
+                              fill
+                              sizes="80px"
+                              quality={60}
+                              className="object-cover"
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">

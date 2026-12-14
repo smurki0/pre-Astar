@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { csrfFetch } from '@/lib/csrf-fetch';
+import { SmartImage } from './SmartImage';
 import {
   ShoppingBag,
   CreditCard,
@@ -92,7 +93,7 @@ interface CheckoutFormProps {
 }
 
 export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
-  const { language, isRTL, dir } = useLanguage();
+  const { language, dir } = useLanguage();
   const { settings } = useSiteSettings();
   const { items, getTotal, clearCart, removeItem } = useCartStore();
   const { toast } = useToast();
@@ -104,7 +105,6 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [discountError, setDiscountError] = React.useState('');
   const [showLoginDialog, setShowLoginDialog] = React.useState(false);
-  const [pendingOrderData, setPendingOrderData] = React.useState<ShippingFormData | null>(null);
   const [isValidatingCart, setIsValidatingCart] = React.useState(true);
   
   // Validate cart items on mount
@@ -304,7 +304,6 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
         
         // Check if login is required
         if (response.status === 401 && error.requireLogin) {
-          setPendingOrderData(data);
           setShowLoginDialog(true);
           return;
         }
@@ -729,12 +728,15 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                             exit={{ opacity: 0, x: -20 }}
                             className="flex gap-3 p-2 rounded-lg bg-muted text-foreground"
                           >
-                            <div className="w-16 h-16 rounded-md overflow-hidden bg-muted shrink-0">
+                            <div className="relative w-16 h-16 rounded-md overflow-hidden bg-muted shrink-0">
                               {image ? (
-                                <img
+                                <SmartImage
                                   src={image}
                                   alt={item.product.nameEn}
-                                  className="w-full h-full object-cover"
+                                  fill
+                                  sizes="64px"
+                                  quality={60}
+                                  className="object-cover"
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center">

@@ -3,7 +3,6 @@
 import * as React from 'react'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { useUserStore } from '@/store'
-import { cn } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

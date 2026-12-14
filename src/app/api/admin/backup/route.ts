@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { data, version } = body;
+    const { data } = body;
 
     if (!data) {
       return NextResponse.json(

@@ -11,9 +11,6 @@
  */
 export const MAX_PRODUCT_IMAGES = 10
 
-/** Maximum upload size for a single image, in bytes (5 MB). */
-export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024
-
 /** Hex colour validation (#RGB or #RRGGBB). */
 export const HEX_COLOR_REGEX = /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/
 

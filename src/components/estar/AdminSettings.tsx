@@ -330,22 +330,6 @@ const defaultSettings: SiteSettings = {
   whatsapp_order_message_en: DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
 }
 
-// Color preview component
-function ColorPreview({ color, label }: { color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <div 
-        className="w-12 h-12 rounded-lg border shadow-sm"
-        style={{ backgroundColor: color }}
-      />
-      <div>
-        <p className="text-sm font-medium">{label}</p>
-        <p className="text-xs text-muted-foreground">{color}</p>
-      </div>
-    </div>
-  )
-}
-
 // Shipping zone dialog
 function ShippingZoneDialog({
   open,
@@ -3161,7 +3145,7 @@ export function AdminSettings() {
                         try {
                           const response = await csrfFetch('/api/seo/robots')
                           if (response.ok) {
-                            const data = await response.json()
+                            await response.json()
                             toast({ title: 'Robots.txt', description: 'تم تحديث ملف Robots.txt بنجاح' })
                           }
                         } catch {

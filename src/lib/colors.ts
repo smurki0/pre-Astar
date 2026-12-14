@@ -145,24 +145,6 @@ export function getColorHexSafe(colorInput: string | null | undefined): string {
   return getProductColorHex(colorInput ?? null);
 }
 
-export function getColorHex(colorName: string | null | undefined): string {
-  return getProductColorHex(colorName ?? null);
-}
-
-/**
- * Check if a color name exists in the map
- */
-export function isColorNameValid(colorName: string): boolean {
-  return colorName in colorHexMap
-}
-
-/**
- * Get all color names (for dropdowns, etc.)
- */
-export function getAllColorNames(): string[] {
-  return Object.keys(colorHexMap)
-}
-
 /**
  * Predefined colors for admin forms
  */
