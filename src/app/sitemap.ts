@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: xmlLoc(buildStoreUrl(origin)), changeFrequency: 'daily', priority: 1.0 },
     { url: xmlLoc(buildStoreUrl(origin, 'shop')), changeFrequency: 'daily', priority: 0.9 },
+    { url: xmlLoc(buildStoreUrl(origin, 'categories')), changeFrequency: 'weekly', priority: 0.8 },
     { url: xmlLoc(buildStoreUrl(origin, 'about')), changeFrequency: 'monthly', priority: 0.5 },
     { url: xmlLoc(buildStoreUrl(origin, 'contact')), changeFrequency: 'monthly', priority: 0.5 },
     { url: xmlLoc(buildStoreUrl(origin, 'shipping')), changeFrequency: 'monthly', priority: 0.4 },
