@@ -374,7 +374,9 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
         accentStyle.id = ACCENT_STYLE_ID
         document.head.appendChild(accentStyle)
       }
-      accentStyle.textContent = `html[data-winter="true"] {\n  --primary: ${accent} !important;\n  --ring: ${accent} !important;\n  --accent: ${accent} !important;\n  --sidebar-primary: ${accent} !important;\n}`
+      // The dark palette rule in globals.css is `html[data-winter='true'].dark`,
+      // so the dark selector needs the same shape to win on source order.
+      accentStyle.textContent = `html[data-winter="true"],\nhtml[data-winter="true"].dark {\n  --primary: ${accent} !important;\n  --ring: ${accent} !important;\n  --accent: ${accent} !important;\n  --sidebar-primary: ${accent} !important;\n  --sidebar-ring: ${accent} !important;\n}
     } else if (accentStyle) {
       accentStyle.remove()
     }
