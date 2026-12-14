@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { ReviewForm } from './ReviewForm'
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
 
 interface Review {
   id: string
@@ -119,6 +120,8 @@ function ReviewCard({ review }: { review: Review }) {
 }
 
 export function ReviewList({ productId, userId, className }: ReviewListProps) {
+  const { settings } = useSiteSettings()
+  const reviewsEnabled = settings.enable_reviews !== 'false'
   const [reviews, setReviews] = useState<Review[]>([])
   const [stats, setStats] = useState<ReviewStats>({
     averageRating: 0,
@@ -169,8 +172,11 @@ export function ReviewList({ productId, userId, className }: ReviewListProps) {
   }
 
   useEffect(() => {
-    fetchReviews()
-  }, [productId])
+    if (reviewsEnabled) fetchReviews()
+  }, [productId, reviewsEnabled])
+
+  // Admin toggle: enable_reviews — hide the whole section when off.
+  if (!reviewsEnabled) return null
 
   const renderStars = (rating: number) => {
     return (

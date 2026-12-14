@@ -123,6 +123,8 @@ export function Header() {
             messages={announcementMessages}
             intervalMs={announcementIntervalMs(settings.announcement_interval_seconds)}
             isRTL={isRTL}
+            winter={settings.winter_theme_enabled === 'true'}
+            winterSnow={settings.winter_snow_enabled !== 'false'}
           />
         )}
         
@@ -351,7 +353,8 @@ export function Header() {
                 </Button>
               )}
               
-              {/* Wishlist */}
+              {/* Wishlist (admin toggle: enable_wishlist) */}
+              {settings.enable_wishlist !== 'false' && (
               <Button variant="ghost" size="icon" className="relative" asChild>
                 <Link href="/?view=wishlist">
                   <Heart className="h-5 w-5" />
@@ -366,6 +369,7 @@ export function Header() {
                   <span className="sr-only">{t('nav.wishlist')}</span>
                 </Link>
               </Button>
+              )}
 
               {/* Cart */}
               <Button

@@ -64,7 +64,7 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   // Store
   products_per_page: { value: '12', type: 'number' },
   enable_wishlist: { value: 'true', type: 'boolean' },
-  enable_compare: { value: 'false', type: 'boolean' },
+  enable_compare: { value: 'true', type: 'boolean' },
   enable_reviews: { value: 'true', type: 'boolean' },
   enable_related_products: { value: 'true', type: 'boolean' },
   

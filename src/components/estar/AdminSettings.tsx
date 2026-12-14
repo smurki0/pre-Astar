@@ -1912,6 +1912,8 @@ export function AdminSettings() {
                         messages={parseStringList(settings.announcement_messages_ar)}
                         intervalMs={announcementIntervalMs(settings.announcement_interval_seconds)}
                         isRTL
+                        winter={settings.winter_theme_enabled === 'true'}
+                        winterSnow={settings.winter_snow_enabled !== 'false'}
                       />
                     </div>
                   </div>

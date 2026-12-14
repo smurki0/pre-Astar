@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { requireAuth } from '@/lib/auth'
+import { isFeatureEnabled } from '@/lib/feature-settings'
 
 // GET - Fetch reviews for a product or all featured reviews
 export async function GET(request: NextRequest) {
   try {
+    // Admin toggle: enable_reviews — no public reviews while off.
+    if (!(await isFeatureEnabled('enable_reviews'))) {
+      return NextResponse.json({
+        reviews: [],
+        disabled: true,
+        stats: { averageRating: 0, totalReviews: 0, breakdown: [0, 0, 0, 0, 0] },
+      })
+    }
     const { searchParams } = new URL(request.url)
     const productId = searchParams.get('productId')
     const featured = searchParams.get('featured')
@@ -13,7 +23,8 @@ export async function GET(request: NextRequest) {
     if (productId) {
       // Fetch reviews for a specific product
       const reviews = await db.review.findMany({
-        where: { productId },
+        // Public list shows moderated/approved reviews only.
+        where: { productId, status: 'approved' },
         include: {
           user: {
             select: {
@@ -30,7 +41,7 @@ export async function GET(request: NextRequest) {
 
       // Calculate rating stats
       const stats = await db.review.aggregate({
-        where: { productId },
+        where: { productId, status: 'approved' },
         _avg: { rating: true },
         _count: { id: true },
       })
@@ -38,7 +49,7 @@ export async function GET(request: NextRequest) {
       // Get rating breakdown
       const breakdown = await db.review.groupBy({
         by: ['rating'],
-        where: { productId },
+        where: { productId, status: 'approved' },
         _count: { rating: true },
       })
 
@@ -59,7 +70,9 @@ export async function GET(request: NextRequest) {
 
     // Fetch featured reviews for testimonials section
     const reviews = await db.review.findMany({
-      where: featured === 'true' ? { rating: { gte: 4 } } : undefined,
+      where: featured === 'true'
+        ? { rating: { gte: 4 }, status: 'approved' }
+        : { status: 'approved' },
       include: {
         user: {
           select: {
@@ -94,11 +107,30 @@ export async function GET(request: NextRequest) {
 // POST - Create a new review
 export async function POST(request: NextRequest) {
   try {
+    // Admin toggle: enable_reviews — block submissions while off.
+    if (!(await isFeatureEnabled('enable_reviews'))) {
+      return NextResponse.json(
+        { error: 'Reviews are currently disabled', errorAr: 'التقييمات متوقفة حاليًا' },
+        { status: 403 }
+      )
+    }
+
+    // Must be signed in; the reviewer is taken from the session,
+    // never from the request body.
+    const authUser = await requireAuth(request)
+    if (authUser instanceof NextResponse) {
+      return NextResponse.json(
+        { error: 'يجب تسجيل الدخول لإضافة تقييم' },
+        { status: 401 }
+      )
+    }
+    const userId = authUser.id
+
     const body = await request.json()
-    const { userId, productId, rating, title, comment } = body
+    const { productId, rating, title, comment } = body
 
     // Validate required fields
-    if (!userId || !productId || !rating || !comment) {
+    if (!productId || !rating || !comment) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }

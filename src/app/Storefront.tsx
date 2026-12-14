@@ -95,6 +95,8 @@ function AppContent() {
   const { items: cartItems, removeItem, updateQuantity, getTotal, clearCart } = useCartStore()
   const { items: wishlistItems } = useWishlistStore()
   const session = useSession()
+  const { settings: siteSettings } = useSiteSettings()
+  const wishlistEnabled = siteSettings.enable_wishlist !== 'false'
   const { isAuthenticated, isAdmin, isLoading: sessionLoading } = session
   
   // Mounted state for hydration
@@ -208,7 +210,9 @@ function AppContent() {
           {view === 'product' && productId && <ProductPage productId={productId} navigateTo={navigateTo} />}
           {view === 'cart' && <CartPage navigateTo={navigateTo} />}
           {view === 'checkout' && <CheckoutPage navigateTo={navigateTo} />}
-          {view === 'wishlist' && <WishlistPage navigateTo={navigateTo} />}
+          {view === 'wishlist' && (wishlistEnabled
+            ? <WishlistPage navigateTo={navigateTo} />
+            : <HomePage navigateTo={navigateTo} />)}
           {view === 'about' && <AboutPage />}
           {view === 'contact' && <ContactPage />}
           {view === 'shipping' && <PolicyPage kind="shipping" />}

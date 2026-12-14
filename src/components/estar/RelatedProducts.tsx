@@ -38,12 +38,14 @@ function ProductCardSimple({
   onAddToCart,
   onToggleWishlist,
   isInWishlist,
+  wishlistEnabled = true,
 }: {
   product: ProductResponse
   onClick?: () => void
   onAddToCart?: () => void
   onToggleWishlist?: () => void
   isInWishlist?: boolean
+  wishlistEnabled?: boolean
 }) {
   const discount = product.comparePrice 
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
@@ -99,7 +101,8 @@ function ProductCardSimple({
           </Button>
         </div>
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button (admin toggle: enable_wishlist) */}
+        {wishlistEnabled && (
         <button
           className={cn(
             "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
@@ -114,6 +117,7 @@ function ProductCardSimple({
         >
           <Heart className={cn("h-4 w-4", isInWishlist && "fill-current")} />
         </button>
+        )}
       </div>
 
       <CardContent className="p-4">
@@ -192,13 +196,14 @@ export function RelatedProducts({
   }, [products, router])
 
   const { settings } = useSiteSettings()
-  const enabled = settings.enable_related_products === 'true'
+  const enabled = settings.enable_related_products !== 'false'
+  const wishlistEnabled = settings.enable_wishlist !== 'false'
 
   const { addItem: addToCart } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
 
   useEffect(() => {
-    if (!enabled || !categoryId) {
+    if (!enabled) {
       setLoading(false)
       return
     }
@@ -206,15 +211,35 @@ export function RelatedProducts({
     const fetchProducts = async () => {
       try {
         setLoading(true)
-        const response = await csrfFetch(`/api/products?category=${categoryId}&limit=${limit + 1}`)
-        if (response.ok) {
-          const data = await response.json()
-          // Filter out current product
-          const filteredProducts = (data.products || []).filter(
-            (p: ProductResponse) => p.id !== currentProductId
-          )
-          setProducts(filteredProducts.slice(0, limit))
+        // Same category first; if that is not enough to fill the row
+        // (or the product has no category), top up with other products
+        // so suggestions actually populate.
+        const collected: ProductResponse[] = []
+        const seen = new Set<string>([currentProductId])
+        const take = (list: ProductResponse[]) => {
+          for (const item of list) {
+            if (collected.length >= limit) break
+            if (!seen.has(item.id)) {
+              seen.add(item.id)
+              collected.push(item)
+            }
+          }
         }
+        if (categoryId) {
+          const response = await csrfFetch(`/api/products?category=${categoryId}&limit=${limit + 1}`)
+          if (response.ok) {
+            const data = await response.json()
+            take(data.products || [])
+          }
+        }
+        if (collected.length < limit) {
+          const response = await csrfFetch(`/api/products?limit=${limit + 8}`)
+          if (response.ok) {
+            const data = await response.json()
+            take(data.products || [])
+          }
+        }
+        setProducts(collected)
       } catch (error) {
         // Handle error silently
       } finally {
@@ -284,11 +309,6 @@ export function RelatedProducts({
     return null
   }
 
-  // Don't render if no category
-  if (!categoryId) {
-    return null
-  }
-
   // Don't render if loading completed but no products
   if (!loading && products.length === 0) {
     return null
@@ -298,7 +318,7 @@ export function RelatedProducts({
     <section className="py-8 md:py-12">
       <div className="container px-4">
         <h2 className="text-xl md:text-2xl font-bold text-foreground mb-6">
-          منتجات مشابهة
+          منتجات مقترحة لكِ
           <span className="text-muted-foreground text-lg mr-2">Related Products</span>
         </h2>
 
@@ -315,6 +335,7 @@ export function RelatedProducts({
                   onAddToCart={() => handleAddToCart(product)}
                   onToggleWishlist={() => handleToggleWishlist(product)}
                   isInWishlist={isInWishlist(product.id)}
+                  wishlistEnabled={wishlistEnabled}
                 />
               ))}
         </div>

@@ -65,6 +65,7 @@ function ProductCard({
   isInWishlist,
   isInCompare,
   compareEnabled,
+  wishlistEnabled = true,
 }: {
   product: ProductResponse
   onClick?: () => void
@@ -74,6 +75,7 @@ function ProductCard({
   isInWishlist?: boolean
   isInCompare?: boolean
   compareEnabled?: boolean
+  wishlistEnabled?: boolean
 }) {
   const discount = product.comparePrice 
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
@@ -118,7 +120,8 @@ function ProductCard({
           </Button>
         </div>
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button (admin toggle: enable_wishlist) */}
+        {wishlistEnabled && (
         <button
           className={cn(
             "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
@@ -133,12 +136,13 @@ function ProductCard({
         >
           <Heart className={cn("h-4 w-4", isInWishlist && "fill-current")} />
         </button>
+        )}
 
         {/* Compare Button */}
         {compareEnabled && (
           <button
             className={cn(
-              "absolute top-3 left-14 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
+              wishlistEnabled ? "absolute top-3 left-14 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300" : "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
               isInCompare 
                 ? "bg-secondary text-secondary-foreground opacity-100" 
                 : "bg-background/80 opacity-0 group-hover:opacity-100 hover:bg-background"
@@ -267,7 +271,8 @@ export function ProductGrid({
   const itemsPerPage = 12
   
   const { settings } = useSiteSettings()
-  const compareEnabled = settings.enable_compare === 'true'
+  const compareEnabled = settings.enable_compare !== 'false'
+  const wishlistEnabled = settings.enable_wishlist !== 'false'
   
   const { addItem: addToCart } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
@@ -531,6 +536,7 @@ export function ProductGrid({
         isInWishlist={isInWishlist(product.id)}
         isInCompare={isInCompare(product.id)}
         compareEnabled={compareEnabled}
+        wishlistEnabled={wishlistEnabled}
       />
     ))}
   </div>

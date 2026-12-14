@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { getProductColorHex } from '@/lib/colors';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 
 export interface Product {
   id: string;
@@ -38,6 +39,8 @@ export function ProductCard({
   isInWishlist: isWishlistProp = false,
   onIntent,
 }: ProductCardProps) {
+  const { settings } = useSiteSettings();
+  const wishlistEnabled = settings.enable_wishlist !== 'false';
   const [isHovered, setIsHovered] = useState(false);
   const [isWishlistedLocal, setIsWishlistedLocal] = useState(isWishlistProp);
 
@@ -144,7 +147,8 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button (admin toggle: enable_wishlist) */}
+        {wishlistEnabled && (
         <Button
           variant="ghost"
           size="icon"
@@ -161,6 +165,7 @@ export function ProductCard({
             )}
           />
         </Button>
+        )}
 
         {/* Quick Add to Cart Button */}
         <div

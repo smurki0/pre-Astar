@@ -12,6 +12,10 @@ import { getColorHexSafe } from '@/lib/colors'
 import { useCartStore, useWishlistStore, type Product } from '@/store'
 import { Header } from './Header'
 import { Footer } from './Footer'
+import { ReviewList } from './ReviewList'
+import { RelatedProducts } from './RelatedProducts'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { useSession } from '@/hooks/useSession'
 
 const egpFormatter = new Intl.NumberFormat('ar-EG')
 const formatPrice = (value: number): string => egpFormatter.format(value)
@@ -57,6 +61,10 @@ const isLightColor = (hex: string) => {
  * and variant selection.
  */
 export function ProductDetail({ product }: ProductDetailProps) {
+  const { settings } = useSiteSettings()
+  const { user } = useSession()
+  const reviewsEnabled = settings.enable_reviews !== 'false'
+  const wishlistEnabled = settings.enable_wishlist !== 'false'
   const { addItem } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
 
@@ -345,9 +353,11 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 أضيفي إلى السلة
               </Button>
 
-              <Button type="button" variant="outline" size="icon" onClick={handleWishlist} aria-label="المفضلة">
-                <Heart className={cn('h-5 w-5', wished && 'fill-destructive text-destructive')} />
-              </Button>
+              {wishlistEnabled && (
+                <Button type="button" variant="outline" size="icon" onClick={handleWishlist} aria-label="المفضلة">
+                  <Heart className={cn('h-5 w-5', wished && 'fill-destructive text-destructive')} />
+                </Button>
+              )}
             </div>
 
             {/* WhatsApp order: prefilled with product / colour / size */}
@@ -387,7 +397,21 @@ export function ProductDetail({ product }: ProductDetailProps) {
           )}
         </section>
 
+        {/* Product comments/reviews (admin toggle: enable_reviews) */}
+        {reviewsEnabled && (
+          <section className="mt-12">
+            <h2 className="mb-4 text-xl font-bold">تقييمات وتعليقات العميلات</h2>
+            <ReviewList productId={product.id} userId={user?.id} />
+          </section>
+        )}
       </div>
+
+      {/* Product suggestions (admin toggle: enable_related_products) */}
+      <RelatedProducts
+        categoryId={product.category?.id}
+        currentProductId={product.id}
+        limit={4}
+      />
       <Footer />
     </div>
   )

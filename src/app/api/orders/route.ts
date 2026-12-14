@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserFromRequest } from '@/lib/auth';
+import { isFeatureEnabled } from '@/lib/feature-settings';
 
 // GET /api/orders - Get user orders
 export async function GET(request: NextRequest) {
@@ -224,7 +225,7 @@ export async function POST(request: NextRequest) {
       });
       
       // Create low stock notification if quantity is low (<= 5)
-      if (updatedProduct.quantity <= 5 && updatedProduct.quantity > 0) {
+      if (updatedProduct.quantity <= 5 && updatedProduct.quantity > 0 && await isFeatureEnabled('notify_low_stock')) {
         // Check if low stock notification already exists for this product
         const existingNotification = await db.notification.findFirst({
           where: {
@@ -248,8 +249,8 @@ export async function POST(request: NextRequest) {
       }
     }
     
-    // Create notification for new order
-    await db.notification.create({
+    // Create notification for new order (admin toggle: notify_new_order)
+    if (await isFeatureEnabled('notify_new_order')) await db.notification.create({
       data: {
         type: 'new_order',
         title: 'طلب جديد',

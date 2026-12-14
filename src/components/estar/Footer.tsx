@@ -47,7 +47,7 @@ export function Footer() {
     
     setSubscribing(true)
     try {
-      const response = await csrfFetch('/api/admin/newsletter', {
+      const response = await csrfFetch('/api/newsletter/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
@@ -59,7 +59,7 @@ export function Footer() {
         setTimeout(() => setSubscribed(false), 3000)
       } else {
         const data = await response.json()
-        if (data.error === 'Subscriber already exists') {
+        if (data.error === 'Subscriber already exists' || data.error === 'This email is already subscribed') {
           setSubscribed(true)
           setEmail('')
           setTimeout(() => setSubscribed(false), 3000)
@@ -79,7 +79,8 @@ export function Footer() {
   
   return (
     <footer className="bg-secondary/30 border-t border-border" dir={dir}>
-      {/* Newsletter Section */}
+      {/* Newsletter Section (admin toggle: show_newsletter) */}
+      {settings.show_newsletter !== 'false' && (
       <div className="bg-primary/5">
         <div className="container mx-auto px-4 py-8 md:py-12">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -131,7 +132,8 @@ export function Footer() {
           </div>
         </div>
       </div>
-      
+      )}
+
       {/* Main Footer Content */}
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">

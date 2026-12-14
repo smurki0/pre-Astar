@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
 
 interface NewsletterSectionProps {
   title?: string;
@@ -20,6 +21,7 @@ export function NewsletterSection({
   subtitle = 'Be first to hear about new pieces and offers from our shop',
   subtitleAr = 'اعرفي أول بأول عن القطع الجديدة والعروض من محلنا',
 }: NewsletterSectionProps) {
+  const { settings } = useSiteSettings();
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -145,6 +147,9 @@ export function NewsletterSection({
 
 // Skeleton for loading state
 export function NewsletterSectionSkeleton() {
+  // Admin toggle: show_newsletter
+  if (settings.show_newsletter === 'false') return null;
+
   return (
     <section className="py-12 md:py-16 bg-gradient-to-r from-primary/10 via-accent/30 to-primary/10">
       <div className="container px-4 md:px-8">

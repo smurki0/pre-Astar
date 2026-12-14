@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils'
 import { getProductColorHex, getColorHexSafe } from '@/lib/colors'
 import { useCartStore, useWishlistStore, useUserStore } from '@/store'
 import { ReviewList } from './ReviewList'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { RelatedProducts } from './RelatedProducts'
 import { CardZoom } from './CardZoom'
 import { useRouter } from 'next/navigation'
@@ -88,6 +89,9 @@ export function ProductDetails({
   const { addItem: addToCart } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
   const { user } = useUserStore()
+  const { settings } = useSiteSettings()
+  const reviewsEnabled = settings.enable_reviews !== 'false'
+  const wishlistEnabled = settings.enable_wishlist !== 'false'
 
   // Fetch product data
   useEffect(() => {
@@ -798,6 +802,7 @@ export function ProductDetails({
               <ShoppingCart className="h-5 w-5 ml-2 shrink-0" />
               <span className="truncate">{product.quantity === 0 ? 'غير متوفر' : 'أضف للسلة'}</span>
             </Button>
+            {wishlistEnabled && (
             <Button
               type="button"
               variant="outline"
@@ -816,6 +821,7 @@ export function ProductDetails({
                 className={cn('h-5 w-5', isInWishlist(product.id) && 'fill-primary')}
               />
             </Button>
+            )}
           </div>
 
           {/* WhatsApp order: prefilled with product / colour / size */}
@@ -883,12 +889,14 @@ export function ProductDetails({
             >
               التفاصيل
             </TabsTrigger>
+            {reviewsEnabled && (
             <TabsTrigger
               value="reviews"
               className="data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none shrink-0 whitespace-nowrap px-4 sm:px-6 py-4 text-muted-foreground"
             >
               التقييمات ({product.reviews?.length || 0})
             </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="description" className="p-4 sm:p-6 lg:p-8">
@@ -963,12 +971,14 @@ export function ProductDetails({
             </div>
           </TabsContent>
 
+          {reviewsEnabled && (
           <TabsContent value="reviews" className="p-4 sm:p-6 lg:p-8">
-            <ReviewList 
+            <ReviewList
               productId={product.id}
               userId={user?.id}
             />
           </TabsContent>
+          )}
         </Tabs>
       </div>
     </div>
