@@ -304,6 +304,9 @@ const SiteSettingsContext = React.createContext<SiteSettingsContextType>({
 // Custom event for settings updates
 export const SETTINGS_UPDATED_EVENT = 'estar-settings-updated'
 
+// Id of the <style> element that carries the winter season accent colour.
+const ACCENT_STYLE_ID = 'winter-accent-override'
+
 export function dispatchSettingsUpdate() {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(SETTINGS_UPDATED_EVENT))
@@ -356,14 +359,24 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
       root.removeAttribute('data-winter-glow')
     }
 
-    // Season accent colour. Inline styles beat the stylesheet, so the override
-    // is written with `important` to win over the winter palette.
+    // Season accent colour. It is written into its own stylesheet rule, not as
+    // an inline style on <html>. The visual identity provider keeps the store
+    // colours as inline styles on <html>; writing inline here (or removing the
+    // properties) would wipe those colours when the winter theme is turned off.
+    // A rule with !important wins over the normal inline values and leaves them
+    // untouched.
     const accent = (settings.winter_accent_color || '').trim()
-    const accentVars = ['--primary', '--ring', '--accent', '--sidebar-primary']
+    let accentStyle = document.getElementById(ACCENT_STYLE_ID) as HTMLStyleElement | null
+
     if (on && /^#[0-9a-f]{6}$/i.test(accent)) {
-      accentVars.forEach((name) => root.style.setProperty(name, accent, 'important'))
-    } else {
-      accentVars.forEach((name) => root.style.removeProperty(name))
+      if (!accentStyle) {
+        accentStyle = document.createElement('style')
+        accentStyle.id = ACCENT_STYLE_ID
+        document.head.appendChild(accentStyle)
+      }
+      accentStyle.textContent = `html[data-winter="true"] {\n  --primary: ${accent} !important;\n  --ring: ${accent} !important;\n  --accent: ${accent} !important;\n  --sidebar-primary: ${accent} !important;\n}`
+    } else if (accentStyle) {
+      accentStyle.remove()
     }
   }, [
     settings.winter_theme_enabled,
