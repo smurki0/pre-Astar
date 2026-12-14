@@ -13,8 +13,8 @@ export async function GET(request: NextRequest) {
     const color = searchParams.get('color');
     const search = searchParams.get('search');
     const sort = searchParams.get('sort') || 'newest';
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '12');
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '12') || 12));
     const featured = searchParams.get('featured');
     
     // Build where clause
@@ -119,8 +119,14 @@ export async function GET(request: NextRequest) {
       db.product.count({ where }),
     ]);
     
+    // costPrice is internal margin data; never expose it publicly.
+    const publicProducts = products.map((p) => {
+      const { costPrice: _costPrice, ...rest } = p as typeof p & { costPrice?: number | null };
+      void _costPrice;
+      return rest;
+    });
     return NextResponse.json({
-      products,
+      products: publicProducts,
       pagination: {
         page,
         limit,

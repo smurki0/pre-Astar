@@ -7,6 +7,7 @@ import { Footer } from '@/components/estar/Footer'
 import { HeroSection } from '@/components/estar/HeroSection'
 import { FeaturedProducts } from '@/components/estar/FeaturedProducts'
 import { CategoriesSection } from '@/components/estar/CategoriesSection'
+import { CategoriesPage } from '@/components/estar/CategoriesPage'
 import { TestimonialsSection } from '@/components/estar/TestimonialsSection'
 import { ProductGrid } from '@/components/estar/ProductGrid'
 import { ProductDetails } from '@/components/estar/ProductDetails'
@@ -74,6 +75,7 @@ import { csrfFetch } from '@/lib/csrf-fetch'
 type ViewType = 
   | 'home' 
   | 'shop' 
+  | 'categories' 
   | 'product' 
   | 'cart' 
   | 'checkout' 
@@ -226,6 +228,7 @@ function AppContent() {
           {view === 'wishlist' && (wishlistEnabled
             ? <WishlistPage navigateTo={navigateTo} />
             : <HomePage navigateTo={navigateTo} />)}
+          {view === 'categories' && <CategoriesPage />}
           {view === 'about' && <AboutPage />}
           {view === 'contact' && <ContactPage />}
           {view === 'shipping' && <PolicyPage kind="shipping" />}

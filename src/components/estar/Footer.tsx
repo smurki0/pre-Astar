@@ -22,6 +22,7 @@ import { csrfFetch } from '@/lib/csrf-fetch'
 const quickLinks = [
   { key: 'home', view: 'home', labelAr: 'الرئيسية', labelEn: 'Home' },
   { key: 'shop', view: 'shop', labelAr: 'المتجر', labelEn: 'Shop' },
+  { key: 'categories', view: 'categories', labelAr: 'التصنيفات', labelEn: 'Categories' },
   { key: 'about', view: 'about', labelAr: 'من نحن', labelEn: 'About' },
   { key: 'contact', view: 'contact', labelAr: 'تواصل معنا', labelEn: 'Contact' },
 ]

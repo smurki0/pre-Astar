@@ -18,7 +18,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
 
 // Views that are real content and may be indexed.
-const INDEXABLE = new Set(["home", "shop", "product", "about", "contact", "shipping", "returns", "privacy", "terms"]);
+const INDEXABLE = new Set(["home", "shop", "categories", "product", "about", "contact", "shipping", "returns", "privacy", "terms"]);
 
 // Human titles for non-indexable views (checkout, cart, account...).
 // The tab must never show internal wording like "not available for indexing".
@@ -157,6 +157,19 @@ export async function generateMetadata({
     };
   }
 
+  if (view === "categories") {
+    const title = `التصنيفات | ${brand}`;
+    const description = `تصفحي تصنيفات ${brand}: عبايات، حجابات، فساتين وملابس محتشمة، والدفع عند الاستلام.`;
+    const url = buildStoreUrl(origin, "categories");
+    return {
+      title,
+      description,
+      alternates: { canonical: url },
+      openGraph: { type: "website", title, description, url },
+      robots: { index: true, follow: true },
+    };
+  }
+
   if (view === "about") {
     const title = `من نحن | ${brand}`;
     const description = `تعرّفي على ${brand}: قصة المتجر، وأزياء محتشمة عصرية بجودة عالية.`;
@@ -266,7 +279,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       {productSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: productSchema }}
+          dangerouslySetInnerHTML={{ __html: productSchema.replace(/</g, '\\u003c') }}
         />
       )}
       <Storefront />

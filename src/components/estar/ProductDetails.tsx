@@ -492,7 +492,7 @@ export function ProductDetails({
       id={`product-schema-${product.id}`}
       type="application/ld+json"
       strategy="afterInteractive"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, '\\u003c') }}
     />
     <CardZoom>
     <div className={cn('bg-card rounded-2xl border border-border overflow-hidden shadow-sm', className)}>

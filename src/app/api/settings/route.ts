@@ -74,14 +74,10 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   payment_cod_enabled: { value: 'true', type: 'boolean' },
   payment_cod_fee: { value: '0', type: 'number' },
   payment_fawry_enabled: { value: 'false', type: 'boolean' },
-  payment_fawry_merchant_code: { value: '', type: 'text' },
-  payment_fawry_security_key: { value: '', type: 'text' },
   payment_vodafonecash_enabled: { value: 'false', type: 'boolean' },
   payment_vodafonecash_number: { value: '', type: 'text' },
   payment_paymob_enabled: { value: 'false', type: 'boolean' },
-  payment_paymob_key: { value: '', type: 'text' },
   payment_stripe_enabled: { value: 'false', type: 'boolean' },
-  payment_stripe_key: { value: '', type: 'text' },
   
   // Shipping
   free_shipping_threshold: { value: '0', type: 'number' },
@@ -155,9 +151,13 @@ export async function GET() {
       settingsMap[s.key] = s.value;
     });
     
-    // Merge with defaults and return only values
+    // Merge with defaults and return only values. Defence in depth: never
+    // expose credential-shaped keys on this public endpoint, even if one is
+    // added to the defaults above later (payment/SMTP secrets live in the
+    // same settings table and are only served by /api/admin/settings).
     const result: Record<string, string> = {};
     Object.entries(defaultSettings).forEach(([key, config]) => {
+      if (/secret|password|api_key|_key$|token/i.test(key)) return;
       result[key] = settingsMap[key] ?? config.value;
     });
     

@@ -3,6 +3,14 @@ import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
+// SECURITY: never hard-code the admin password in the repo. Provide it via
+// the environment, e.g. ADMIN_PASSWORD='...' npx prisma db seed
+const adminPassword = process.env.ADMIN_PASSWORD ?? ''
+if (adminPassword.length < 12) {
+  throw new Error('Set ADMIN_PASSWORD (min 12 chars) in the environment before running this script')
+}
+
+
 async function main() {
   console.log('Starting database seed...')
 
@@ -23,8 +31,7 @@ async function main() {
   await prisma.user.deleteMany()
 
   // Create Admin User
-  console.log('Creating admin user...')
-  const hashedPassword = await bcrypt.hash('Mohammed@admin.assttar', 10)
+  const hashedPassword = await bcrypt.hash(adminPassword, 10)
   const admin = await prisma.user.create({
     data: {
       email: 'admin@assttar.com',
@@ -35,7 +42,6 @@ async function main() {
       emailVerified: true,
     },
   })
-  console.log('Admin user created:', admin.email)
 
   // Create Categories
   console.log('Creating categories...')
@@ -463,7 +469,6 @@ async function main() {
 
   console.log('\n✅ Database seed completed successfully!')
   console.log('\nSummary:')
-  console.log('- Admin user: admin@assttar.com (password: Mohammed@admin.assttar)')
   console.log(`- Categories: ${categories.length}`)
   console.log(`- Products: ${createdProducts.length}`)
   console.log('- Discount codes: 2 (WELCOME10, SAVE20)')

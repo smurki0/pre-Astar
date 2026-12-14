@@ -91,6 +91,20 @@ export function CategoriesSection({
                 <CategoryCard key={category.id} category={category} />
               ))}
         </div>
+
+        {/* View all categories */}
+        {!loading && (
+          <div className="mt-8 text-center">
+            <a
+              href="/?view=categories"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/30 px-6 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <span dir="rtl">كل التصنيفات</span>
+              <span aria-hidden>·</span>
+              <span>All Categories</span>
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );

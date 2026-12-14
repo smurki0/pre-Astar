@@ -17,6 +17,7 @@ import {
   addSecurityHeaders,
   logSecurityEvent,
   generateCSRFToken,
+  verifyCSRFToken,
   SECURITY_CONFIG,
 } from '@/lib/security'
 
@@ -38,13 +39,42 @@ const publicPaths = [
 const authPaths = [
   '/api/auth/login',
   '/api/auth/register',
+  // NextAuth credentials sign-in and the maintenance admin login are
+  // credential endpoints too; without this they only had the loose limit.
+  '/api/auth/callback',
+  '/api/admin/login',
+  '/api/auth/change-password',
+]
+
+// Public POST endpoints that write to the DB / send notifications / can be
+// used to guess discount codes get a tighter (but not lockout-style) limit.
+const sensitivePaths = [
+  '/api/contact',
+  '/api/newsletter/subscribe',
+  '/api/discounts/validate',
+  '/api/whatsapp/click',
+  '/api/orders',
+  '/api/reviews',
+  '/api/products/validate',
 ]
 
 // CSRF protected paths
+// Every state-changing endpoint that relies on the session cookie. All
+// first-party callers already send the token via csrfFetch. Public,
+// unauthenticated POSTs (contact/newsletter/discount validate/payment
+// callbacks) are intentionally excluded: they carry no ambient authority.
 const csrfProtectedPaths = [
   '/api/admin',
   '/api/orders',
   '/api/upload',
+  '/api/categories',
+  '/api/notifications',
+  '/api/email',
+  '/api/seo/robots',
+  '/api/addresses',
+  '/api/reviews',
+  '/api/auth/me',
+  '/api/auth/change-password',
 ]
 
 export async function proxy(request: NextRequest) {
@@ -60,11 +90,14 @@ const ip = getClientIP(request)
 
   // --- Rate Limiting ---
   const isAuthPath = authPaths.some(p => path.startsWith(p))
-  const rateLimitResult = checkRateLimit(
-    `${ip}:${path}`,
-    isAuthPath ? SECURITY_CONFIG.rateLimit.authMaxRequests : SECURITY_CONFIG.rateLimit.maxRequests,
-    isAuthPath ? SECURITY_CONFIG.rateLimit.authWindowMs : SECURITY_CONFIG.rateLimit.windowMs
-  )
+  const isSensitivePath = method === 'POST' && sensitivePaths.some(p => path.startsWith(p))
+  const maxRequests = isAuthPath
+    ? SECURITY_CONFIG.rateLimit.authMaxRequests
+    : isSensitivePath
+      ? 20
+      : SECURITY_CONFIG.rateLimit.maxRequests
+  const windowMs = isAuthPath ? SECURITY_CONFIG.rateLimit.authWindowMs : SECURITY_CONFIG.rateLimit.windowMs
+  const rateLimitResult = checkRateLimit(`${ip}:${path}`, maxRequests, windowMs)
 
   if (!rateLimitResult.allowed) {
     logSecurityEvent('rate_limit_exceeded', { ip, path, method })
@@ -74,7 +107,7 @@ const ip = getClientIP(request)
         status: 429,
         headers: {
           'Retry-After': String(Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000)),
-          'X-RateLimit-Limit': String(isAuthPath ? SECURITY_CONFIG.rateLimit.authMaxRequests : SECURITY_CONFIG.rateLimit.maxRequests),
+          'X-RateLimit-Limit': String(maxRequests),
           'X-RateLimit-Remaining': '0',
           'X-RateLimit-Reset': String(rateLimitResult.resetTime),
         }
@@ -91,7 +124,13 @@ const ip = getClientIP(request)
       const origin = request.headers.get('origin')
       const host = request.headers.get('host')
 
-      if (!csrfToken || csrfToken !== cookieToken || (origin && host && !origin.includes(host))) {
+      // Exact origin-host match (substring matching would accept
+      // https://<host>.evil.example) + constant-time token comparison.
+      let originOk = true
+      if (origin && host) {
+        try { originOk = new URL(origin).host === host } catch { originOk = false }
+      }
+      if (!csrfToken || !cookieToken || !verifyCSRFToken(csrfToken, cookieToken) || !originOk) {
         logSecurityEvent('csrf_violation', { ip, path, method, origin, host })
         return NextResponse.json({ error: 'CSRF token invalid or missing' }, { status: 403 })
       }
@@ -105,7 +144,7 @@ const ip = getClientIP(request)
   addSecurityHeaders(response)
 
   // Add Rate Limit Headers
-  response.headers.set('X-RateLimit-Limit', String(isAuthPath ? SECURITY_CONFIG.rateLimit.authMaxRequests : SECURITY_CONFIG.rateLimit.maxRequests))
+  response.headers.set('X-RateLimit-Limit', String(maxRequests))
   response.headers.set('X-RateLimit-Remaining', String(rateLimitResult.remaining))
   response.headers.set('X-RateLimit-Reset', String(rateLimitResult.resetTime))
 

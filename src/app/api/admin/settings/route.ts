@@ -230,8 +230,25 @@ export async function PUT(request: NextRequest) {
       );
     }
     
-    // Update each setting
+    // Allowlist: known setting keys only (defaults + the extra keys the
+    // admin UI saves for email/SEO). Arbitrary keys were previously written
+    // straight into the settings table.
+    const EXTRA_KEYS = new Set([
+      'bing_webmaster_verification', 'business_logo', 'business_name',
+      'business_price_range', 'canonical_url', 'email_provider',
+      'google_site_verification', 'og_description', 'og_title', 'og_type',
+      'robots_index', 'robots_txt_custom', 'schema_org_type',
+      'sendgrid_api_key', 'sendgrid_from_email', 'sendgrid_from_name',
+      'seo_author', 'seo_language', 'seo_revisit_after', 'seo_robots',
+      'sitemap_enabled', 'twitter_card', 'twitter_description',
+      'twitter_image', 'twitter_site', 'twitter_title', 'yandex_verification',
+      'whatsapp_settings',
+    ]);
     for (const [key, value] of Object.entries(settings)) {
+      if (!(key in defaultSettings) && !EXTRA_KEYS.has(key)) continue;
+      if (String(value).length > 20000) {
+        return NextResponse.json({ error: `Setting ${key} is too large` }, { status: 400 });
+      }
       const type = defaultSettings[key]?.type || 'text';
       
       await db.setting.upsert({

@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     const { email } = body;
     
     // Validate email
-    if (!email || typeof email !== 'string') {
+    if (!email || typeof email !== 'string' || email.length > 254) {
       return NextResponse.json(
         { error: 'Email is required', errorAr: 'البريد الإلكتروني مطلوب' },
         { status: 400 }

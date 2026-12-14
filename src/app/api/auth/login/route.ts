@@ -6,22 +6,26 @@ import { comparePassword, generateToken, setAuthCookie } from '@/lib/auth';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, password } = body;
+    const email = typeof body?.email === 'string' ? body.email.trim() : '';
+    const password = typeof body?.password === 'string' ? body.password : '';
     
     // Validate input
-    if (!email || !password) {
+    if (!email || !password || email.length > 254 || password.length > 128) {
       return NextResponse.json(
         { error: 'Email and password are required' },
         { status: 400 }
       );
     }
     
-    // Find user
-    const user = await db.user.findUnique({
-      where: { email },
+    // Find user (case-insensitive email)
+    const user = await db.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
     });
     
     if (!user) {
+      // Burn a bcrypt comparison so response timing does not reveal
+      // whether the account exists.
+      await comparePassword(password, '$2b$12$t3qFZY54j22DltA7/PbLuuAT/sLfsXCsMyTR4Z3MBoHs6Ers1IWWW' /* dummy hash, not a credential */);
       return NextResponse.json(
         { error: 'Invalid email or password' },
         { status: 401 }

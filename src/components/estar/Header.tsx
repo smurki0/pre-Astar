@@ -55,7 +55,7 @@ import {
 const navigationItems = [
   { key: 'nav.home', view: 'home', icon: Home },
   { key: 'nav.shop', view: 'shop', icon: ShoppingBag },
-  { key: 'nav.categories', view: 'shop', icon: LayoutGrid },
+  { key: 'nav.categories', view: 'categories', icon: LayoutGrid },
   { key: 'nav.about', view: 'about', icon: Info },
   { key: 'nav.contact', view: 'contact', icon: Phone },
 ] as const
@@ -80,6 +80,18 @@ export function Header() {
   const [wishlistCount, setWishlistCount] = React.useState(0)
   const [currentView, setCurrentView] = React.useState('home')
   const winter = settings.winter_theme_enabled === 'true'
+
+  // Track ?view= for active highlighting (desktop + mobile). Read from
+  // window.location instead of useSearchParams so Header stays usable on
+  // routes without a Suspense boundary (e.g. /product/[slug]); popstate
+  // keeps it correct on browser back/forward, clicks update it immediately.
+  React.useEffect(() => {
+    const syncView = () =>
+      setCurrentView(new URLSearchParams(window.location.search).get('view') || 'home')
+    syncView()
+    window.addEventListener('popstate', syncView)
+    return () => window.removeEventListener('popstate', syncView)
+  }, [])
 
   React.useEffect(() => {
     if (isMenuOpen) {
@@ -201,7 +213,7 @@ export function Header() {
                       >
                         <Link
                           href={`/?view=${item.view}`}
-                          onClick={() => setMenuOpen(false)}
+                          onClick={() => { setCurrentView(item.view); setMenuOpen(false) }}
                           aria-current={active ? 'page' : undefined}
                           className={cn(
                             'flex min-h-12 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors',
@@ -307,15 +319,27 @@ export function Header() {
             
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.key}
-                  href={`/?view=${item.view}`}
-                  className="px-4 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors rounded-md hover:bg-accent/50"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {navItems.map((item) => {
+                const active = currentView === item.view
+                return (
+                  <Link
+                    key={item.key}
+                    href={`/?view=${item.view}`}
+                    onClick={() => setCurrentView(item.view)}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'px-4 py-2 text-sm font-medium transition-colors rounded-md hover:bg-accent/50 hover:text-primary',
+                      active
+                        ? winter
+                          ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200'
+                          : 'bg-primary/10 text-primary'
+                        : 'text-foreground',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
             </nav>
             
             {/* Actions */}

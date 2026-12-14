@@ -66,6 +66,13 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
     const { isBlocked, role, name, phone, blockedReason } = body;
+    if (role !== undefined && !['admin', 'customer'].includes(role)) {
+      return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+    }
+    // Lockout guard: an admin cannot block or demote their own account.
+    if (id === authResult.id && (isBlocked === true || (role !== undefined && role !== 'admin'))) {
+      return NextResponse.json({ error: 'لا يمكنك حظر أو تخفيض صلاحية حسابك الحالي' }, { status: 400 });
+    }
     
     const updateData: Record<string, unknown> = {};
     if (isBlocked !== undefined) {
@@ -122,6 +129,9 @@ export async function DELETE(
 
   try {
     const { id } = await params;
+    if (id === authResult.id) {
+      return NextResponse.json({ error: 'لا يمكنك حذف حسابك الحالي' }, { status: 400 });
+    }
     
     // Delete related records first (full cascade)
     await db.order.deleteMany({ where: { userId: id } });

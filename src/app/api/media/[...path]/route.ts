@@ -21,7 +21,10 @@ export async function GET(
 
   const { path } = await params;
   const pathname = (path || []).join('/');
-  if (!pathname) {
+  // Only serve uploaded images from the known folders: without this, anyone
+  // could read any object in the private blob store by guessing its path.
+  const ALLOWED = /^(general|products|logos|favicons|seo|banners|categories)\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|gif|webp|svg|ico)$/;
+  if (!pathname || pathname.includes('..') || !ALLOWED.test(pathname)) {
     return new NextResponse('Not found', { status: 404 });
   }
 
@@ -51,6 +54,9 @@ export async function GET(
         // Blob keys carry a random suffix, so the content at a path never
         // changes -> cache aggressively at the browser and the CDN.
         'Cache-Control': 'public, max-age=31536000, immutable',
+        // An SVG opened directly must not run script in our origin.
+        'Content-Security-Policy': "default-src 'none'; sandbox",
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   } catch {

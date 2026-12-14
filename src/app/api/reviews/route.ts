@@ -17,8 +17,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const productId = searchParams.get('productId')
     const featured = searchParams.get('featured')
-    const limit = parseInt(searchParams.get('limit') || '10')
-    const offset = parseInt(searchParams.get('offset') || '0')
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get('limit') || '10') || 10))
+    const offset = Math.max(0, parseInt(searchParams.get('offset') || '0') || 0)
 
     if (productId) {
       // Fetch reviews for a specific product
@@ -137,8 +137,12 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Validate rating range
-    if (rating < 1 || rating > 5) {
+    if (typeof comment !== 'string' || comment.trim().length === 0 || comment.length > 2000
+        || (title !== undefined && title !== null && (typeof title !== 'string' || title.length > 120))) {
+      return NextResponse.json({ error: 'Invalid review text' }, { status: 400 })
+    }
+    // Validate rating range (integer stars only)
+    if (!Number.isInteger(Number(rating)) || rating < 1 || rating > 5) {
       return NextResponse.json(
         { error: 'Rating must be between 1 and 5' },
         { status: 400 }
@@ -158,8 +162,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if product exists
-    const product = await db.product.findUnique({
-      where: { id: productId },
+    const product = await db.product.findFirst({
+      where: { id: productId, active: true },
     })
 
     if (!product) {

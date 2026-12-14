@@ -8,14 +8,16 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { name, email, phone, subject, message } = body;
     
-    // Sanitize all user inputs
-    const sanitizedName = sanitizeInput(name || '');
-    const sanitizedEmail = sanitizeInput(email || '');
-    const sanitizedPhone = sanitizeInput(phone || '');
-    const sanitizedSubject = sanitizeInput(subject || '');
-    const sanitizedMessage = sanitizeInput(message || '');
+    // Sanitize all user inputs (coerce types first, cap lengths)
+    const asText = (v: unknown) => (typeof v === 'string' ? v : '');
+    const sanitizedName = sanitizeInput(asText(name)).slice(0, 100);
+    const sanitizedEmail = sanitizeInput(asText(email)).slice(0, 254);
+    const sanitizedPhone = sanitizeInput(asText(phone)).slice(0, 20);
+    const sanitizedSubject = sanitizeInput(asText(subject)).slice(0, 200);
+    const sanitizedMessage = sanitizeInput(asText(message)).slice(0, 5000);
     
-    if (!sanitizedName || !sanitizedEmail || !sanitizedMessage) {
+    if (!sanitizedName || !sanitizedEmail || !sanitizedMessage
+        || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitizedEmail)) {
       return NextResponse.json(
         { error: 'Name, email, and message are required' },
         { status: 400 }

@@ -40,7 +40,10 @@ export function normalizeImages(
   if (images === undefined || images === null) return { rows: [] }
   if (!Array.isArray(images)) return { error: 'images must be an array' }
   const rows = (images as IncomingImage[])
-    .filter((img) => img && typeof img.url === 'string' && img.url.trim().length > 0)
+    // Only http(s)/site-relative image URLs: blocks javascript:/data: URLs
+    // being stored and later rendered as links/images.
+    .filter((img) => img && typeof img.url === 'string' && img.url.trim().length > 0
+      && /^(https?:\/\/|\/)/i.test(img.url.trim()))
     .map((img, index) => ({
       url: img.url,
       alt: img.alt || '',
@@ -74,8 +77,8 @@ export function normalizeVariants(variants: unknown): NormalizedVariant[] {
   return (variants as IncomingVariant[]).map((v) => ({
     name: v.name,
     sku: v.sku,
-    price: v.price ?? null,
-    quantity: v.quantity || 0,
+    price: v.price != null && Number.isFinite(Number(v.price)) ? Math.max(0, Number(v.price)) : null,
+    quantity: Math.max(0, Math.floor(Number(v.quantity) || 0)),
     color: v.color || null,
     size: v.size || null,
     colorHex: isValidHexColor(v.colorHex) ? (v.colorHex as string) : null,

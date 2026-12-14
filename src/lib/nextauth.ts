@@ -19,17 +19,17 @@ export const authOptions: NextAuthOptions = {
         }
 
         // Find user in database
-        const user = await db.user.findUnique({
-          where: { email: credentials.email },
+        const user = await db.user.findFirst({
+          where: { email: { equals: credentials.email.trim(), mode: 'insensitive' } },
         })
 
         if (!user) {
-          throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة')
+          throw new Error('Invalid email or password')
         }
 
         // Check if user is blocked
         if (user.isBlocked) {
-          throw new Error('تم حظر حسابك. يرجى التواصل مع الدعم الفني')
+          throw new Error('Invalid email or password')
         }
 
         // Verify password
@@ -39,7 +39,7 @@ export const authOptions: NextAuthOptions = {
         )
 
         if (!isValidPassword) {
-          throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة')
+          throw new Error('Invalid email or password')
         }
 
         // Return user object
@@ -74,7 +74,7 @@ export const authOptions: NextAuthOptions = {
 
       // Refresh user data from database periodically
       if (token.id) {
-        const dbUser = await db.user.findUnique({
+        const dbUser = await db.user.findFirst({
           where: { id: token.id as string },
           select: {
             id: true,
@@ -93,8 +93,9 @@ export const authOptions: NextAuthOptions = {
           token.email = dbUser.email
           token.phone = dbUser.phone
           token.picture = dbUser.avatar
-        } else if (dbUser?.isBlocked) {
-          // User has been blocked, invalidate session
+        } else {
+          // User blocked or deleted since sign-in: invalidate the session
+          // instead of trusting the stale role baked into the token.
           return {} as typeof token
         }
       }
@@ -139,7 +140,9 @@ export const authOptions: NextAuthOptions = {
     maxAge: 7 * 24 * 60 * 60, // 7 days
   },
 
-  secret: process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || 'astar-nextauth-secret-key',
+  // No hard-coded fallback: NextAuth must fail closed in production when
+  // JWT_SECRET/NEXTAUTH_SECRET is unset instead of using a repo-known secret.
+  secret: process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET,
 
   debug: process.env.NODE_ENV === 'development',
 }

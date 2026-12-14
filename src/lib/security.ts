@@ -128,7 +128,11 @@ export function getClientIP(request: NextRequest): string {
   const realIP = request.headers.get('x-real-ip')
   const cloudflareIP = request.headers.get('cf-connecting-ip')
   
-  if (cloudflareIP) return cloudflareIP
+  // Trust order matters for rate limiting: cf-connecting-ip is only set by
+  // Cloudflare, so on Vercel (no Cloudflare in front) a client could spoof it
+  // to get a fresh rate-limit bucket per request. Vercel sets x-real-ip /
+  // x-forwarded-for itself, so prefer those and ignore cf-connecting-ip.
+  void cloudflareIP
   if (realIP) return realIP
   if (forwarded) return forwarded.split(',')[0].trim()
   
@@ -441,7 +445,9 @@ export function validateFileUpload(file: {
  * Note: This is a simplified version. For production, use proper key management
  */
 export async function encrypt(text: string, key?: string): Promise<string> {
-  const encryptionKey = (key || process.env.ENCRYPTION_KEY || 'default-encryption-key-32-characters!!').padEnd(32, '0').slice(0, 32)
+  const rawKey = key || process.env.ENCRYPTION_KEY
+  if (!rawKey) throw new Error('ENCRYPTION_KEY is required')
+  const encryptionKey = rawKey.padEnd(32, '0').slice(0, 32)
   
   // Generate IV
   const iv = new Uint8Array(16)
@@ -478,7 +484,9 @@ export async function encrypt(text: string, key?: string): Promise<string> {
  * Decrypt sensitive data (using Web Crypto API)
  */
 export async function decrypt(encryptedText: string, key?: string): Promise<string> {
-  const encryptionKey = (key || process.env.ENCRYPTION_KEY || 'default-encryption-key-32-characters!!').padEnd(32, '0').slice(0, 32)
+  const rawKey = key || process.env.ENCRYPTION_KEY
+  if (!rawKey) throw new Error('ENCRYPTION_KEY is required')
+  const encryptionKey = rawKey.padEnd(32, '0').slice(0, 32)
   
   // Decode from base64
   const combined = new Uint8Array(atob(encryptedText).split('').map(c => c.charCodeAt(0)))

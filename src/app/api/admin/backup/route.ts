@@ -21,7 +21,15 @@ export async function GET(request: NextRequest) {
       newsletterSubscribers,
       menuItems,
     ] = await Promise.all([
-      db.user.findMany({ include: { addresses: true } }),
+      // Never export password hashes (restore does not import users anyway);
+      // a leaked backup file must not become a credential dump.
+      db.user.findMany({
+        select: {
+          id: true, email: true, name: true, phone: true, avatar: true,
+          role: true, isBlocked: true, emailVerified: true, createdAt: true,
+          updatedAt: true, addresses: true,
+        },
+      }),
       db.category.findMany(),
       db.product.findMany({ include: { images: true, variants: true } }),
       db.order.findMany({ include: { items: true } }),

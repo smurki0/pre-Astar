@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { requireAdmin } from '@/lib/auth'
+
+// Admin notifications (new orders, low stock, contact messages...). These
+// endpoints were previously unauthenticated: anyone could read, create,
+// mark-read or delete ALL notifications.
 
 // GET - Fetch notifications
 export async function GET(request: NextRequest) {
+  const authResult = await requireAdmin(request)
+  if (authResult instanceof NextResponse) return authResult
   try {
     const { searchParams } = new URL(request.url)
     const unreadOnly = searchParams.get('unreadOnly') === 'true'
-    const limit = parseInt(searchParams.get('limit') || '20')
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20') || 20))
 
     const notifications = await db.notification.findMany({
       where: unreadOnly ? { isRead: false } : undefined,
@@ -33,6 +40,8 @@ export async function GET(request: NextRequest) {
 
 // POST - Create a new notification
 export async function POST(request: NextRequest) {
+  const authResult = await requireAdmin(request)
+  if (authResult instanceof NextResponse) return authResult
   try {
     const body = await request.json()
     const { type, title, message, data, link } = body
@@ -66,6 +75,8 @@ export async function POST(request: NextRequest) {
 
 // PUT - Mark notifications as read
 export async function PUT(request: NextRequest) {
+  const authResult = await requireAdmin(request)
+  if (authResult instanceof NextResponse) return authResult
   try {
     const body = await request.json()
     const { ids, markAllAsRead } = body
@@ -102,6 +113,8 @@ export async function PUT(request: NextRequest) {
 
 // DELETE - Delete notifications
 export async function DELETE(request: NextRequest) {
+  const authResult = await requireAdmin(request)
+  if (authResult instanceof NextResponse) return authResult
   try {
     const body = await request.json()
     const { ids, deleteAll } = body

@@ -105,6 +105,31 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
+    // The client-declared MIME type is not proof of content. Sniff magic
+    // bytes for raster formats, and reject scripted SVG (stored XSS when
+    // the file is later opened directly from our origin/blob domain).
+    const sniffOk = (() => {
+      const b = buffer;
+      switch (extension) {
+        case 'jpg': return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+        case 'png': return b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+        case 'gif': return b.subarray(0, 4).toString('ascii') === 'GIF8';
+        case 'webp': return b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WEBP';
+        case 'ico': return b[0] === 0 && b[1] === 0 && (b[2] === 1 || b[2] === 2) && b[3] === 0;
+        case 'svg': {
+          const text = b.subarray(0, 65536).toString('utf8').toLowerCase();
+          return text.includes('<svg') && !/<script|javascript:|\son\w+\s*=|<foreignobject/.test(text);
+        }
+        default: return false;
+      }
+    })();
+    if (!sniffOk) {
+      return NextResponse.json(
+        { error: 'File content does not match its declared image type' },
+        { status: 400 }
+      );
+    }
+
     // --- Production: Vercel Blob (works with public OR private stores) ---
     if (process.env.BLOB_READ_WRITE_TOKEN) {
       const url = await uploadToBlob(
@@ -150,7 +175,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error uploading file:', error);
     return NextResponse.json(
-      { error: 'Failed to upload file', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Failed to upload file' },
       { status: 500 }
     );
   }

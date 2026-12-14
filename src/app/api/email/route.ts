@@ -7,9 +7,15 @@ import {
   sendOrderDeliveredEmail,
   sendPaymentConfirmationEmail,
 } from '@/lib/email'
+import { requireAdmin } from '@/lib/auth'
+
+// Admin-only: this sends mail through the shop's SMTP/SendGrid account.
+// Unauthenticated, anyone could send arbitrary order-style mail to anyone.
 
 // POST /api/email - Send email
 export async function POST(request: NextRequest) {
+  const authResult = await requireAdmin(request)
+  if (authResult instanceof NextResponse) return authResult
   try {
     const body = await request.json()
     const { action, to, orderData } = body
@@ -107,7 +113,9 @@ export async function POST(request: NextRequest) {
 }
 
 // GET /api/email - Test connection
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const authResult = await requireAdmin(request)
+  if (authResult instanceof NextResponse) return authResult
   try {
     const result = await testEmailConnection()
     return NextResponse.json(result)

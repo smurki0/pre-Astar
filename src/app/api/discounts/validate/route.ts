@@ -5,7 +5,11 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { code, subtotal } = body;
+    const code = typeof body?.code === 'string' ? body.code.trim().slice(0, 50) : '';
+    const subtotal = Math.max(0, Number(body?.subtotal) || 0);
+    if (!code) {
+      return NextResponse.json({ valid: false, error: 'Invalid discount code' }, { status: 400 });
+    }
     
     const discountCode = await db.discountCode.findUnique({
       where: { code, active: true },

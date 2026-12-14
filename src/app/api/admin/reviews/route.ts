@@ -13,8 +13,8 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get('status') || 'all'
     const rating = searchParams.get('rating') || 'all'
     const search = searchParams.get('search') || ''
-    const limit = parseInt(searchParams.get('limit') || '50')
-    const offset = parseInt(searchParams.get('offset') || '0')
+    const limit = Math.min(200, Math.max(1, parseInt(searchParams.get('limit') || '50') || 50))
+    const offset = Math.max(0, parseInt(searchParams.get('offset') || '0') || 0)
 
     // Build Prisma where clause
     const whereClause: Prisma.ReviewWhereInput = {}
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       db.review.findMany({
         where: whereClause,
         include: {
-          user: true,
+          user: { select: { id: true, name: true, email: true, avatar: true } },
           product: {
             select: {
               id: true,
