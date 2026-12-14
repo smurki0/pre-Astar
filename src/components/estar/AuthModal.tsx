@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,7 +16,6 @@ import {
   ArrowRight,
   AlertCircle,
   MessageCircle,
-  Snowflake,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,6 +42,7 @@ import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { csrfFetch } from '@/lib/csrf-fetch'
 import { forgotPasswordWhatsAppUrl } from '@/lib/password-recovery'
+import { AuthDecor, AuthBenefitCards } from '@/components/estar/AuthVisuals'
 
 // Zod schemas for validation
 const loginSchema = z.object({
@@ -82,6 +82,7 @@ export function AuthModal({
   const { settings } = useSiteSettings();
   const winter = settings.winter_theme_enabled === 'true';
   const winterSnow = winter && settings.winter_snow_enabled !== 'false';
+  const reduceMotion = useReducedMotion();
   
   const [activeTab, setActiveTab] = React.useState(defaultTab);
   const [showPassword, setShowPassword] = React.useState(false);
@@ -200,27 +201,30 @@ export function AuthModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-md p-0 overflow-hidden rounded-2xl"
+        className="max-h-[92dvh] overflow-y-auto p-0 sm:max-w-md overflow-x-hidden rounded-3xl"
         showCloseButton
       >
         <div dir={dir}>
           {/* Header with Logo */}
           <div className={cn(
-            'relative p-6 pb-0 bg-gradient-to-b to-transparent',
-            winter ? 'from-sky-100/80 dark:from-sky-900/40' : 'from-primary/10',
+            'relative overflow-hidden px-6 pb-6 pt-8 text-center text-white',
+            winter
+              ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-sky-400'
+              : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#d9b8b8]',
           )}>
-            {winterSnow && (
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-3 flex justify-between px-6 text-sky-300/80 dark:text-sky-700/80">
-                <Snowflake className="h-4 w-4 animate-pulse" />
-                <Snowflake className="mt-2 h-5 w-5 animate-pulse" />
-                <Snowflake className="h-4 w-4 animate-pulse" />
-              </div>
-            )}
-            <DialogHeader className="text-center">
-              <DialogTitle className="text-2xl font-bold text-foreground">
+            <AuthDecor winter={winter} winterSnow={winterSnow} />
+            <DialogHeader className="relative text-center">
+              <motion.p
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="font-serif text-2xl font-semibold tracking-tight"
+              >
+                ASTAR <span className="text-white/75">| أبو أنس</span>
+              </motion.p>
+              <DialogTitle className="text-xl font-bold text-white">
                 {language === 'ar' ? 'مرحباً بك في استآر' : 'Welcome to Astar'}
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-white/85">
                 {language === 'ar'
                   ? 'سجلي الدخول أو أنشئي حساباً جديداً'
                   : 'Sign in or create a new account'}
@@ -231,16 +235,28 @@ export function AuthModal({
           <div className="p-6 pt-4">
             {/* Tabs */}
             <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'login' | 'signup')}>
-              <TabsList className="w-full bg-secondary/50 rounded-full p-1 mb-6">
+              <TabsList className={cn(
+                'relative mb-6 grid h-auto w-full grid-cols-2 rounded-full p-1',
+                winter ? 'bg-sky-100/80 dark:bg-sky-900/40' : 'bg-[#8a5a5a]/10 dark:bg-[#8a5a5a]/20',
+              )}>
+                <motion.span
+                  aria-hidden
+                  className={cn(
+                    'absolute inset-y-1 w-[calc(50%-4px)] rounded-full shadow-sm',
+                    winter ? 'bg-white dark:bg-sky-800' : 'bg-white dark:bg-background',
+                  )}
+                  animate={{ insetInlineStart: activeTab === 'login' ? 4 : 'calc(50% + 0px)' }}
+                  transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+                />
                 <TabsTrigger
                   value="login"
-                  className="rounded-full flex-1 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                  className="relative z-10 h-11 rounded-full font-semibold data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   {language === 'ar' ? 'تسجيل الدخول' : 'Login'}
                 </TabsTrigger>
                 <TabsTrigger
                   value="signup"
-                  className="rounded-full flex-1 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                  className="relative z-10 h-11 rounded-full font-semibold data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   {language === 'ar' ? 'حساب جديد' : 'Sign Up'}
                 </TabsTrigger>
@@ -274,12 +290,15 @@ export function AuthModal({
                             {language === 'ar' ? 'البريد الإلكتروني' : 'Email'}
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="group relative">
+                              <Mail className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-all duration-200 group-focus-within:scale-110 group-focus-within:text-primary" />
                               <Input
                                 type="email"
+                                autoComplete="email"
+                                inputMode="email"
+                                dir="ltr"
                                 placeholder="email@example.com"
-                                className="pl-10 rounded-lg"
+                                className="h-12 rounded-xl ps-11 pe-4 text-base"
                                 {...field}
                               />
                             </div>
@@ -298,19 +317,19 @@ export function AuthModal({
                             {language === 'ar' ? 'كلمة المرور' : 'Password'}
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="group relative">
+                              <Lock className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-all duration-200 group-focus-within:scale-110 group-focus-within:text-primary" />
                               <Input
                                 type={showPassword ? 'text' : 'password'}
                                 placeholder="••••••••"
-                                className="pl-10 pr-10 rounded-lg"
+                                className="h-12 rounded-xl ps-11 pe-12 text-base"
                                 {...field}
                               />
                               <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                                className="absolute end-1.5 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full"
                                 onClick={() => setShowPassword(!showPassword)}
                               >
                                 {showPassword ? (
@@ -378,12 +397,18 @@ export function AuthModal({
 
                     <Button
                       type="submit"
-                      className="w-full rounded-full h-11"
+                      className={cn(
+                        'group relative h-12 w-full overflow-hidden rounded-xl text-base font-semibold text-white transition-all hover:shadow-lg',
+                        winter
+                          ? 'bg-gradient-to-l from-[#123a5f] to-[#2e6ea6] hover:shadow-sky-300/40'
+                          : 'bg-gradient-to-l from-[#8a5a5a] to-[#b98a8a] hover:shadow-[#b98a8a]/40',
+                      )}
                       disabled={isSubmitting}
                     >
+                      <span aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3 -translate-x-[220%] bg-gradient-to-l from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[320%] motion-reduce:hidden" />
                       {isSubmitting ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          <Loader2 className="h-4 w-4 animate-spin me-2" />
                           {language === 'ar' ? 'جاري الدخول...' : 'Signing in...'}
                         </>
                       ) : (
@@ -410,11 +435,12 @@ export function AuthModal({
                             {language === 'ar' ? 'الاسم الكامل' : 'Full Name'}
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="group relative">
+                              <User className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-all duration-200 group-focus-within:scale-110 group-focus-within:text-primary" />
                               <Input
+                                autoComplete="name"
                                 placeholder={language === 'ar' ? 'الاسم' : 'Your name'}
-                                className="pl-10 rounded-lg"
+                                className="h-12 rounded-xl ps-11 pe-4 text-base"
                                 {...field}
                               />
                             </div>
@@ -433,12 +459,15 @@ export function AuthModal({
                             {language === 'ar' ? 'البريد الإلكتروني' : 'Email'}
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="group relative">
+                              <Mail className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-all duration-200 group-focus-within:scale-110 group-focus-within:text-primary" />
                               <Input
                                 type="email"
+                                autoComplete="email"
+                                inputMode="email"
+                                dir="ltr"
                                 placeholder="email@example.com"
-                                className="pl-10 rounded-lg"
+                                className="h-12 rounded-xl ps-11 pe-4 text-base"
                                 {...field}
                               />
                             </div>
@@ -457,12 +486,14 @@ export function AuthModal({
                             {language === 'ar' ? 'رقم الجوال' : 'Phone Number'}
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="group relative">
+                              <Phone className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-all duration-200 group-focus-within:scale-110 group-focus-within:text-primary" />
                               <Input
                                 type="tel"
-                                placeholder="+966 5XX XXX XXXX"
-                                className="pl-10 rounded-lg"
+                                autoComplete="tel"
+                                inputMode="tel"
+                                placeholder="01xxxxxxxxx"
+                                className="h-12 rounded-xl ps-11 pe-4 text-base"
                                 {...field}
                               />
                             </div>
@@ -481,19 +512,19 @@ export function AuthModal({
                             {language === 'ar' ? 'كلمة المرور' : 'Password'}
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="group relative">
+                              <Lock className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-all duration-200 group-focus-within:scale-110 group-focus-within:text-primary" />
                               <Input
                                 type={showPassword ? 'text' : 'password'}
                                 placeholder="••••••••"
-                                className="pl-10 pr-10 rounded-lg"
+                                className="h-12 rounded-xl ps-11 pe-12 text-base"
                                 {...field}
                               />
                               <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                                className="absolute end-1.5 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full"
                                 onClick={() => setShowPassword(!showPassword)}
                               >
                                 {showPassword ? (
@@ -518,19 +549,19 @@ export function AuthModal({
                             {language === 'ar' ? 'تأكيد كلمة المرور' : 'Confirm Password'}
                           </FormLabel>
                           <FormControl>
-                            <div className="relative">
-                              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="group relative">
+                              <Lock className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground transition-all duration-200 group-focus-within:scale-110 group-focus-within:text-primary" />
                               <Input
                                 type={showConfirmPassword ? 'text' : 'password'}
                                 placeholder="••••••••"
-                                className="pl-10 pr-10 rounded-lg"
+                                className="h-12 rounded-xl ps-11 pe-12 text-base"
                                 {...field}
                               />
                               <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                                className="absolute end-1.5 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full"
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                               >
                                 {showConfirmPassword ? (
@@ -548,12 +579,18 @@ export function AuthModal({
                     
                     <Button
                       type="submit"
-                      className="w-full rounded-full h-11"
+                      className={cn(
+                        'group relative h-12 w-full overflow-hidden rounded-xl text-base font-semibold text-white transition-all hover:shadow-lg',
+                        winter
+                          ? 'bg-gradient-to-l from-[#123a5f] to-[#2e6ea6] hover:shadow-sky-300/40'
+                          : 'bg-gradient-to-l from-[#8a5a5a] to-[#b98a8a] hover:shadow-[#b98a8a]/40',
+                      )}
                       disabled={isSubmitting}
                     >
+                      <span aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3 -translate-x-[220%] bg-gradient-to-l from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[320%] motion-reduce:hidden" />
                       {isSubmitting ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          <Loader2 className="h-4 w-4 animate-spin me-2" />
                           {language === 'ar' ? 'جاري إنشاء الحساب...' : 'Creating account...'}
                         </>
                       ) : (
@@ -568,6 +605,8 @@ export function AuthModal({
               </TabsContent>
             </Tabs>
             
+            <AuthBenefitCards winter={winter} language={language === 'ar' ? 'ar' : 'en'} compact className="mt-6" />
+
             {/* Social Login */}
             <div className="mt-6">
               <div className="relative">

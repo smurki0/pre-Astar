@@ -15,6 +15,7 @@ import { ProductFilters, type FilterState } from '@/components/estar/ProductFilt
 import { PromoBanners } from '@/components/estar/PromoBanners'
 import { CheckoutForm } from '@/components/estar/CheckoutForm'
 import { AuthModal } from '@/components/estar/AuthModal'
+import { AuthShowcasePanel, AuthMobileBand, AuthBenefitCards, AuthDecor } from '@/components/estar/AuthVisuals'
 import { UserProfile } from '@/components/estar/UserProfile'
 import { AboutPage } from '@/components/estar/AboutPage'
 import { ContactPage } from '@/components/estar/ContactPage'
@@ -69,7 +70,7 @@ import {
   Sparkles,
   MessageCircle,
 } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { csrfFetch } from '@/lib/csrf-fetch'
 import { forgotPasswordWhatsAppUrl } from '@/lib/password-recovery'
@@ -849,29 +850,36 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
     winter ? 'focus-visible:ring-sky-400/60' : 'focus-visible:ring-primary/40',
   )
   const iconClass = cn(
-    'pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2',
-    winter ? 'text-sky-500' : 'text-primary/60',
+    'pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 transition-all duration-200 group-focus-within:scale-110',
+    winter
+      ? 'text-sky-500 group-focus-within:text-sky-600'
+      : 'text-primary/60 group-focus-within:text-primary',
   )
+  const fieldWrapClass = 'group relative'
 
   return (
-    <div className="container mx-auto px-4 py-10 sm:py-16">
+    <div className="container relative mx-auto px-4 py-8 sm:py-14">
+      <AuthDecor winter={winter} winterSnow={winterSnow} className="opacity-60" />
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: 'easeOut' }}
-        className="mx-auto max-w-md"
+        className="relative mx-auto max-w-md lg:max-w-5xl"
       >
         <Card className={cn(
-          'relative overflow-hidden rounded-3xl border shadow-xl',
+          'relative overflow-hidden rounded-3xl border shadow-xl lg:grid lg:grid-cols-[1fr_1.05fr]',
           winter
             ? 'border-sky-200/70 shadow-sky-200/40 dark:border-sky-900/60 dark:shadow-sky-950/40'
             : 'border-[#b98a8a]/30 shadow-[#8a5a5a]/10',
         )}>
+          <AuthShowcasePanel winter={winter} winterSnow={winterSnow} />
+          <div className="relative min-w-0">
+          <AuthMobileBand winter={winter} winterSnow={winterSnow} />
           {/* Brand accent strip */}
           <div
             aria-hidden
             className={cn(
-              'h-2 w-full',
+              'hidden h-2 w-full lg:block',
               winter
                 ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-sky-300'
                 : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#e3c8c8]',
@@ -884,13 +892,13 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
               <Snowflake className={cn('h-6 w-6', !reduceMotion && 'animate-pulse')} />
             </div>
           )}
-          <CardHeader className="px-6 pb-2 pt-8 text-center sm:px-8">
+          <CardHeader className="px-6 pb-2 pt-6 text-center sm:px-8 lg:pt-8">
             <motion.div
               initial={reduceMotion ? false : { scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1, type: 'spring', stiffness: 260, damping: 20 }}
               className={cn(
-                'mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ring-4',
+                'mx-auto mb-4 hidden h-16 w-16 items-center justify-center rounded-full ring-4 lg:flex',
                 winter
                   ? 'bg-sky-100 text-sky-700 ring-sky-100/60 dark:bg-sky-900/40 dark:text-sky-300 dark:ring-sky-900/30'
                   : 'bg-[#8a5a5a]/10 text-[#8a5a5a] ring-[#b98a8a]/15',
@@ -898,7 +906,7 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
             >
               {winter ? <Snowflake className="h-8 w-8" /> : <Sparkles className="h-8 w-8" />}
             </motion.div>
-            <p className={cn('font-serif text-xl font-semibold tracking-tight', accentText)}>
+            <p className={cn('hidden font-serif text-xl font-semibold tracking-tight lg:block', accentText)}>
               ASTAR <span className="text-muted-foreground">| أبو أنس</span>
             </p>
             <CardTitle className="pt-1 text-2xl">
@@ -911,6 +919,46 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
             </p>
           </CardHeader>
           <CardContent className="px-6 pb-8 pt-4 sm:px-8">
+            {/* Animated login/register switch */}
+            <div
+              role="tablist"
+              aria-label="تسجيل الدخول أو إنشاء حساب"
+              className={cn(
+                'relative mb-6 grid grid-cols-2 rounded-full p-1',
+                winter ? 'bg-sky-100/80 dark:bg-sky-900/40' : 'bg-[#8a5a5a]/10 dark:bg-[#8a5a5a]/20',
+              )}
+            >
+              <motion.span
+                aria-hidden
+                className={cn(
+                  'absolute inset-y-1 w-[calc(50%-4px)] rounded-full shadow-sm',
+                  winter ? 'bg-white dark:bg-sky-800' : 'bg-white dark:bg-background',
+                )}
+                animate={{ insetInlineStart: isLogin ? 4 : 'calc(50% + 0px)' }}
+                transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }}
+              />
+              {([
+                { login: true, label: 'تسجيل الدخول' },
+                { login: false, label: 'حساب جديد' },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={isLogin === tab.login}
+                  disabled={loading}
+                  onClick={() => { setIsLogin(tab.login); setError('') }}
+                  className={cn(
+                    'relative z-10 h-11 rounded-full text-sm font-semibold transition-colors',
+                    isLogin === tab.login
+                      ? winter ? 'text-sky-800 dark:text-white' : 'text-[#8a5a5a] dark:text-foreground'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
             {error && (
               <motion.div
                 initial={reduceMotion ? false : { opacity: 0, y: -6 }}
@@ -922,12 +970,21 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
                 <span>{error}</span>
               </motion.div>
             )}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <AnimatePresence mode="wait" initial={false}>
+            <motion.form
+              key={isLogin ? 'login' : 'register'}
+              onSubmit={handleSubmit}
+              className="space-y-4"
+              initial={reduceMotion ? false : { opacity: 0, x: isLogin ? -14 : 14 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, x: isLogin ? 14 : -14 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+            >
               {!isLogin && (
                 <>
                   <div className="space-y-2">
                     <label htmlFor="auth-name" className="text-sm font-medium">الاسم الكامل</label>
-                    <div className="relative">
+                    <div className={fieldWrapClass}>
                       <User className={iconClass} aria-hidden />
                       <Input
                         id="auth-name"
@@ -942,7 +999,7 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="auth-phone" className="text-sm font-medium">رقم الهاتف</label>
-                    <div className="relative">
+                    <div className={fieldWrapClass}>
                       <Phone className={iconClass} aria-hidden />
                       <Input
                         id="auth-phone"
@@ -961,7 +1018,7 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
               )}
               <div className="space-y-2">
                 <label htmlFor="auth-email" className="text-sm font-medium">البريد الإلكتروني</label>
-                <div className="relative">
+                <div className={fieldWrapClass}>
                   <Mail className={iconClass} aria-hidden />
                   <Input
                     id="auth-email"
@@ -979,7 +1036,7 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
               </div>
               <div className="space-y-2">
                 <label htmlFor="auth-password" className="text-sm font-medium">كلمة المرور</label>
-                <div className="relative">
+                <div className={fieldWrapClass}>
                   <Lock className={iconClass} aria-hidden />
                   <Input
                     id="auth-password"
@@ -1052,12 +1109,16 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
                   type="submit"
                   disabled={loading}
                   className={cn(
-                    'h-12 w-full rounded-xl text-base font-semibold transition-all hover:shadow-lg',
+                    'group relative h-12 w-full overflow-hidden rounded-xl text-base font-semibold transition-all hover:shadow-lg',
                     winter
                       ? 'bg-gradient-to-l from-[#123a5f] to-[#2e6ea6] text-white hover:shadow-sky-300/40'
                       : 'bg-gradient-to-l from-[#8a5a5a] to-[#b98a8a] text-white hover:shadow-[#b98a8a]/40',
                   )}
                 >
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-0 w-1/3 -translate-x-[220%] bg-gradient-to-l from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[320%] motion-reduce:hidden"
+                  />
                   {loading ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
@@ -1066,7 +1127,10 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
                   ) : isLogin ? 'تسجيل الدخول' : 'إنشاء الحساب'}
                 </Button>
               </motion.div>
-            </form>
+            </motion.form>
+            </AnimatePresence>
+            {/* Benefit mini-cards (mobile/tablet; desktop shows them in the showcase panel) */}
+            <AuthBenefitCards winter={winter} compact className="mt-6 lg:hidden" />
             <Separator className="my-6" />
             <div className="text-center text-sm">
               <span className="text-muted-foreground">
@@ -1083,6 +1147,7 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
               </Button>
             </div>
           </CardContent>
+          </div>
         </Card>
       </motion.div>
     </div>
