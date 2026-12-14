@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useWhatsAppSettings } from '@/hooks/useWhatsAppSettings'
 import { useI18n } from '@/lib/i18n'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -13,6 +13,7 @@ function WhatsAppButtonInner() {
   const { language } = useI18n()
   const isMobile = useIsMobile()
   const searchParams = useSearchParams()
+  const pathname = usePathname()
   const view = searchParams.get('view')
 
   const [mounted, setMounted] = React.useState(false)
@@ -90,7 +91,15 @@ function WhatsAppButtonInner() {
   const isRight = settings.position === 'bottom-right' || settings.position === 'top-right'
 
   const deviceOverride = device === 'mobile' ? settings.mobileSpacing : settings.desktopSpacing
-  const vertical = deviceOverride > 0 ? deviceOverride : settings.bottomSpacing
+  const configuredVertical = deviceOverride > 0 ? deviceOverride : settings.bottomSpacing
+  // Product pages have a mobile sticky buy bar (~72px + safe area) at the
+  // bottom. Keep the floating button clear of it instead of covering the
+  // price / add-to-cart controls.
+  const isProductPage = view === 'product' || (pathname?.startsWith('/product/') ?? false)
+  const vertical =
+    isBottom && device === 'mobile' && isProductPage
+      ? Math.max(configuredVertical, 96)
+      : configuredVertical
   const horizontal = deviceOverride > 0 ? deviceOverride : settings.sideSpacing
 
   const wrapperStyle: React.CSSProperties = { '--wa-z': settings.zIndex } as React.CSSProperties

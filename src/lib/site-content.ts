@@ -124,6 +124,90 @@ export function parseTrustItems(value: string | undefined | null): TrustItem[] {
   }
 }
 
+// WhatsApp product-order message template (admin-editable). Placeholders:
+// {product} {price} {color} {size} {quantity}. Lines whose placeholder has
+// no value (e.g. quick order from a card doesn't know colour/size) are
+// dropped when rendering.
+export const DEFAULT_WHATSAPP_ORDER_MESSAGE_AR = [
+  'أهلًا ASTAR | أبو أنس، عايزة أطلب:',
+  'المنتج: {product}',
+  'السعر: {price} ج.م',
+  'اللون: {color}',
+  'المقاس: {size}',
+  'الكمية: {quantity}',
+  'الاسم:',
+  'المحافظة والعنوان:',
+  'رقم للتواصل:',
+].join('\n')
+
+export const DEFAULT_WHATSAPP_ORDER_MESSAGE_EN = [
+  'Hello ASTAR | Abu Anas, I would like to order:',
+  'Product: {product}',
+  'Price: {price} EGP',
+  'Colour: {color}',
+  'Size: {size}',
+  'Quantity: {quantity}',
+  'Name:',
+  'Governorate & address:',
+  'Phone:',
+].join('\n')
+
+export interface WhatsAppOrderValues {
+  product?: string | null
+  price?: string | number | null
+  color?: string | null
+  size?: string | null
+  quantity?: string | number | null
+}
+
+/** Render the admin template, dropping lines with missing placeholder values. */
+export function renderWhatsAppOrderMessage(
+  template: string | undefined | null,
+  values: WhatsAppOrderValues,
+  fallback: string = DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+): string {
+  const source = (template || '').trim() ? (template as string) : fallback
+  const map: Record<string, string> = {
+    product: values.product?.toString().trim() ?? '',
+    price:
+      values.price === null || values.price === undefined || values.price === ''
+        ? ''
+        : typeof values.price === 'number'
+          ? values.price.toLocaleString()
+          : values.price.toString().trim(),
+    color: values.color?.toString().trim() ?? '',
+    size: values.size?.toString().trim() ?? '',
+    quantity:
+      values.quantity === null || values.quantity === undefined || values.quantity === ''
+        ? ''
+        : values.quantity.toString().trim(),
+  }
+  return source
+    .split('\n')
+    .filter((line) => {
+      const placeholders = line.match(/\{(product|price|color|size|quantity)\}/g) || []
+      return placeholders.every((p) => map[p.slice(1, -1)] !== '')
+    })
+    .map((line) =>
+      line.replace(/\{(product|price|color|size|quantity)\}/g, (_, key: string) => map[key]),
+    )
+    .join('\n')
+    .trim()
+}
+
+/** Full wa.me href for a product order, or '#' when no number is configured. */
+export function whatsappOrderHref(
+  phone: string | undefined | null,
+  template: string | undefined | null,
+  values: WhatsAppOrderValues,
+  fallback: string = DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+): string {
+  const digits = (phone || '').replace(/\D/g, '')
+  if (!digits) return '#'
+  const text = renderWhatsAppOrderMessage(template, values, fallback)
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
+}
+
 /** Rotation interval in ms, clamped to a sensible 2–30 seconds. */
 export function announcementIntervalMs(value: string | undefined | null): number {
   const seconds = parseFloat(value || '')

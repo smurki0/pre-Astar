@@ -15,6 +15,7 @@ import { Footer } from './Footer'
 import { ReviewList } from './ReviewList'
 import { RelatedProducts } from './RelatedProducts'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { whatsappOrderHref as buildWhatsAppOrderHref } from '@/lib/site-content'
 import { useSession } from '@/hooks/useSession'
 
 const egpFormatter = new Intl.NumberFormat('ar-EG')
@@ -165,20 +166,17 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
   // Same WhatsApp order path as ProductDetails (?view=product):
   // prefilled with product / colour / size / quantity, cash on delivery.
-  const whatsappOrderHref = `https://wa.me/201223618815?text=${encodeURIComponent(
-    [
-      'أهلًا ASTAR | أبو أنس، عايزة أطلب:',
-      `المنتج: ${product.nameAr || product.nameEn}`,
-      selectedColor ? `اللون: ${selectedColor}` : null,
-      selectedSize ? `المقاس: ${selectedSize}` : null,
-      `الكمية: ${quantity}`,
-      'الاسم:',
-      'المحافظة والعنوان:',
-      'رقم للتواصل:',
-    ]
-      .filter(Boolean)
-      .join('\n')
-  )}`
+  const whatsappOrderHref = buildWhatsAppOrderHref(
+    settings.site_whatsapp,
+    settings.whatsapp_order_message_ar,
+    {
+      product: product.nameAr || product.nameEn,
+      price: currentPrice,
+      color: selectedColor,
+      size: selectedSize,
+      quantity,
+    },
+  )
 
   return (
     <div className="flex min-h-screen flex-col bg-background">

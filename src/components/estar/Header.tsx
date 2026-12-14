@@ -138,7 +138,7 @@ export function Header() {
                   <span className="sr-only">Toggle menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side={isRTL ? 'right' : 'left'} className="w-[300px] sm:w-[350px]">
+              <SheetContent side={isRTL ? 'right' : 'left'} className="w-[300px] max-w-[85vw] sm:w-[350px] overflow-y-auto">
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-2">
                     {siteLogo ? (

@@ -4,6 +4,7 @@ import { MessageCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { sortSizes } from '@/lib/sizes'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { whatsappOrderHref } from '@/lib/site-content'
 
 interface VariantLike {
   size?: string | null
@@ -59,12 +60,15 @@ export function CardWhatsAppButton({
   const { settings } = useSiteSettings()
   const digits = (settings.site_whatsapp || '').replace(/\D/g, '')
   if (!digits) return null
-  const text = encodeURIComponent(
-    `أهلًا ASTAR | أبو أنس، عايزة أطلب: ${productName} (${price.toLocaleString()} ج.م) - الدفع عند الاستلام`
-  )
+  // Admin-editable template; colour/size/quantity lines drop out here
+  // because the card doesn't know the chosen variant yet.
+  const href = whatsappOrderHref(settings.site_whatsapp, settings.whatsapp_order_message_ar, {
+    product: productName,
+    price,
+  })
   return (
     <a
-      href={`https://wa.me/${digits}?text=${text}`}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}

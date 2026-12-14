@@ -54,6 +54,8 @@ import {
   Home as HomeIcon,
   User,
   Shield,
+  SlidersHorizontal,
+  ChevronDown,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { csrfFetch } from '@/lib/csrf-fetch'
@@ -286,7 +288,12 @@ function ShopPage({
   categoryParam?: string | null
 }) {
   const router = useRouter()
+  const { settings: siteSettings } = useSiteSettings()
+  const announcementEnabled = siteSettings.announcement_enabled === 'true'
   const [chipCategories, setChipCategories] = React.useState<{ slug: string; nameAr: string }[]>([])
+  // Filter sidebar is collapsible on mobile so it never pushes the
+  // product grid off-screen; always visible on lg+.
+  const [filtersOpen, setFiltersOpen] = React.useState(false)
 
   React.useEffect(() => {
     let cancelled = false
@@ -358,7 +365,16 @@ function ShopPage({
 
       {/* Category chips: quick mobile navigation, sticky under the header */}
       {chipCategories.length > 0 && (
-        <div className="sticky top-[6.25rem] z-40 -mx-4 mb-4 bg-background/95 px-4 py-2 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+        <div
+          className={cn(
+            // Sit exactly under the sticky header: announcement bar
+            // (h-11 / sm:h-10, when enabled) + header row (h-16) + border.
+            'sticky z-40 -mx-4 mb-4 bg-background/95 px-4 py-2 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none',
+            announcementEnabled
+              ? 'top-[6.8125rem] sm:top-[6.5625rem]'
+              : 'top-[4.0625rem]'
+          )}
+        >
           <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
@@ -391,9 +407,24 @@ function ShopPage({
         </div>
       )}
 
+      {/* Mobile filters toggle (sidebar is collapsed by default on small screens) */}
+      <Button
+        type="button"
+        variant="outline"
+        className="mb-4 w-full justify-between lg:hidden"
+        aria-expanded={filtersOpen}
+        onClick={() => setFiltersOpen((open) => !open)}
+      >
+        <span className="flex items-center gap-2">
+          <SlidersHorizontal className="h-4 w-4" />
+          الفلاتر
+        </span>
+        <ChevronDown className={cn('h-4 w-4 transition-transform', filtersOpen && 'rotate-180')} />
+      </Button>
+
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Filters Sidebar */}
-        <div className="lg:w-64 shrink-0 space-y-6">
+        <div className={cn('min-w-0 shrink-0 space-y-6 lg:block lg:w-64', filtersOpen ? 'block' : 'hidden')}>
           <ProductFilters 
             onFilterChange={setFilters}
             initialCategory={categoryParam || undefined}
@@ -403,7 +434,7 @@ function ShopPage({
         </div>
 
         {/* Products Grid */}
-        <div className="flex-1 relative">
+        <div className="flex-1 min-w-0 relative">
           <ProductGrid 
             filters={filters} 
             searchQuery={searchQuery}

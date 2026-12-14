@@ -6,6 +6,8 @@ import {
   ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
   DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
   TRUST_ITEMS_DEFAULT,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
 } from '@/lib/site-content';
 
 // Default settings with all fields
@@ -174,6 +176,8 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   announcement_messages_en: { value: ANNOUNCEMENT_MESSAGES_EN_DEFAULT, type: 'json' },
   announcement_interval_seconds: { value: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS, type: 'number' },
   trust_items: { value: TRUST_ITEMS_DEFAULT, type: 'json' },
+  whatsapp_order_message_ar: { value: DEFAULT_WHATSAPP_ORDER_MESSAGE_AR, type: 'text' },
+  whatsapp_order_message_en: { value: DEFAULT_WHATSAPP_ORDER_MESSAGE_EN, type: 'text' },
   
 };
 

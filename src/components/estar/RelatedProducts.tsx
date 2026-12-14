@@ -89,7 +89,7 @@ function ProductCardSimple({
         )}
 
         {/* Quick Actions */}
-        <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <div className="absolute bottom-3 left-3 right-3 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-300">
           <Button
             className="w-full bg-background/95 text-foreground hover:bg-primary hover:text-primary-foreground shadow-lg"
             onClick={(e) => {
@@ -127,14 +127,14 @@ function ProductCardSimple({
             {product.nameAr}
           </a>
         </h3>
-        <p className="text-xs text-muted-foreground mb-2">{product.nameEn}</p>
+        <p className="text-xs text-muted-foreground mb-2 line-clamp-1">{product.nameEn}</p>
 
         {product.category && (
           <p className="text-xs text-primary mb-2">{product.category.nameAr}</p>
         )}
 
-        <div className="flex items-center gap-2">
-          <span className="text-base font-bold text-primary">{product.price.toLocaleString()} ج.م</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="text-base font-bold text-primary whitespace-nowrap">{product.price.toLocaleString()} ج.م</span>
           {product.comparePrice && (
             <span className="text-sm text-muted-foreground line-through">
               {product.comparePrice.toLocaleString()} ج.م

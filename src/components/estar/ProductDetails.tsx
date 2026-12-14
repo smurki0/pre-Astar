@@ -31,6 +31,7 @@ import { getProductColorHex, getColorHexSafe } from '@/lib/colors'
 import { useCartStore, useWishlistStore, useUserStore } from '@/store'
 import { ReviewList } from './ReviewList'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { whatsappOrderHref as buildWhatsAppOrderHref } from '@/lib/site-content'
 import { RelatedProducts } from './RelatedProducts'
 import { CardZoom } from './CardZoom'
 import { useRouter } from 'next/navigation'
@@ -395,20 +396,13 @@ export function ProductDetails({
   ]
 
   const whatsappOrderHref = product
-    ? `https://wa.me/201223618815?text=${encodeURIComponent(
-        [
-          'أهلًا ASTAR | أبو أنس، عايزة أطلب:',
-          `المنتج: ${product.nameAr || product.nameEn}`,
-          selectedColor ? `اللون: ${selectedColor}` : null,
-          selectedSize ? `المقاس: ${selectedSize}` : null,
-          `الكمية: ${quantity}`,
-          'الاسم:',
-          'المحافظة والعنوان:',
-          'رقم للتواصل:',
-        ]
-          .filter(Boolean)
-          .join('\n')
-      )}`
+    ? buildWhatsAppOrderHref(settings.site_whatsapp, settings.whatsapp_order_message_ar, {
+        product: product.nameAr || product.nameEn,
+        price: currentPrice,
+        color: selectedColor,
+        size: selectedSize,
+        quantity,
+      })
     : '#'
 
   // Loading state

@@ -173,7 +173,7 @@ export function ProductCard({
         <div
           className={cn(
             'absolute bottom-0 left-0 right-0 p-3 transition-all duration-300',
-            isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+            isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
           )}
         >
           <Button
@@ -228,7 +228,7 @@ export function ProductCard({
 
         {/* Price */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-lg font-bold text-primary">
+          <span className="text-base sm:text-lg font-bold text-primary whitespace-nowrap">
             {product.price.toFixed(2)} EGP
           </span>
           {product.comparePrice && (

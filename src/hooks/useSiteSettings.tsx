@@ -8,6 +8,8 @@ import {
   DEFAULT_ANNOUNCEMENT_MESSAGES_AR,
   DEFAULT_ANNOUNCEMENT_MESSAGES_EN,
   TRUST_ITEMS_DEFAULT,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
   parseStringList,
   parseTrustItems,
 } from '@/lib/site-content'
@@ -78,6 +80,9 @@ interface SiteSettings {
   announcement_messages_en: string
   announcement_interval_seconds: string
   trust_items: string
+  // WhatsApp product-order message template ({product} {price} {color} {size} {quantity})
+  whatsapp_order_message_ar: string
+  whatsapp_order_message_en: string
 
   // Winter theme
   winter_theme_enabled: string
@@ -238,6 +243,8 @@ const defaultSettings: SiteSettings = {
   announcement_messages_en: ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
   announcement_interval_seconds: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
   trust_items: TRUST_ITEMS_DEFAULT,
+  whatsapp_order_message_ar: DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  whatsapp_order_message_en: DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
 
   // Winter theme (off unless the admin turns it on)
   winter_theme_enabled: 'false',

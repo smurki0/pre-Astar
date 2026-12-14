@@ -61,6 +61,9 @@ import {
   DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
   TRUST_ICON_NAMES,
   TRUST_ITEMS_DEFAULT,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
+  renderWhatsAppOrderMessage,
   announcementIntervalMs,
   parseStringList,
   type TrustItem,
@@ -97,6 +100,7 @@ import {
   ChevronDown,
   Megaphone,
   Sparkles,
+  MessageCircle,
 } from 'lucide-react'
 
 // Types
@@ -322,6 +326,8 @@ const defaultSettings: SiteSettings = {
   announcement_messages_en: ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
   announcement_interval_seconds: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
   trust_items: TRUST_ITEMS_DEFAULT,
+  whatsapp_order_message_ar: DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  whatsapp_order_message_en: DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
 }
 
 // Color preview component
@@ -1935,6 +1941,62 @@ export function AdminSettings() {
                     value={settings.trust_items}
                     onChange={(json) => updateSetting('trust_items', json)}
                   />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageCircle className="h-5 w-5 text-primary" />
+                    رسالة طلب المنتج من واتساب
+                  </CardTitle>
+                  <CardDescription>
+                    نص الرسالة الجاهزة اللي بتتبعت لما العميلة تضغط زر الطلب واتساب في صفحة المنتج أو على كارت المنتج
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div className="space-y-2">
+                    <Label>نص الرسالة (عربي)</Label>
+                    <Textarea
+                      value={settings.whatsapp_order_message_ar}
+                      onChange={(e) => updateSetting('whatsapp_order_message_ar', e.target.value)}
+                      rows={9}
+                      dir="rtl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>نص الرسالة (إنجليزي)</Label>
+                    <Textarea
+                      value={settings.whatsapp_order_message_en}
+                      onChange={(e) => updateSetting('whatsapp_order_message_en', e.target.value)}
+                      rows={9}
+                      dir="ltr"
+                    />
+                  </div>
+                  <p className="text-xs leading-6 text-muted-foreground">
+                    استخدم المتغيرات دي وسيتم استبدالها تلقائيًا ببيانات المنتج:{' '}
+                    <code dir="ltr">{'{product}'}</code> اسم المنتج،{' '}
+                    <code dir="ltr">{'{price}'}</code> السعر،{' '}
+                    <code dir="ltr">{'{color}'}</code> اللون،{' '}
+                    <code dir="ltr">{'{size}'}</code> المقاس،{' '}
+                    <code dir="ltr">{'{quantity}'}</code> الكمية.
+                    أي سطر فيه متغير فاضي (زي اللون والمقاس عند الطلب السريع من الكارت) هيتشال من الرسالة تلقائيًا.
+                  </p>
+                  <div className="space-y-2">
+                    <Label>معاينة الرسالة</Label>
+                    <div
+                      className="whitespace-pre-line rounded-xl border bg-muted/40 p-4 text-sm leading-7"
+                      dir="rtl"
+                    >
+                      {renderWhatsAppOrderMessage(settings.whatsapp_order_message_ar, {
+                        product: 'عباية فراشة',
+                        price: 950,
+                        color: 'أسود',
+                        size: 'XL',
+                        quantity: 1,
+                      })}
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
