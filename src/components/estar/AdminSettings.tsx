@@ -416,7 +416,7 @@ function ShippingZoneDialog({
               placeholder="مثال: الخليج"
             />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>سعر الشحن (ج.م)</Label>
               <Input
@@ -1256,7 +1256,7 @@ export function AdminSettings() {
                   <CardDescription>الإعدادات العامة للموقع</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>اسم الموقع (عربي)</Label>
                       <Input
@@ -1272,7 +1272,7 @@ export function AdminSettings() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>الشعار النصي (عربي)</Label>
                       <Input
@@ -1288,7 +1288,7 @@ export function AdminSettings() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>وصف الموقع (عربي)</Label>
                       <Textarea
@@ -1315,7 +1315,7 @@ export function AdminSettings() {
                   <CardDescription>شعار الموقع وأيقونة المتصفح</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>شعار الموقع (Logo)</Label>
                       <ImageUploader
@@ -1383,7 +1383,7 @@ export function AdminSettings() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>صيغة عرض الأسعار</Label>
                       <Input
@@ -1546,7 +1546,7 @@ export function AdminSettings() {
                   <CardDescription>إعدادات خط الموقع</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>نوع الخط</Label>
                       <Select value={settings.font_family} onValueChange={(v) => updateSetting('font_family', v)}>
@@ -1990,7 +1990,7 @@ export function AdminSettings() {
                   <CardDescription>تخصيص البنر الرئيسي في الصفحة الرئيسية</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>العنوان (عربي)</Label>
                       <Input
@@ -2006,7 +2006,7 @@ export function AdminSettings() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>العنوان الفرعي (عربي)</Label>
                       <Textarea
@@ -2024,7 +2024,7 @@ export function AdminSettings() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>نص الزر (عربي)</Label>
                       <Input
@@ -2040,7 +2040,7 @@ export function AdminSettings() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>صورة البنر (Desktop)</Label>
                       <ImageUploader
@@ -2466,7 +2466,7 @@ export function AdminSettings() {
                   <CardDescription>تحديد تكاليف الشحن الافتراضية</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>حد الشحن المجاني (ج.م)</Label>
                       <Input
@@ -2592,7 +2592,7 @@ export function AdminSettings() {
                 {settings.tax_enabled === 'true' && (
                   <>
                     <Separator />
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>نسبة الضريبة (%)</Label>
                         <Input
@@ -2627,7 +2627,7 @@ export function AdminSettings() {
                   <CardDescription>اختر مزود خدمة البريد الإلكتروني</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <Button
                       variant={settings.email_provider === 'smtp' ? 'default' : 'outline'}
                       className={`h-auto py-4 flex-col gap-2 ${settings.email_provider === 'smtp' ? 'bg-primary text-white' : ''}`}
@@ -2658,7 +2658,7 @@ export function AdminSettings() {
                     <CardDescription>إعداد خادم البريد الإلكتروني</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>SMTP Host</Label>
                         <Input
@@ -2676,7 +2676,7 @@ export function AdminSettings() {
                         />
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Username</Label>
                         <Input
@@ -2693,7 +2693,7 @@ export function AdminSettings() {
                         />
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>From Email</Label>
                         <Input
@@ -2734,7 +2734,7 @@ export function AdminSettings() {
                         احصل على API Key من لوحة تحكم SendGrid
                       </p>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>From Email</Label>
                         <Input
@@ -3261,7 +3261,7 @@ export function AdminSettings() {
                       💡 افصل بين الكلمات بفواصل. اختر كلمات ذات صلة بمنتجاتك.
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>المؤلف (Author)</Label>
                       <Input
@@ -3507,7 +3507,7 @@ export function AdminSettings() {
                       placeholder="شعار الشركة للظهور في نتائج البحث"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>نطاق الأسعار</Label>
                       <Select value={settings.business_price_range} onValueChange={(v) => updateSetting('business_price_range', v)}>
@@ -3962,7 +3962,7 @@ Sitemap: https://yourdomain.com/sitemap.xml`}
                   {settings.maintenance_mode === 'true' && (
                     <>
                       <Separator />
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <Label>رسالة الصيانة (عربي)</Label>
                           <Textarea
@@ -4403,7 +4403,7 @@ Sitemap: https://yourdomain.com/sitemap.xml`}
                       onChange={(e) => updateSetting('site_email', e.target.value)}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>رقم الهاتف</Label>
                       <Input
@@ -4419,7 +4419,7 @@ Sitemap: https://yourdomain.com/sitemap.xml`}
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>العنوان (عربي)</Label>
                       <Textarea
@@ -4437,7 +4437,7 @@ Sitemap: https://yourdomain.com/sitemap.xml`}
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>ساعات العمل (عربي)</Label>
                       <Input
@@ -4462,7 +4462,7 @@ Sitemap: https://yourdomain.com/sitemap.xml`}
                   <CardDescription>روابط حسابات السوشيال ميديا</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Instagram</Label>
                       <Input
@@ -4480,7 +4480,7 @@ Sitemap: https://yourdomain.com/sitemap.xml`}
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Facebook</Label>
                       <Input

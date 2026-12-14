@@ -587,7 +587,7 @@ export function AdminDiscounts() {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(e) => handleFormSubmit(e, !!editDialog, editDialog?.id)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="code">الكود</Label>
                 <Input
@@ -613,7 +613,7 @@ export function AdminDiscounts() {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="value">القيمة</Label>
                 <Input
@@ -638,7 +638,7 @@ export function AdminDiscounts() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="maxDiscount">أقصى خصم</Label>
                 <Input
@@ -662,7 +662,7 @@ export function AdminDiscounts() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="startDate">تاريخ البداية</Label>
                 <Input
