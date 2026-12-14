@@ -147,6 +147,7 @@ export function NewsletterSection({
 
 // Skeleton for loading state
 export function NewsletterSectionSkeleton() {
+  const { settings } = useSiteSettings();
   // Admin toggle: show_newsletter
   if (settings.show_newsletter === 'false') return null;
 
