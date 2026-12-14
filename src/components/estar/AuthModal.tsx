@@ -16,6 +16,7 @@ import {
   ArrowRight,
   AlertCircle,
   Check,
+  Snowflake,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,6 +39,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { useSession } from '@/hooks/useSession';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { csrfFetch } from '@/lib/csrf-fetch'
@@ -81,6 +83,9 @@ export function AuthModal({
 }: AuthModalProps) {
   const { language, isRTL, dir } = useLanguage();
   const { login: sessionLogin, logout: sessionLogout } = useSession();
+  const { settings } = useSiteSettings();
+  const winter = settings.winter_theme_enabled === 'true';
+  const winterSnow = winter && settings.winter_snow_enabled !== 'false';
   
   const [activeTab, setActiveTab] = React.useState(defaultTab);
   const [showPassword, setShowPassword] = React.useState(false);
@@ -210,7 +215,17 @@ export function AuthModal({
       >
         <div dir={dir}>
           {/* Header with Logo */}
-          <div className="bg-gradient-to-b from-primary/10 to-transparent p-6 pb-0">
+          <div className={cn(
+            'relative p-6 pb-0 bg-gradient-to-b to-transparent',
+            winter ? 'from-sky-100/80 dark:from-sky-900/40' : 'from-primary/10',
+          )}>
+            {winterSnow && (
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-3 flex justify-between px-6 text-sky-300/80 dark:text-sky-700/80">
+                <Snowflake className="h-4 w-4 animate-pulse" />
+                <Snowflake className="mt-2 h-5 w-5 animate-pulse" />
+                <Snowflake className="h-4 w-4 animate-pulse" />
+              </div>
+            )}
             <DialogHeader className="text-center">
               <DialogTitle className="text-2xl font-bold text-foreground">
                 {language === 'ar' ? 'مرحباً بك في استآر' : 'Welcome to Astar'}

@@ -18,6 +18,14 @@ import {
   Package,
   Settings,
   Shield,
+  Home,
+  ShoppingBag,
+  LayoutGrid,
+  Info,
+  Phone,
+  Snowflake,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -45,11 +53,11 @@ import {
 } from '@/lib/site-content'
 
 const navigationItems = [
-  { key: 'nav.home', view: 'home' },
-  { key: 'nav.shop', view: 'shop' },
-  { key: 'nav.categories', view: 'shop' },
-  { key: 'nav.about', view: 'about' },
-  { key: 'nav.contact', view: 'contact' },
+  { key: 'nav.home', view: 'home', icon: Home },
+  { key: 'nav.shop', view: 'shop', icon: ShoppingBag },
+  { key: 'nav.categories', view: 'shop', icon: LayoutGrid },
+  { key: 'nav.about', view: 'about', icon: Info },
+  { key: 'nav.contact', view: 'contact', icon: Phone },
 ] as const
 
 export function Header() {
@@ -70,6 +78,14 @@ export function Header() {
   const [searchQuery, setSearchQuery] = React.useState('')
   const [cartItemCount, setCartItemCount] = React.useState(0)
   const [wishlistCount, setWishlistCount] = React.useState(0)
+  const [currentView, setCurrentView] = React.useState('home')
+  const winter = settings.winter_theme_enabled === 'true'
+
+  React.useEffect(() => {
+    if (isMenuOpen) {
+      setCurrentView(new URLSearchParams(window.location.search).get('view') || 'home')
+    }
+  }, [isMenuOpen])
 
   React.useEffect(() => {
     setMounted(true)
@@ -138,77 +154,119 @@ export function Header() {
                   <span className="sr-only">Toggle menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side={isRTL ? 'right' : 'left'} className="w-[300px] max-w-[85vw] sm:w-[350px] overflow-y-auto">
-                <SheetHeader>
+              <SheetContent
+                side={isRTL ? 'right' : 'left'}
+                dir={dir}
+                className={cn(
+                  // Comfortable inset on both edges; the sheet primitive has no
+                  // padding of its own, so without this the RTL text sat flush
+                  // against the right edge. The default close button is
+                  // absolute top-4 right-4, which in RTL lands on top of the
+                  // title — move it to the opposite (end) side, enlarge its
+                  // tap target, and keep it clear of the header text.
+                  'w-[300px] max-w-[85vw] sm:w-[350px] overflow-y-auto px-6 pb-8 pt-6 gap-0',
+                  '[&>button]:top-5 [&>button]:flex [&>button]:h-10 [&>button]:w-10 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:bg-muted/70 [&>button]:opacity-100 [&>button]:hover:bg-muted',
+                  isRTL
+                    ? '[&>button]:left-4 [&>button]:right-auto'
+                    : '[&>button]:right-4 [&>button]:left-auto',
+                  winter && 'bg-gradient-to-b from-sky-50 via-background to-background dark:from-sky-950/40',
+                )}
+              >
+                <SheetHeader className="p-0 pe-2 text-start">
                   <SheetTitle className="flex items-center gap-2">
                     {siteLogo ? (
                       <img src={siteLogo} alt={siteNameEn} className="h-8 w-auto" />
                     ) : (
                       <>
-                        <span className="font-serif text-2xl text-primary">{siteNameEn}</span>
+                        <span className={cn('font-serif text-2xl', winter ? 'text-sky-700 dark:text-sky-300' : 'text-primary')}>{siteNameEn}</span>
                         <span className="text-lg text-gray-500">{siteNameAr}</span>
+                        {winter && <Snowflake className="h-5 w-5 text-sky-500" aria-hidden />}
                       </>
                     )}
                   </SheetTitle>
+                  <p className="text-sm text-muted-foreground">
+                    {language === 'ar' ? 'عبايات وملابس محتشمة، والدفع عند الاستلام' : 'Modest clothing, cash on delivery'}
+                  </p>
                 </SheetHeader>
-                <nav className="flex flex-col gap-4 mt-8">
-                  {navItems.map((item, index) => (
-                    <motion.div
-                      key={item.key}
-                      initial={{ opacity: 0, x: isRTL ? 20 : -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                    >
-                      <Link
-                        href={`/?view=${item.view}`}
-                        onClick={() => setMenuOpen(false)}
-                        className="flex items-center py-3 text-lg font-medium text-foreground hover:text-primary transition-colors"
+                <nav className="mt-6 flex flex-col gap-1.5" aria-label={language === 'ar' ? 'القائمة الرئيسية' : 'Main menu'}>
+                  {navItems.map((item, index) => {
+                    const Icon = item.icon
+                    const active = currentView === item.view && index === navItems.findIndex((n) => n.view === item.view)
+                    return (
+                      <motion.div
+                        key={item.key}
+                        initial={{ opacity: 0, x: isRTL ? 20 : -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.06 }}
                       >
-                        {item.label}
-                      </Link>
-                    </motion.div>
-                  ))}
+                        <Link
+                          href={`/?view=${item.view}`}
+                          onClick={() => setMenuOpen(false)}
+                          aria-current={active ? 'page' : undefined}
+                          className={cn(
+                            'flex min-h-12 items-center gap-3 rounded-xl px-3 py-3 text-base font-medium transition-colors',
+                            active
+                              ? winter
+                                ? 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200'
+                                : 'bg-primary/10 text-primary'
+                              : 'text-foreground hover:bg-muted/70 hover:text-primary active:bg-muted',
+                          )}
+                        >
+                          <span className={cn(
+                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+                            active
+                              ? winter ? 'bg-sky-200/70 text-sky-700 dark:bg-sky-800/60 dark:text-sky-200' : 'bg-primary/15 text-primary'
+                              : 'bg-muted text-muted-foreground',
+                          )}>
+                            <Icon className="h-4.5 w-4.5" />
+                          </span>
+                          <span className="flex-1">{item.label}</span>
+                          {isRTL
+                            ? <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden />
+                            : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden />}
+                        </Link>
+                      </motion.div>
+                    )
+                  })}
                 </nav>
-                
+
                 {/* Mobile User Section */}
-                <div className="mt-8 pt-8 border-t border-border">
+                <div className="mt-6 border-t border-border pt-6">
                   {!mounted ? (
                     <div className="flex items-center justify-center py-4">
                       <User className="h-6 w-6 text-muted-foreground" />
                     </div>
                   ) : isAuthenticated ? (
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3 px-1">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
                           <User className="h-5 w-5 text-primary" />
                         </div>
-                        <div>
-                          <p className="font-medium">{user?.name || user?.email || 'User'}</p>
-                        </div>
+                        <p className="min-w-0 truncate font-medium">{user?.name || user?.email || 'User'}</p>
                       </div>
-                      <Button variant="outline" className="w-full justify-start gap-2" asChild>
-                        <Link href="/?view=profile">
+                      <Button variant="outline" className="min-h-11 w-full justify-start gap-2" asChild>
+                        <Link href="/?view=profile" onClick={() => setMenuOpen(false)}>
                           <Settings className="h-4 w-4" />
                           {t('nav.profile')}
                         </Link>
                       </Button>
-                      <Button variant="outline" className="w-full justify-start gap-2" asChild>
-                        <Link href="/?view=orders">
+                      <Button variant="outline" className="min-h-11 w-full justify-start gap-2" asChild>
+                        <Link href="/?view=orders" onClick={() => setMenuOpen(false)}>
                           <Package className="h-4 w-4" />
                           {t('nav.orders')}
                         </Link>
                       </Button>
                       {isAdmin && (
-                        <Button variant="outline" className="w-full justify-start gap-2 text-primary" asChild>
-                          <Link href="/?view=admin&section=dashboard">
+                        <Button variant="outline" className="min-h-11 w-full justify-start gap-2 text-primary" asChild>
+                          <Link href="/?view=admin&section=dashboard" onClick={() => setMenuOpen(false)}>
                             <Shield className="h-4 w-4" />
                             {t('nav.admin')}
                           </Link>
                         </Button>
                       )}
-                      <Button 
-                        variant="ghost" 
-                        className="w-full justify-start gap-2 text-destructive hover:text-destructive"
+                      <Button
+                        variant="ghost"
+                        className="min-h-11 w-full justify-start gap-2 text-destructive hover:text-destructive"
                         onClick={handleLogout}
                       >
                         <LogOut className="h-4 w-4" />
@@ -216,8 +274,8 @@ export function Header() {
                       </Button>
                     </div>
                   ) : (
-                    <Button className="w-full" asChild>
-                      <Link href="/?view=login">{t('nav.login')}</Link>
+                    <Button className={cn('min-h-12 w-full text-base', winter && 'bg-sky-700 hover:bg-sky-800')} asChild>
+                      <Link href="/?view=login" onClick={() => setMenuOpen(false)}>{t('nav.login')}</Link>
                     </Button>
                   )}
                 </div>

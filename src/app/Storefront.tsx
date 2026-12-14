@@ -56,7 +56,17 @@ import {
   Shield,
   SlidersHorizontal,
   ChevronDown,
+  Mail,
+  Lock,
+  Phone,
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+  Snowflake,
+  Sparkles,
 } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { csrfFetch } from '@/lib/csrf-fetch'
 
@@ -757,7 +767,12 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
   const [phone, setPhone] = React.useState('')
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState('')
-  
+  const [showPassword, setShowPassword] = React.useState(false)
+  const { settings } = useSiteSettings()
+  const reduceMotion = useReducedMotion()
+  const winter = settings.winter_theme_enabled === 'true'
+  const winterSnow = winter && settings.winter_snow_enabled !== 'false'
+
   React.useEffect(() => {
     if (isAuthenticated) {
       navigateTo('home')
@@ -814,89 +829,202 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
     }
   }
 
+  const accentText = winter ? 'text-sky-700 dark:text-sky-300' : 'text-primary'
+  const inputClass = cn(
+    'h-12 ps-11 pe-4 text-base transition-shadow focus-visible:ring-2',
+    winter ? 'focus-visible:ring-sky-400/60' : 'focus-visible:ring-primary/40',
+  )
+  const iconClass = cn(
+    'pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2',
+    winter ? 'text-sky-500' : 'text-primary/60',
+  )
+
   return (
-    <div className="container mx-auto px-4 py-16">
-      <Card className="max-w-md mx-auto">
-        <CardHeader className="text-center">
-          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-            <User className="h-8 w-8 text-primary" />
-          </div>
-          <CardTitle className="text-2xl">
-            {isLogin ? 'تسجيل الدخول' : 'إنشاء حساب'}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg mb-4 text-center">
-              {error}
+    <div className="container mx-auto px-4 py-10 sm:py-16">
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
+        className="mx-auto max-w-md"
+      >
+        <Card className={cn(
+          'relative overflow-hidden rounded-3xl border shadow-xl',
+          winter
+            ? 'border-sky-200/70 shadow-sky-200/40 dark:border-sky-900/60 dark:shadow-sky-950/40'
+            : 'border-[#b98a8a]/30 shadow-[#8a5a5a]/10',
+        )}>
+          {/* Brand accent strip */}
+          <div
+            aria-hidden
+            className={cn(
+              'h-2 w-full',
+              winter
+                ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-sky-300'
+                : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#e3c8c8]',
+            )}
+          />
+          {winterSnow && (
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-2 flex justify-between px-5 text-sky-300/70 dark:text-sky-700/70">
+              <Snowflake className={cn('h-5 w-5', !reduceMotion && 'animate-pulse')} />
+              <Snowflake className={cn('mt-3 h-4 w-4', !reduceMotion && 'animate-pulse')} />
+              <Snowflake className={cn('h-6 w-6', !reduceMotion && 'animate-pulse')} />
             </div>
           )}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">الاسم الكامل</label>
-                  <Input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="أدخلي اسمك"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">رقم الهاتف</label>
-                  <Input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="أدخل رقم الهاتف"
-                    required
-                  />
-                </div>
-              </>
-            )}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">البريد الإلكتروني</label>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@email.com"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">كلمة المرور</label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'جاري التحميل...' : isLogin ? 'دخول' : 'إنشاء حساب'}
-            </Button>
-          </form>
-          <Separator className="my-6" />
-          <div className="text-center">
-            <span className="text-muted-foreground">
-              {isLogin ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟'}
-            </span>{' '}
-            <Button
-              type="button"
-              variant="link"
-              onClick={() => setIsLogin(!isLogin)}
-              disabled={loading}
-              className="h-auto p-0"
+          <CardHeader className="px-6 pb-2 pt-8 text-center sm:px-8">
+            <motion.div
+              initial={reduceMotion ? false : { scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.1, type: 'spring', stiffness: 260, damping: 20 }}
+              className={cn(
+                'mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ring-4',
+                winter
+                  ? 'bg-sky-100 text-sky-700 ring-sky-100/60 dark:bg-sky-900/40 dark:text-sky-300 dark:ring-sky-900/30'
+                  : 'bg-[#8a5a5a]/10 text-[#8a5a5a] ring-[#b98a8a]/15',
+              )}
             >
-              {isLogin ? 'إنشاء حساب' : 'تسجيل الدخول'}
-            </Button>
-          </div>
-          
-        </CardContent>
-      </Card>
+              {winter ? <Snowflake className="h-8 w-8" /> : <Sparkles className="h-8 w-8" />}
+            </motion.div>
+            <p className={cn('font-serif text-xl font-semibold tracking-tight', accentText)}>
+              ASTAR <span className="text-muted-foreground">| أبو أنس</span>
+            </p>
+            <CardTitle className="pt-1 text-2xl">
+              {isLogin ? 'أهلًا بيكي من جديد' : 'إنشاء حساب جديد'}
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              {isLogin
+                ? 'سجلي الدخول عشان تطلبي بسرعة وتتابعي طلباتك'
+                : 'اعملي حسابك في دقيقة واطلبي والدفع عند الاستلام'}
+            </p>
+          </CardHeader>
+          <CardContent className="px-6 pb-8 pt-4 sm:px-8">
+            {error && (
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                role="alert"
+                className="mb-4 flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </motion.div>
+            )}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {!isLogin && (
+                <>
+                  <div className="space-y-2">
+                    <label htmlFor="auth-name" className="text-sm font-medium">الاسم الكامل</label>
+                    <div className="relative">
+                      <User className={iconClass} aria-hidden />
+                      <Input
+                        id="auth-name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="أدخلي اسمك"
+                        autoComplete="name"
+                        required
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="auth-phone" className="text-sm font-medium">رقم الهاتف</label>
+                    <div className="relative">
+                      <Phone className={iconClass} aria-hidden />
+                      <Input
+                        id="auth-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="01xxxxxxxxx"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        required
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+              <div className="space-y-2">
+                <label htmlFor="auth-email" className="text-sm font-medium">البريد الإلكتروني</label>
+                <div className="relative">
+                  <Mail className={iconClass} aria-hidden />
+                  <Input
+                    id="auth-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="example@email.com"
+                    autoComplete="email"
+                    inputMode="email"
+                    dir="ltr"
+                    required
+                    className={cn(inputClass, 'text-left')}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="auth-password" className="text-sm font-medium">كلمة المرور</label>
+                <div className="relative">
+                  <Lock className={iconClass} aria-hidden />
+                  <Input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete={isLogin ? 'current-password' : 'new-password'}
+                    required
+                    className={cn(inputClass, 'pe-12')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                    className="absolute end-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+              <motion.div whileTap={reduceMotion ? undefined : { scale: 0.98 }}>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className={cn(
+                    'h-12 w-full rounded-xl text-base font-semibold transition-all hover:shadow-lg',
+                    winter
+                      ? 'bg-gradient-to-l from-[#123a5f] to-[#2e6ea6] text-white hover:shadow-sky-300/40'
+                      : 'bg-gradient-to-l from-[#8a5a5a] to-[#b98a8a] text-white hover:shadow-[#b98a8a]/40',
+                  )}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                      {isLogin ? 'جاري تسجيل الدخول...' : 'جاري إنشاء الحساب...'}
+                    </>
+                  ) : isLogin ? 'تسجيل الدخول' : 'إنشاء الحساب'}
+                </Button>
+              </motion.div>
+            </form>
+            <Separator className="my-6" />
+            <div className="text-center text-sm">
+              <span className="text-muted-foreground">
+                {isLogin ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟'}
+              </span>{' '}
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => { setIsLogin(!isLogin); setError('') }}
+                disabled={loading}
+                className={cn('h-auto p-0 text-sm font-semibold', accentText)}
+              >
+                {isLogin ? 'إنشاء حساب' : 'تسجيل الدخول'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
     </div>
   )
 }
