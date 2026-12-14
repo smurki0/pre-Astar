@@ -1,5 +1,11 @@
 import { db } from '@/lib/db';
 import { NextResponse } from 'next/server';
+import {
+  ANNOUNCEMENT_MESSAGES_AR_DEFAULT,
+  ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
+  DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
+  TRUST_ITEMS_DEFAULT,
+} from '@/lib/site-content';
 
 // Default settings
 const defaultSettings: Record<string, { value: string; type: string }> = {
@@ -128,6 +134,10 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   announcement_text_ar: { value: 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب', type: 'text' },
   announcement_text_en: { value: 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation', type: 'text' },
   announcement_enabled: { value: 'true', type: 'boolean' },
+  announcement_messages_ar: { value: ANNOUNCEMENT_MESSAGES_AR_DEFAULT, type: 'json' },
+  announcement_messages_en: { value: ANNOUNCEMENT_MESSAGES_EN_DEFAULT, type: 'json' },
+  announcement_interval_seconds: { value: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS, type: 'number' },
+  trust_items: { value: TRUST_ITEMS_DEFAULT, type: 'json' },
 };
 
 // GET /api/settings - Get public settings

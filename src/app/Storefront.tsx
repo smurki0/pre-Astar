@@ -18,6 +18,7 @@ import { UserProfile } from '@/components/estar/UserProfile'
 import { AboutPage } from '@/components/estar/AboutPage'
 import { ContactPage } from '@/components/estar/ContactPage'
 import { PolicyPage } from '@/components/estar/PolicyPage'
+import { TrustStrip } from '@/components/estar/TrustStrip'
 import { AdminLayout } from '@/components/estar/AdminLayout'
 import { AdminStats } from '@/components/estar/AdminStats'
 import { AdminProducts } from '@/components/estar/AdminProducts'
@@ -244,14 +245,8 @@ function HomePage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
   return (
     <>
       <HeroSection />
-      {/* Trust bar: the real ordering terms, up front */}
-      <section className="border-b border-border bg-secondary/30" dir="rtl">
-        <div className="container mx-auto px-4 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-sm font-medium text-foreground">
-          <p>الدفع عند الاستلام</p>
-          <p>التوصيل داخل الإسكندرية 50 جنيه</p>
-          <p>شحن المحافظات يُحدد عند تأكيد الطلب</p>
-        </div>
-      </section>
+      {/* Trust strip: the real ordering terms, up front (admin-editable) */}
+      <TrustStrip value={settings.trust_items} />
       <FeaturedProducts 
         title="Featured Products" 
         titleAr="منتجات مميزة" 

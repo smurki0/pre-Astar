@@ -36,6 +36,13 @@ import { useLanguage } from '@/lib/i18n'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { cn } from '@/lib/utils'
 import { CartDrawer } from './CartDrawer'
+import { AnnouncementBar } from './AnnouncementBar'
+import {
+  DEFAULT_ANNOUNCEMENT_MESSAGES_AR,
+  DEFAULT_ANNOUNCEMENT_MESSAGES_EN,
+  announcementIntervalMs,
+  resolveAnnouncementMessages,
+} from '@/lib/site-content'
 
 const navigationItems = [
   { key: 'nav.home', view: 'home' },
@@ -80,7 +87,11 @@ export function Header() {
   const siteNameEn = settings.site_name_en || 'ASTAR'
   const siteNameAr = settings.site_name_ar || 'أبو أنس'
   const siteLogo = settings.site_logo
-  const announcementText = language === 'ar' ? settings.announcement_text_ar : settings.announcement_text_en
+  const announcementMessages = resolveAnnouncementMessages(
+    language === 'ar' ? settings.announcement_messages_ar : settings.announcement_messages_en,
+    language === 'ar' ? settings.announcement_text_ar : settings.announcement_text_en,
+    language === 'ar' ? DEFAULT_ANNOUNCEMENT_MESSAGES_AR : DEFAULT_ANNOUNCEMENT_MESSAGES_EN,
+  )
   const announcementEnabled = settings.announcement_enabled === 'true'
   
   const handleSearch = (e: React.FormEvent) => {
@@ -107,16 +118,12 @@ export function Header() {
         dir={dir}
       >
         {/* Top banner */}
-        {announcementEnabled && announcementText && (
-          <div className="bg-primary text-white text-center py-1.5 text-xs sm:text-sm">
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              {announcementText}
-            </motion.span>
-          </div>
+        {announcementEnabled && announcementMessages.length > 0 && (
+          <AnnouncementBar
+            messages={announcementMessages}
+            intervalMs={announcementIntervalMs(settings.announcement_interval_seconds)}
+            isRTL={isRTL}
+          />
         )}
         
         <div className="container mx-auto px-4">

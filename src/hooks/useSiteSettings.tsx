@@ -1,6 +1,16 @@
 'use client'
 
 import * as React from 'react'
+import {
+  ANNOUNCEMENT_MESSAGES_AR_DEFAULT,
+  ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
+  DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
+  DEFAULT_ANNOUNCEMENT_MESSAGES_AR,
+  DEFAULT_ANNOUNCEMENT_MESSAGES_EN,
+  TRUST_ITEMS_DEFAULT,
+  parseStringList,
+  parseTrustItems,
+} from '@/lib/site-content'
 
 interface SiteSettings {
   // General
@@ -63,6 +73,11 @@ interface SiteSettings {
   announcement_text_ar: string
   announcement_text_en: string
   announcement_enabled: string
+  // Rotating announcement bar (JSON array of strings) + trust strip (JSON)
+  announcement_messages_ar: string
+  announcement_messages_en: string
+  announcement_interval_seconds: string
+  trust_items: string
 
   // Winter theme
   winter_theme_enabled: string
@@ -219,7 +234,11 @@ const defaultSettings: SiteSettings = {
   announcement_text_ar: 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب',
   announcement_text_en: 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation',
   announcement_enabled: 'true',
-  
+  announcement_messages_ar: ANNOUNCEMENT_MESSAGES_AR_DEFAULT,
+  announcement_messages_en: ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
+  announcement_interval_seconds: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
+  trust_items: TRUST_ITEMS_DEFAULT,
+
   // Winter theme (off unless the admin turns it on)
   winter_theme_enabled: 'false',
   winter_ghost_text_ar: 'شتاء',
@@ -362,6 +381,38 @@ function normalizeSettings(input: SiteSettings): SiteSettings {
   s.free_shipping_threshold = '0'
   if (/24\/7|24 ساعة/.test(s.working_hours_ar || '')) s.working_hours_ar = ''
   if (/24\/7/.test(s.working_hours_en || '')) s.working_hours_en = ''
+  // Rotating announcement bar: keep valid JSON only. If the stored list is
+  // still the untouched default but the legacy single text was customised in
+  // the database, keep showing that custom text first (backward compatible).
+  const arMessages = parseStringList(s.announcement_messages_ar)
+  if (arMessages.length === 0) {
+    s.announcement_messages_ar = s.announcement_text_ar
+      ? JSON.stringify([s.announcement_text_ar])
+      : ANNOUNCEMENT_MESSAGES_AR_DEFAULT
+  } else if (
+    JSON.stringify(arMessages) === ANNOUNCEMENT_MESSAGES_AR_DEFAULT &&
+    s.announcement_text_ar &&
+    s.announcement_text_ar !== DEFAULT_ANNOUNCEMENT_MESSAGES_AR[0]
+  ) {
+    s.announcement_messages_ar = JSON.stringify([s.announcement_text_ar, ...arMessages.slice(1)])
+  }
+  const enMessages = parseStringList(s.announcement_messages_en)
+  if (enMessages.length === 0) {
+    s.announcement_messages_en = s.announcement_text_en
+      ? JSON.stringify([s.announcement_text_en])
+      : ANNOUNCEMENT_MESSAGES_EN_DEFAULT
+  } else if (
+    JSON.stringify(enMessages) === ANNOUNCEMENT_MESSAGES_EN_DEFAULT &&
+    s.announcement_text_en &&
+    s.announcement_text_en !== DEFAULT_ANNOUNCEMENT_MESSAGES_EN[0]
+  ) {
+    s.announcement_messages_en = JSON.stringify([s.announcement_text_en, ...enMessages.slice(1)])
+  }
+  const interval = parseFloat(s.announcement_interval_seconds || '')
+  if (!Number.isFinite(interval) || interval < 2 || interval > 30) {
+    s.announcement_interval_seconds = DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS
+  }
+  s.trust_items = JSON.stringify(parseTrustItems(s.trust_items))
   if (s.site_name_ar === 'استآر') s.site_name_ar = 'أبو أنس'
   if (s.site_name_en === 'Astar') s.site_name_en = 'ASTAR'
   return s
