@@ -83,7 +83,7 @@ export function ReviewForm({ productId, userId, onReviewSubmitted, className }: 
       
       toast({
         title: 'تم إرسال التقييم',
-        description: 'شكراً لمشاركة تجربتك معنا!',
+        description: 'سيظهر تقييمك بعد مراجعته واعتماده. شكراً لمشاركة تجربتك معنا!',
       })
 
       // Callback to refresh reviews
@@ -119,7 +119,7 @@ export function ReviewForm({ productId, userId, onReviewSubmitted, className }: 
 
         {success && (
           <Alert className="mb-4 bg-emerald-50 border-emerald-200 text-emerald-800">
-            <AlertDescription>تم إرسال تقييمك بنجاح! شكراً لمشاركتك.</AlertDescription>
+            <AlertDescription>تم إرسال تقييمك بنجاح، وسيظهر بعد مراجعته واعتماده. شكراً لمشاركتك.</AlertDescription>
           </Alert>
         )}
         

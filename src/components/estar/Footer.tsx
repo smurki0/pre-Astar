@@ -5,8 +5,6 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   Instagram,
-  Facebook,
-  Twitter,
   Mail,
   Phone,
   MapPin,
@@ -24,16 +22,17 @@ import { csrfFetch } from '@/lib/csrf-fetch'
 const quickLinks = [
   { key: 'home', view: 'home', labelAr: 'الرئيسية', labelEn: 'Home' },
   { key: 'shop', view: 'shop', labelAr: 'المتجر', labelEn: 'Shop' },
+  { key: 'categories', view: 'categories', labelAr: 'التصنيفات', labelEn: 'Categories' },
   { key: 'about', view: 'about', labelAr: 'من نحن', labelEn: 'About' },
   { key: 'contact', view: 'contact', labelAr: 'تواصل معنا', labelEn: 'Contact' },
 ]
 
 const customerServiceLinks = [
   { view: 'contact', labelAr: 'الأسئلة الشائعة', labelEn: 'FAQ' },
-  { view: 'contact', labelAr: 'معلومات الشحن', labelEn: 'Shipping Info' },
-  { view: 'contact', labelAr: 'سياسة الإرجاع', labelEn: 'Returns' },
-  { view: 'about', labelAr: 'سياسة الخصوصية', labelEn: 'Privacy Policy' },
-  { view: 'about', labelAr: 'الشروط والأحكام', labelEn: 'Terms of Service' },
+  { view: 'shipping', labelAr: 'معلومات الشحن', labelEn: 'Shipping Info' },
+  { view: 'returns', labelAr: 'الاستبدال والاسترجاع', labelEn: 'Exchange & Returns' },
+  { view: 'privacy', labelAr: 'سياسة الخصوصية', labelEn: 'Privacy Policy' },
+  { view: 'terms', labelAr: 'الشروط والأحكام', labelEn: 'Terms of Service' },
 ]
 
 export function Footer() {
@@ -49,7 +48,7 @@ export function Footer() {
     
     setSubscribing(true)
     try {
-      const response = await csrfFetch('/api/admin/newsletter', {
+      const response = await csrfFetch('/api/newsletter/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
@@ -61,7 +60,7 @@ export function Footer() {
         setTimeout(() => setSubscribed(false), 3000)
       } else {
         const data = await response.json()
-        if (data.error === 'Subscriber already exists') {
+        if (data.error === 'Subscriber already exists' || data.error === 'This email is already subscribed') {
           setSubscribed(true)
           setEmail('')
           setTimeout(() => setSubscribed(false), 3000)
@@ -74,17 +73,15 @@ export function Footer() {
     }
   }
   
-  // Get social links from settings
+  // Only real, confirmed channels. No generic social homepages.
   const socialLinks = [
-    { name: 'Instagram', icon: Instagram, href: settings.social_instagram || 'https://instagram.com' },
-    { name: 'Facebook', icon: Facebook, href: settings.social_facebook || 'https://facebook.com' },
-    { name: 'Twitter', icon: Twitter, href: settings.social_twitter || 'https://twitter.com' },
-    // { name: 'TikTok', icon: MessageCircle, href: settings.social_tiktok || 'https://tiktok.com' },
-  ].filter(link => link.href)
+    { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/storeaboanas' },
+  ]
   
   return (
     <footer className="bg-secondary/30 border-t border-border" dir={dir}>
-      {/* Newsletter Section */}
+      {/* Newsletter Section (admin toggle: show_newsletter) */}
+      {settings.show_newsletter !== 'false' && (
       <div className="bg-primary/5">
         <div className="container mx-auto px-4 py-8 md:py-12">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -93,9 +90,9 @@ export function Footer() {
                 {language === 'ar' ? 'اشتركي في نشرتنا البريدية' : 'Subscribe to Our Newsletter'}
               </h3>
               <p className="text-muted-foreground mt-2 max-w-md">
-                {language === 'ar' 
-                  ? 'احصلي على عروض حصرية ونصائح جمالية وخصم 10% على طلبك الأول'
-                  : 'Get exclusive offers, beauty tips, and 10% off your first order'}
+                {language === 'ar'
+                  ? 'اعرفي أول بأول عن القطع الجديدة والعروض من محلنا'
+                  : 'Be first to hear about new pieces and offers from our shop'}
               </p>
             </div>
             
@@ -136,24 +133,25 @@ export function Footer() {
           </div>
         </div>
       </div>
-      
+      )}
+
       {/* Main Footer Content */}
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Brand Section */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link href="/?view=home" className="inline-flex items-center gap-2 mb-4">
+            <Link href="/" className="inline-flex items-center gap-2 mb-4">
               <span className="text-2xl text-primary font-semibold">
-                {settings.site_name_en || 'Astar'}
+                {settings.site_name_en || 'ASTAR'}
               </span>
               <span className="text-lg text-gray-600">
-                {settings.site_name_ar || 'استآر'}
+                | {settings.site_name_ar || 'أبو أنس'}
               </span>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed mb-6">
-              {language === 'ar' 
-                ? (settings.footer_about_ar || 'متجر استآر للملابس المحتشمة والأنيقة.')
-                : (settings.footer_about_en || 'Astar - Your destination for modern modest fashion.')}
+              {language === 'ar'
+                ? (settings.footer_about_ar || 'ASTAR | أبو أنس - ملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.')
+                : (settings.footer_about_en || 'ASTAR | Abu Anas - modest clothing from our Alexandria shop, cash on delivery.')}
             </p>
             
             {/* Contact Info */}
@@ -280,25 +278,19 @@ export function Footer() {
               </div>
             )}
             
-            {/* Payment Methods */}
+            {/* Payment: cash on delivery only for now */}
             <div className="mt-6">
               <p className="text-sm text-muted-foreground mb-3">
-                {language === 'ar' ? 'طرق الدفع' : 'Payment Methods'}
+                {language === 'ar' ? 'طريقة الدفع' : 'Payment'}
               </p>
-              <div className="flex gap-2">
-                <div className="w-12 h-8 rounded bg-background border border-border flex items-center justify-center text-xs font-medium">
-                  Visa
-                </div>
-                <div className="w-12 h-8 rounded bg-background border border-border flex items-center justify-center text-xs font-medium">
-                  MC
-                </div>
-                <div className="w-12 h-8 rounded bg-background border border-border flex items-center justify-center text-xs font-medium">
-                 Paymob
-                </div>
-                <div className="w-12 h-8 rounded bg-background border border-border flex items-center justify-center text-xs font-medium">
-                  فودافون
-                </div>
+              <div className="inline-flex h-8 px-3 rounded bg-background border border-border items-center justify-center text-xs font-medium">
+                {language === 'ar' ? 'الدفع عند الاستلام' : 'Cash on Delivery'}
               </div>
+              <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+                {language === 'ar'
+                  ? 'التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب.'
+                  : 'Alexandria delivery is EGP 50; other governorates are quoted when your order is confirmed.'}
+              </p>
             </div>
           </div>
         </div>
@@ -309,13 +301,13 @@ export function Footer() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             <p>
-              © {new Date().getFullYear()} {settings.site_name_en || 'Astar'}. {language === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}
+              © {new Date().getFullYear()} ASTAR | أبو أنس. {language === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}
             </p>
             <div className="flex items-center gap-4">
-              <Link href="/?view=about" className="hover:text-primary transition-colors">
+              <Link href="/?view=privacy" className="hover:text-primary transition-colors">
                 {language === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}
               </Link>
-              <Link href="/?view=about" className="hover:text-primary transition-colors">
+              <Link href="/?view=terms" className="hover:text-primary transition-colors">
                 {language === 'ar' ? 'الشروط والأحكام' : 'Terms of Service'}
               </Link>
             </div>

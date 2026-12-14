@@ -7,7 +7,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { productIds } = body;
     
-    if (!Array.isArray(productIds) || productIds.length === 0) {
+    if (!Array.isArray(productIds) || productIds.length === 0 || productIds.length > 100
+        || productIds.some((id: unknown) => typeof id !== 'string')) {
       return NextResponse.json({ valid: true, invalidIds: [] });
     }
     

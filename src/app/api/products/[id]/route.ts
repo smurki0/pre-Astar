@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 // GET /api/products/[id] - Get single product
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -19,6 +19,9 @@ export async function GET(
         variants: true,
         category: { select: { id: true, nameEn: true, nameAr: true } },
         reviews: {
+          // Public page: moderated reviews only (pending/rejected/spam
+          // previously leaked here even though /api/reviews filters them).
+          where: { status: 'approved' },
           include: {
             user: { select: { id: true, name: true, avatar: true } },
           },
@@ -40,8 +43,10 @@ export async function GET(
       ? product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length
       : 0;
     
+    const { costPrice: _costPrice, ...publicProduct } = product as typeof product & { costPrice?: number | null };
+    void _costPrice;
     return NextResponse.json({
-      ...product,
+      ...publicProduct,
       avgRating,
       reviewCount: product.reviews.length,
     });

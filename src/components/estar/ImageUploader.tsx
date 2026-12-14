@@ -39,9 +39,11 @@ export function ImageUploader({
       return
     }
 
-    // Validate file size (max 5MB)
-    if (file.size > 4 * 1024 * 1024) {
-      setError('حجم الملف يجب أن يكون أقل من 4 ميجابايت')
+    // Large photos are downscaled/compressed in the browser before upload
+    // (see upload-image.ts), so only reject absurd sizes here; the 4MB
+    // server cap is enforced after compression.
+    if (file.size > 25 * 1024 * 1024) {
+      setError('حجم الملف كبير جداً (الحد الأقصى 25 ميجابايت)')
       return
     }
 
@@ -193,7 +195,6 @@ export function MultiImageUploader({
   const [addMode, setAddMode] = React.useState<'upload' | 'url'>('upload')
   const [urlInput, setUrlInput] = React.useState('')
   const [urlError, setUrlError] = React.useState('')
-  const [uploadingIndex, setUploadingIndex] = React.useState<number | null>(null)
 
   const handleUpload = async (file: File) => {
     if (value.length >= maxImages) {
@@ -215,11 +216,13 @@ export function MultiImageUploader({
       return
     }
 
-    // Validate file size (max 5MB)
-    if (file.size > 4 * 1024 * 1024) {
+    // Large photos are downscaled/compressed in the browser before upload
+    // (see upload-image.ts), so only reject absurd sizes here; the 4MB
+    // server cap is enforced after compression.
+    if (file.size > 25 * 1024 * 1024) {
       toast({
         title: 'خطأ',
-        description: 'حجم الملف يجب أن يكون أقل من 4 ميجابايت',
+        description: 'حجم الملف كبير جداً (الحد الأقصى 25 ميجابايت)',
         variant: 'destructive',
       })
       return
@@ -410,7 +413,7 @@ export function MultiImageUploader({
                 <>
                   <ImageIcon className="h-6 w-6 text-gray-400" />
                   <span className="text-sm text-gray-500 mt-1">اضغط لاختيار صورة أو اسحب وأفلت</span>
-                  <span className="text-xs text-gray-400">PNG, JPG, WEBP حتى 5MB</span>
+                  <span className="text-xs text-gray-400">PNG, JPG, WEBP — الصور الكبيرة تُضغط تلقائياً قبل الرفع</span>
                 </>
               )}
               <input

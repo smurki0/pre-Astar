@@ -22,15 +22,6 @@ const defaultLightColors = {
   ring: '#C4A4A4',
 }
 
-// Default colors from globals.css - Dark theme
-const defaultDarkColors = {
-  primary: '#B8968A',
-  secondary: '#2E2A28',
-  background: '#1A1817',
-  accent: '#3A3330',
-  ring: '#B8968A',
-}
-
 // Function to apply custom colors to CSS variables
 // ONLY applies custom colors in light mode - dark mode uses globals.css .dark class
 function applyCustomColors(settings: {

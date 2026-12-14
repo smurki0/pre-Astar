@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import Image from 'next/image'
+import { SmartImage } from './SmartImage'
 import Script from 'next/script'
 import {
   Heart,
@@ -19,6 +19,7 @@ import {
   Check,
   AlertTriangle,
   X,
+  MessageCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -29,6 +30,8 @@ import { cn } from '@/lib/utils'
 import { getProductColorHex, getColorHexSafe } from '@/lib/colors'
 import { useCartStore, useWishlistStore, useUserStore } from '@/store'
 import { ReviewList } from './ReviewList'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { whatsappOrderHref as buildWhatsAppOrderHref } from '@/lib/site-content'
 import { RelatedProducts } from './RelatedProducts'
 import { CardZoom } from './CardZoom'
 import { useRouter } from 'next/navigation'
@@ -87,6 +90,9 @@ export function ProductDetails({
   const { addItem: addToCart } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
   const { user } = useUserStore()
+  const { settings } = useSiteSettings()
+  const reviewsEnabled = settings.enable_reviews !== 'false'
+  const wishlistEnabled = settings.enable_wishlist !== 'false'
 
   // Fetch product data
   useEffect(() => {
@@ -294,12 +300,18 @@ export function ProductDetails({
       : [],
     [product?.variants]
   )
-  const uniqueSizes = useMemo<string[]>(
-    () => product?.variants
-      ? [...new Set(product.variants.map(v => v.size).filter(notNull))]
-      : [],
-    [product?.variants]
-  )
+  const uniqueSizes = useMemo<string[]>(() => {
+    if (!product?.variants) return []
+    const order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL']
+    return [...new Set(product.variants.map(v => v.size).filter(notNull))].sort((a, b) => {
+      const ai = order.indexOf(a.toUpperCase())
+      const bi = order.indexOf(b.toUpperCase())
+      if (ai !== -1 && bi !== -1) return ai - bi
+      if (ai !== -1) return -1
+      if (bi !== -1) return 1
+      return a.localeCompare(b, 'ar', { numeric: true })
+    })
+  }, [product?.variants])
 
   // Get available sizes for the selected color
   const availableSizesForColor = useMemo<string[]>(
@@ -378,10 +390,20 @@ export function ProductDetails({
   }, [showSizeGuide])
 
   const features = [
-    { icon: Truck, title: 'شحن مجاني', desc: 'للطلبات فوق 2000 ج.م' },
-    { icon: RotateCcw, title: 'إرجاع مجاني', desc: 'خلال 14 يوم' },
-    { icon: ShieldCheck, title: 'ضمان الجودة', desc: 'منتجات أصلية 100%' },
+    { icon: Truck, title: 'توصيل الإسكندرية 50 ج.م', desc: 'وشحن المحافظات عند تأكيد الطلب' },
+    { icon: RotateCcw, title: 'استبدال المقاس', desc: 'تواصلي معنا واتساب بعد الاستلام' },
+    { icon: ShieldCheck, title: 'الدفع عند الاستلام', desc: 'من غير دفع مقدم' },
   ]
+
+  const whatsappOrderHref = product
+    ? buildWhatsAppOrderHref(settings.site_whatsapp, settings.whatsapp_order_message_ar, {
+        product: product.nameAr || product.nameEn,
+        price: currentPrice,
+        color: selectedColor,
+        size: selectedSize,
+        quantity,
+      })
+    : '#'
 
   // Loading state
   if (loading) {
@@ -470,7 +492,7 @@ export function ProductDetails({
       id={`product-schema-${product.id}`}
       type="application/ld+json"
       strategy="afterInteractive"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, '\\u003c') }}
     />
     <CardZoom>
     <div className={cn('bg-card rounded-2xl border border-border overflow-hidden shadow-sm', className)}>
@@ -480,13 +502,15 @@ export function ProductDetails({
           {/* Main Image */}
           <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-card mb-4">
             {galleryImages?.[selectedImage]?.url ? (
-              <Image
+              <SmartImage
                 src={galleryImages[selectedImage].url}
                 alt={product.nameAr}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
                 priority
+                fetchPriority="high"
+                quality={85}
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-muted">
@@ -548,11 +572,12 @@ export function ProductDetails({
                       : 'border-transparent hover:border-primary/30'
                   )}
                 >
-                  <Image
+                  <SmartImage
                     src={image.url}
                     alt={`${product.nameAr} - ${index + 1}`}
                     fill
                     sizes="80px"
+                    quality={60}
                     className="object-cover"
                   />
                 </button>
@@ -705,7 +730,7 @@ export function ProductDetails({
                         isSelected
                           ? 'bg-primary hover:bg-primary/90 text-primary-foreground border-primary'
                           : 'border-border text-foreground hover:border-primary/50 hover:text-primary',
-                        !isAvailable && 'opacity-40 cursor-not-allowed'
+                        !isAvailable && 'opacity-40 cursor-not-allowed line-through'
                       )}
                     >
                       {size}
@@ -774,6 +799,7 @@ export function ProductDetails({
               <ShoppingCart className="h-5 w-5 ml-2 shrink-0" />
               <span className="truncate">{product.quantity === 0 ? 'غير متوفر' : 'أضف للسلة'}</span>
             </Button>
+            {wishlistEnabled && (
             <Button
               type="button"
               variant="outline"
@@ -792,7 +818,20 @@ export function ProductDetails({
                 className={cn('h-5 w-5', isInWishlist(product.id) && 'fill-primary')}
               />
             </Button>
+            )}
           </div>
+
+          {/* WhatsApp order: prefilled with product / colour / size */}
+          <Button
+            asChild
+            variant="outline"
+            className="w-full h-12 mb-6 border-green-600/40 text-green-700 hover:bg-green-50 hover:text-green-800"
+          >
+            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="h-5 w-5 ml-2" />
+              اطلبي واتساب - الدفع عند الاستلام
+            </a>
+          </Button>
 
           {/* Features */}
           <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
@@ -847,12 +886,14 @@ export function ProductDetails({
             >
               التفاصيل
             </TabsTrigger>
+            {reviewsEnabled && (
             <TabsTrigger
               value="reviews"
               className="data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none shrink-0 whitespace-nowrap px-4 sm:px-6 py-4 text-muted-foreground"
             >
               التقييمات ({product.reviews?.length || 0})
             </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="description" className="p-4 sm:p-6 lg:p-8">
@@ -927,12 +968,14 @@ export function ProductDetails({
             </div>
           </TabsContent>
 
+          {reviewsEnabled && (
           <TabsContent value="reviews" className="p-4 sm:p-6 lg:p-8">
-            <ReviewList 
+            <ReviewList
               productId={product.id}
               userId={user?.id}
             />
           </TabsContent>
+          )}
         </Tabs>
       </div>
     </div>
@@ -944,6 +987,27 @@ export function ProductDetails({
         currentProductId={product.id}
         limit={4}
       />
+
+      {/* Mobile sticky buy bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <div className="flex items-center gap-3">
+          <div className="shrink-0">
+            <div className="text-lg font-bold leading-tight text-primary">{formatPrice(currentPrice)} ج.م</div>
+            <div className="text-[11px] leading-tight text-muted-foreground">الدفع عند الاستلام</div>
+          </div>
+          <Button type="button" className="h-12 flex-1" onClick={handleAddToCart} disabled={product.quantity === 0}>
+            <ShoppingCart className="ml-2 h-4 w-4" />
+            {product.quantity === 0 ? 'غير متوفر' : 'أضيفي للسلة'}
+          </Button>
+          <Button asChild variant="outline" className="h-12 shrink-0 border-green-600/40 px-4 text-green-700 hover:bg-green-50 hover:text-green-800">
+            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer" aria-label="اطلبي واتساب">
+              <MessageCircle className="h-5 w-5" />
+              واتساب
+            </a>
+          </Button>
+        </div>
+      </div>
+      <div className="h-24 md:hidden" aria-hidden="true" />
 
       {/* Size Guide Modal */}
       {showSizeGuide && (

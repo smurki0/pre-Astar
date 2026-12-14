@@ -7,8 +7,7 @@ import {
   detectSQLInjection,
   detectXSS,
   logSecurityEvent,
-  validateEmail,
-  SECURITY_CONFIG 
+  validateEmail
 } from '@/lib/security'
 
 // Paymob API URLs
@@ -40,6 +39,7 @@ async function getPaymobConfig(): Promise<PaymobConfig | null> {
             'payment_paymob_webhook_secret',
             'payment_paymob_allowed_ips',
             'payment_paymob_delivery_needed',
+            'payment_paymob_enabled',
           ]
         }
       }
@@ -216,8 +216,20 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    // Cash-on-delivery only shop: refuse to initialise a gateway payment
+    // unless Paymob was explicitly enabled in admin settings.
+    const enabledRow = await db.setting.findUnique({ where: { key: 'payment_paymob_enabled' } })
+    if (enabledRow?.value !== 'true') {
+      return NextResponse.json({ error: 'Paymob payment is not enabled' }, { status: 400 })
+    }
     const body = await request.json()
-    const { orderId, amount, billingData, items } = body
+    const { orderId, billingData, items } = body
+    // Amount comes from the stored order, never from the client.
+    const order = orderId ? await db.order.findUnique({ where: { id: String(orderId) } }) : null
+    if (!order) {
+      return NextResponse.json({ error: 'Order not found' }, { status: 404 })
+    }
+    const amount = order.total
 
     // Basic input validation
     if (!orderId || !amount || !billingData || !items || !Array.isArray(items)) {

@@ -6,11 +6,8 @@ import {
   Mail,
   Phone,
   MapPin,
-  Clock,
   Send,
   Instagram,
-  Facebook,
-  Twitter,
   MessageCircle,
   ChevronDown,
 } from 'lucide-react'
@@ -48,22 +45,13 @@ const contactInfo = [
     icon: MapPin,
     labelEn: 'Address',
     labelAr: 'العنوان',
-    valueEn: 'Alexandria, Egypt',
-    valueAr: 'الإسكندرية، مصر',
-  },
-  {
-    icon: Clock,
-    labelEn: 'Working Hours',
-    labelAr: 'ساعات العمل',
-    valueEn: 'Sun - Thu: 11AM - 2PM',
-    valueAr: 'الأحد - الخميس: 11ص - 2م',
+    valueEn: 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt',
+    valueAr: 'الإسكندرية، المندرة قبلي، شارع محمد عطية',
   },
 ]
 
 const socialLinks = [
-  { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/astar.hijab' },
-  { name: 'Facebook', icon: Facebook, href: 'https://facebook.com/estar' },
-  { name: 'Twitter', icon: Twitter, href: 'https://twitter.com/estar' },
+  { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/storeaboanas' },
   { name: 'WhatsApp', icon: MessageCircle, href: 'https://wa.me/201223618815' },
 ]
 
@@ -71,38 +59,38 @@ const faqItems = [
   {
     questionEn: 'What are your shipping options?',
     questionAr: 'ما هي خيارات الشحن المتاحة؟',
-    answerEn: 'We offer standard shipping (3-5 business days) and express shipping (1-2 business days) across Arab Republic of Egypt. Free shipping is available for orders over 2000 EGP.',
-    answerAr: 'نوفر شحن عادي (3-5 أيام عمل) وشحن سريع (1-2 يوم عمل) في جميع أنحاء حمهوريه مصر العربيه. الشحن مجاني للطلبات فوق 2000 جنيه.',
+    answerEn: 'Delivery inside Alexandria costs EGP 50. For other governorates there is no fixed price; we confirm the shipping cost with you before dispatch, and nothing ships before you approve the final total.',
+    answerAr: 'التوصيل داخل الإسكندرية 50 جنيه. لباقي المحافظات مفيش سعر شحن ثابت، بنحدد التكلفة حسب المحافظة والعنوان ونؤكدها معكِ قبل الإرسال، ومفيش شحن قبل موافقتك على الإجمالي النهائي.',
   },
   {
     questionEn: 'What is your return policy?',
     questionAr: 'ما هي سياسة الإرجاع؟',
-    answerEn: 'We accept returns within 7 days of delivery. Items must be unworn, unwashed, and with original tags attached. Sale items are final sale and cannot be returned.',
-    answerAr: 'نقبل الإرجاع خلال 14 يوم من الاستلام. يجب أن تكون المنتجات غير مستخدمة وبالعلامات الأصلية. المنتجات المخفضة لا يمكن إرجاعها.',
+    answerEn: 'If the size is not right, or you receive a wrong or defective item, message us on WhatsApp as soon as possible after delivery. We will explain the exchange options based on the item condition and availability, and confirm any shipping cost before anything is sent back.',
+    answerAr: 'لو المقاس مش مناسب أو وصلكِ منتج غلط أو فيه عيب، كلمينا واتساب في أقرب وقت بعد الاستلام. هنوضح لكِ إمكانية الاستبدال حسب حالة القطعة وتوفر البديل، ونؤكد أي تكلفة شحن قبل إرسال أي قطعة.',
   },
   {
     questionEn: 'How do I track my order?',
     questionAr: 'كيف أتتبع طلبي؟',
-    answerEn: 'Once your order ships, you will receive an email with a tracking number. You can also track your order in the "My Orders" section of your account.',
-    answerAr: 'عند شحن طلبك، ستصلك رسالة بريد إلكتروني تحتوي على رقم التتبع. يمكنك أيضاً تتبع طلبك من قسم "طلباتي" في حسابك.',
+    answerEn: 'We confirm every order with you by phone or WhatsApp before dispatch. For any update on your order, message us on WhatsApp with your name and phone number.',
+    answerAr: 'بنأكد كل طلب معكِ بالتليفون أو واتساب قبل الإرسال. ولأي استفسار عن حالة طلبك، ابعتي لنا واتساب بالاسم ورقم الهاتف.',
   },
   {
     questionEn: 'Do you ship internationally?',
     questionAr: 'هل تشحنون دولياً؟',
-    answerEn: 'Yes, we ship to most countries in the GCC and select international destinations. Shipping rates and delivery times vary by location.',
-    answerAr: 'نعم، نشحن لمعظم دول الخليج ووجهات دولية مختارة. تختلف أسعار وأوقات الشحن حسب الموقع.',
+    answerEn: 'Not at the moment. We currently deliver inside Egypt only, with cash on delivery.',
+    answerAr: 'لا، حاليًا بنوصل داخل مصر فقط، والدفع عند الاستلام.',
   },
   {
     questionEn: 'How can I change or cancel my order?',
     questionAr: 'كيف يمكنني تعديل أو إلغاء طلبي؟',
-    answerEn: 'Orders can be modified or cancelled within 2 hours of placement. Please contact our customer service immediately if you need to make changes.',
-    answerAr: 'يمكن تعديل أو إلغاء الطلبات خلال ساعتين من الطلب. يرجى التواصل مع خدمة العملاء فوراً إذا كنت بحاجة لإجراء تغييرات.',
+    answerEn: 'Message us on WhatsApp as soon as possible, ideally before we confirm and dispatch your order, and we will update or cancel it for you.',
+    answerAr: 'كلمينا واتساب في أقرب وقت، ويفضل قبل تأكيد الطلب وإرساله، وهنعدّله أو نلغيه لكِ.',
   },
   {
     questionEn: 'What payment methods do you accept?',
     questionAr: 'ما هي طرق الدفع المقبولة؟',
-    answerEn: 'We accept all major credit cards (Visa, Mastercard), Mada, Apple Pay, and bank transfers. All payments are processed securely.',
-    answerAr: 'نقبل جميع البطاقات الائتمانية الرئيسية (فيزا، ماستركارد)، مدى، Apple Pay، والتحويل البنكي. جميع المدفوعات تتم بشكل آمن.',
+    answerEn: 'Cash on delivery only for now. You pay when your order arrives; we never ask for advance payment.',
+    answerAr: 'الدفع عند الاستلام فقط حاليًا. بتدفعي لما الطلب يوصلك، ومبنطلبش أي دفع مقدم.',
   },
 ]
 
@@ -425,17 +413,24 @@ export function ContactPage() {
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-accent/10">
                 <div className="text-center">
                   <MapPin className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <p className="text-muted-foreground">
+                  <p className="text-foreground font-medium">
                     {language === 'ar'
-                      ? 'الجمهورية العربية المصرية'
-                      : 'Arab Republic of Egypt'}
+                      ? 'محل أبو أنس | ASTAR'
+                      : 'Abu Anas | ASTAR shop'}
                   </p>
                   <p className="text-sm text-muted-foreground mt-2">
                     {language === 'ar'
-                      ? 'سيتم إضافة خريطة تفاعلية قريباً'
-                      : 'Interactive map coming soon'}
-                      
+                      ? 'الإسكندرية، المندرة قبلي، شارع محمد عطية'
+                      : 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt'}
                   </p>
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=%D8%B4%D8%A7%D8%B1%D8%B9+%D9%85%D8%AD%D9%85%D8%AF+%D8%B9%D8%B7%D9%8A%D8%A9+%D8%A7%D9%84%D9%85%D9%86%D8%AF%D8%B1%D8%A9+%D9%82%D8%A8%D9%84%D9%8A+%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%8A%D8%A9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block mt-4 text-sm font-medium text-primary hover:underline"
+                  >
+                    {language === 'ar' ? 'افتحي الاتجاهات على خرائط جوجل' : 'Open directions in Google Maps'}
+                  </a>
                 </div>
               </div>
             </div>

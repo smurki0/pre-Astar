@@ -65,6 +65,14 @@ export async function PUT(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
+    const ALLOWED_STATUS = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
+    const ALLOWED_PAYMENT_STATUS = ['pending', 'paid', 'failed', 'refunded'];
+    if (status && !ALLOWED_STATUS.includes(status)) {
+      return NextResponse.json({ error: 'Invalid order status' }, { status: 400 });
+    }
+    if (paymentStatus && !ALLOWED_PAYMENT_STATUS.includes(paymentStatus)) {
+      return NextResponse.json({ error: 'Invalid payment status' }, { status: 400 });
+    }
     const updateData: Record<string, unknown> = {};
     if (status) updateData.status = status;
     if (paymentStatus) updateData.paymentStatus = paymentStatus;

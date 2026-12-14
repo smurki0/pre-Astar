@@ -21,7 +21,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     : {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/api', '/auth', '/checkout', '/cart', '/account', '/_next/'],
+        disallow: ['/admin', '/api', '/auth', '/checkout', '/cart', '/account'],
       }
 
   return {

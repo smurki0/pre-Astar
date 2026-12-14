@@ -21,6 +21,8 @@ import type { FilterState } from './ProductFilters'
 import { cn } from '@/lib/utils'
 import { getProductColorHex } from '@/lib/colors'
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta'
+import { SmartImage } from './SmartImage'
 
 // Map filter color IDs to Arabic color names (for API filtering)
 const colorIdToName: Record<string, string> = {
@@ -65,6 +67,9 @@ function ProductCard({
   isInWishlist,
   isInCompare,
   compareEnabled,
+  wishlistEnabled = true,
+  priority = false,
+  imageSizes = '(max-width: 1023px) 50vw, (max-width: 1279px) 25vw, 20vw',
 }: {
   product: ProductResponse
   onClick?: () => void
@@ -74,6 +79,9 @@ function ProductCard({
   isInWishlist?: boolean
   isInCompare?: boolean
   compareEnabled?: boolean
+  wishlistEnabled?: boolean
+  priority?: boolean
+  imageSizes?: string
 }) {
   const discount = product.comparePrice 
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
@@ -86,10 +94,14 @@ function ProductCard({
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-muted">
         {product.images?.[0]?.url ? (
-          <img
+          <SmartImage
             src={product.images[0].url}
             alt={product.nameAr}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            fill
+            priority={priority}
+            fetchPriority={priority ? 'high' : undefined}
+            sizes={imageSizes}
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -105,7 +117,7 @@ function ProductCard({
         )}
 
         {/* Quick Actions */}
-        <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <div className="absolute bottom-3 left-3 right-3 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-300">
           <Button
             className="w-full bg-background/95 text-foreground hover:bg-primary hover:text-primary-foreground shadow-lg"
             onClick={(e) => {
@@ -118,13 +130,14 @@ function ProductCard({
           </Button>
         </div>
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button (admin toggle: enable_wishlist) */}
+        {wishlistEnabled && (
         <button
           className={cn(
             "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
             isInWishlist 
               ? "bg-primary text-primary-foreground opacity-100" 
-              : "bg-background/80 opacity-0 group-hover:opacity-100 hover:bg-background"
+              : "bg-background/80 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-background"
           )}
           onClick={(e) => {
             e.stopPropagation()
@@ -133,15 +146,16 @@ function ProductCard({
         >
           <Heart className={cn("h-4 w-4", isInWishlist && "fill-current")} />
         </button>
+        )}
 
         {/* Compare Button */}
         {compareEnabled && (
           <button
             className={cn(
-              "absolute top-3 left-14 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
+              wishlistEnabled ? "absolute top-3 left-14 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300" : "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
               isInCompare 
                 ? "bg-secondary text-secondary-foreground opacity-100" 
-                : "bg-background/80 opacity-0 group-hover:opacity-100 hover:bg-background"
+                : "bg-background/80 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-background"
             )}
             onClick={(e) => {
               e.stopPropagation()
@@ -154,12 +168,16 @@ function ProductCard({
         )}
       </div>
 
-      <CardContent className="p-4">
+      <CardContent className="p-3 sm:p-4">
         {/* Product Name */}
         <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2 min-h-[2.5rem]">
-          {product.nameAr}
+          {/* Real crawlable link: onClick-only cards gave Google 0 internal
+              links to product pages (discovered via sitemap only). */}
+          <a href={`/product/${product.slug}`} onClick={(e) => e.stopPropagation()} className="hover:text-primary">
+            {product.nameAr}
+          </a>
         </h3>
-        <p className="text-xs text-muted-foreground mb-2">{product.nameEn}</p>
+        <p className="text-xs text-muted-foreground mb-2 line-clamp-1">{product.nameEn}</p>
 
         {/* Category */}
         {product.category && (
@@ -167,8 +185,8 @@ function ProductCard({
         )}
 
         {/* Price */}
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-primary">{product.price.toLocaleString()} ج.م</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="text-base font-bold text-primary whitespace-nowrap">{product.price.toLocaleString()} ج.م</span>
           {product.comparePrice && (
             <span className="text-sm text-muted-foreground line-through">
               {product.comparePrice.toLocaleString()} ج.م
@@ -206,6 +224,8 @@ function ProductCard({
             </div>
           )
         })()}
+        <CardSizesRow variants={product.variants} />
+        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} />
       </CardContent>
     </Card>
   )
@@ -263,7 +283,8 @@ export function ProductGrid({
   const itemsPerPage = 12
   
   const { settings } = useSiteSettings()
-  const compareEnabled = settings.enable_compare === 'true'
+  const compareEnabled = settings.enable_compare !== 'false'
+  const wishlistEnabled = settings.enable_wishlist !== 'false'
   
   const { addItem: addToCart } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
@@ -516,9 +537,16 @@ export function ProductGrid({
       ? "grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       : "grid grid-cols-1 md:grid-cols-2"
   )}>
-    {currentProducts.map((product) => (
+    {currentProducts.map((product, index) => (
       <ProductCard
         key={product.id}
+        // First row eager (2 mobile / 4 desktop), rest lazy.
+        priority={index < 4}
+        imageSizes={
+          gridView === 'grid'
+            ? '(max-width: 1023px) 50vw, (max-width: 1279px) 25vw, 20vw'
+            : '(max-width: 767px) 100vw, 50vw'
+        }
         product={product}
         onClick={() => onProductClick?.(product.slug)}
         onAddToCart={() => handleAddToCart(product)}
@@ -527,6 +555,7 @@ export function ProductGrid({
         isInWishlist={isInWishlist(product.id)}
         isInCompare={isInCompare(product.id)}
         compareEnabled={compareEnabled}
+        wishlistEnabled={wishlistEnabled}
       />
     ))}
   </div>
@@ -548,12 +577,15 @@ export function ProductGrid({
             <div className="flex items-center gap-2">
               {compareItems.slice(0, 3).map((item) => (
                 <div key={item.productId} className="relative">
-                  <div className="w-10 h-10 rounded bg-muted overflow-hidden">
+                  <div className="relative w-10 h-10 rounded bg-muted overflow-hidden">
                     {item.product.images?.[0]?.url ? (
-                      <img
+                      <SmartImage
                         src={item.product.images[0].url}
                         alt={item.product.nameAr}
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="40px"
+                        quality={60}
+                        className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">

@@ -307,11 +307,28 @@ model User {
   emailVerified Boolean        @default(false)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
-  addresses     Address[]
-  cartItems     CartItem[]
-  orders        Order[]
-  reviews       Review[]
-  wishlistItems WishlistItem[]
+  addresses           Address[]
+  cartItems           CartItem[]
+  orders              Order[]
+  reviews             Review[]
+  wishlistItems       WishlistItem[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+// One-time password-reset links issued by an admin and delivered over
+// WhatsApp. Only the SHA-256 hash of the token is stored; the raw token
+// exists solely in the link handed to the customer.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model WhatsAppClick {

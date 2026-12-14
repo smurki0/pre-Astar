@@ -1,5 +1,13 @@
 import { db } from '@/lib/db';
 import { NextResponse } from 'next/server';
+import {
+  ANNOUNCEMENT_MESSAGES_AR_DEFAULT,
+  ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
+  DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
+  TRUST_ITEMS_DEFAULT,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
+} from '@/lib/site-content';
 
 // Default settings
 const defaultSettings: Record<string, { value: string; type: string }> = {
@@ -58,7 +66,7 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   // Store
   products_per_page: { value: '12', type: 'number' },
   enable_wishlist: { value: 'true', type: 'boolean' },
-  enable_compare: { value: 'false', type: 'boolean' },
+  enable_compare: { value: 'true', type: 'boolean' },
   enable_reviews: { value: 'true', type: 'boolean' },
   enable_related_products: { value: 'true', type: 'boolean' },
   
@@ -66,17 +74,13 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   payment_cod_enabled: { value: 'true', type: 'boolean' },
   payment_cod_fee: { value: '0', type: 'number' },
   payment_fawry_enabled: { value: 'false', type: 'boolean' },
-  payment_fawry_merchant_code: { value: '', type: 'text' },
-  payment_fawry_security_key: { value: '', type: 'text' },
   payment_vodafonecash_enabled: { value: 'false', type: 'boolean' },
   payment_vodafonecash_number: { value: '', type: 'text' },
   payment_paymob_enabled: { value: 'false', type: 'boolean' },
-  payment_paymob_key: { value: '', type: 'text' },
   payment_stripe_enabled: { value: 'false', type: 'boolean' },
-  payment_stripe_key: { value: '', type: 'text' },
   
   // Shipping
-  free_shipping_threshold: { value: '2000', type: 'number' },
+  free_shipping_threshold: { value: '0', type: 'number' },
   default_shipping_cost: { value: '50', type: 'number' },
   
   // Tax
@@ -104,30 +108,36 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   tiktok_pixel_id: { value: '', type: 'text' },
   
   // Contact
-  site_email: { value: 'info@estar.com', type: 'text' },
-  site_phone: { value: '+20 100 000 0000', type: 'text' },
-  site_whatsapp: { value: '+201000000000', type: 'text' },
-  site_address_ar: { value: 'القاهرة، مصر', type: 'text' },
-  site_address_en: { value: 'Cairo, Egypt', type: 'text' },
-  working_hours_ar: { value: 'السبت - الخميس: 9 صباحاً - 10 مساءً', type: 'text' },
-  working_hours_en: { value: 'Sat - Thu: 9 AM - 10 PM', type: 'text' },
-  
+  site_email: { value: 'astaar.hijab@gmail.com', type: 'text' },
+  site_phone: { value: '+20 122 361 8815', type: 'text' },
+  site_whatsapp: { value: '+201223618815', type: 'text' },
+  site_address_ar: { value: 'الإسكندرية، المندرة قبلي، شارع محمد عطية', type: 'text' },
+  site_address_en: { value: 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt', type: 'text' },
+  working_hours_ar: { value: '', type: 'text' },
+  working_hours_en: { value: '', type: 'text' },
+
   // Social
-  social_instagram: { value: '', type: 'text' },
+  social_instagram: { value: 'https://www.instagram.com/storeaboanas', type: 'text' },
   social_twitter: { value: '', type: 'text' },
   social_facebook: { value: '', type: 'text' },
   social_tiktok: { value: '', type: 'text' },
   social_snapchat: { value: '', type: 'text' },
-  
+
   // Footer
-  footer_about_ar: { value: 'استآر - وجهتك الأولى للأزياء المحتشمة العصرية.', type: 'text' },
-  footer_about_en: { value: 'Astar - Your destination for modern modest fashion.', type: 'text' },
+  footer_about_ar: { value: 'ASTAR | أبو أنس - ملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.', type: 'text' },
+  footer_about_en: { value: 'ASTAR | Abu Anas - modest clothing from our Alexandria shop, cash on delivery.', type: 'text' },
   footer_logo: { value: '', type: 'text' },
-  
+
   // Announcement
-  announcement_text_ar: { value: 'شحن مجاني للطلبات أكثر من 2000 جنيه', type: 'text' },
-  announcement_text_en: { value: 'Free shipping on orders over 2000 EGP', type: 'text' },
+  announcement_text_ar: { value: 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب', type: 'text' },
+  announcement_text_en: { value: 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation', type: 'text' },
   announcement_enabled: { value: 'true', type: 'boolean' },
+  announcement_messages_ar: { value: ANNOUNCEMENT_MESSAGES_AR_DEFAULT, type: 'json' },
+  announcement_messages_en: { value: ANNOUNCEMENT_MESSAGES_EN_DEFAULT, type: 'json' },
+  announcement_interval_seconds: { value: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS, type: 'number' },
+  trust_items: { value: TRUST_ITEMS_DEFAULT, type: 'json' },
+  whatsapp_order_message_ar: { value: DEFAULT_WHATSAPP_ORDER_MESSAGE_AR, type: 'text' },
+  whatsapp_order_message_en: { value: DEFAULT_WHATSAPP_ORDER_MESSAGE_EN, type: 'text' },
 };
 
 // GET /api/settings - Get public settings
@@ -141,9 +151,13 @@ export async function GET() {
       settingsMap[s.key] = s.value;
     });
     
-    // Merge with defaults and return only values
+    // Merge with defaults and return only values. Defence in depth: never
+    // expose credential-shaped keys on this public endpoint, even if one is
+    // added to the defaults above later (payment/SMTP secrets live in the
+    // same settings table and are only served by /api/admin/settings).
     const result: Record<string, string> = {};
     Object.entries(defaultSettings).forEach(([key, config]) => {
+      if (/secret|password|api_key|_key$|token/i.test(key)) return;
       result[key] = settingsMap[key] ?? config.value;
     });
     

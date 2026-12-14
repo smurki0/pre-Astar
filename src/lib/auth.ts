@@ -5,7 +5,17 @@ import jwt from 'jsonwebtoken';
 import { getServerSession } from 'next-auth';
 import { authOptions } from './nextauth';
 
-const JWT_SECRET = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || 'astar-nextauth-secret-key';
+// Fail closed: never fall back to a hard-coded secret (anyone with the repo
+// could forge an admin token). In production JWT_SECRET must be set; the
+// dev-only fallback keeps local work running without weakening production.
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET environment variable is required in production');
+  }
+  return 'dev-only-insecure-secret-do-not-use-in-production';
+}
 
 export interface AuthUser {
   id: string;
@@ -28,13 +38,13 @@ export async function comparePassword(password: string, hashedPassword: string):
 
 // Generate JWT token
 export function generateToken(userId: string): string {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign({ userId }, getJwtSecret(), { expiresIn: '7d', algorithm: 'HS256' });
 }
 
 // Verify JWT token
 export function verifyToken(token: string): { userId: string } | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as { userId: string };
+    return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] }) as { userId: string };
   } catch {
     return null;
   }

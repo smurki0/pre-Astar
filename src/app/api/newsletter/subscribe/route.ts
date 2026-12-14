@@ -1,14 +1,22 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
+import { isFeatureEnabled } from '@/lib/feature-settings';
 
 // POST /api/newsletter/subscribe - Public newsletter subscription
 export async function POST(request: NextRequest) {
   try {
+    // Admin toggle: show_newsletter — block subscriptions while off.
+    if (!(await isFeatureEnabled('show_newsletter'))) {
+      return NextResponse.json(
+        { error: 'Newsletter is currently disabled', errorAr: 'النشرة البريدية متوقفة حاليًا' },
+        { status: 403 }
+      );
+    }
     const body = await request.json();
     const { email } = body;
     
     // Validate email
-    if (!email || typeof email !== 'string') {
+    if (!email || typeof email !== 'string' || email.length > 254) {
       return NextResponse.json(
         { error: 'Email is required', errorAr: 'البريد الإلكتروني مطلوب' },
         { status: 400 }

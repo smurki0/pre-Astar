@@ -7,8 +7,8 @@ import { Footer } from '@/components/estar/Footer'
 import { HeroSection } from '@/components/estar/HeroSection'
 import { FeaturedProducts } from '@/components/estar/FeaturedProducts'
 import { CategoriesSection } from '@/components/estar/CategoriesSection'
+import { CategoriesPage } from '@/components/estar/CategoriesPage'
 import { TestimonialsSection } from '@/components/estar/TestimonialsSection'
-import { NewsletterSection } from '@/components/estar/NewsletterSection'
 import { ProductGrid } from '@/components/estar/ProductGrid'
 import { ProductDetails } from '@/components/estar/ProductDetails'
 import { ProductFilters, type FilterState } from '@/components/estar/ProductFilters'
@@ -18,6 +18,8 @@ import { AuthModal } from '@/components/estar/AuthModal'
 import { UserProfile } from '@/components/estar/UserProfile'
 import { AboutPage } from '@/components/estar/AboutPage'
 import { ContactPage } from '@/components/estar/ContactPage'
+import { PolicyPage } from '@/components/estar/PolicyPage'
+import { TrustStrip } from '@/components/estar/TrustStrip'
 import { AdminLayout } from '@/components/estar/AdminLayout'
 import { AdminStats } from '@/components/estar/AdminStats'
 import { AdminProducts } from '@/components/estar/AdminProducts'
@@ -32,6 +34,7 @@ import { AdminNewsletter } from '@/components/estar/AdminNewsletter'
 import { AdminReviews } from '@/components/estar/AdminReviews'
 import { AdminWhatsApp } from '@/components/estar/AdminWhatsApp'
 import { CartDrawer } from '@/components/estar/CartDrawer'
+import { SmartImage } from '@/components/estar/SmartImage'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { useCartStore, useWishlistStore } from '@/store'
 import { useSession } from '@/hooks/useSession'
@@ -53,19 +56,39 @@ import {
   Home as HomeIcon,
   User,
   Shield,
+  SlidersHorizontal,
+  ChevronDown,
+  Mail,
+  Lock,
+  Phone,
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+  Snowflake,
+  Sparkles,
+  MessageCircle,
 } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { csrfFetch } from '@/lib/csrf-fetch'
+import { forgotPasswordWhatsAppUrl } from '@/lib/password-recovery'
 
 // Types
 type ViewType = 
   | 'home' 
   | 'shop' 
+  | 'categories' 
   | 'product' 
   | 'cart' 
   | 'checkout' 
   | 'wishlist' 
-  | 'about' 
-  | 'contact' 
+  | 'about'
+  | 'contact'
+  | 'shipping'
+  | 'returns'
+  | 'privacy'
+  | 'terms'
   | 'login' 
   | 'profile' 
   | 'orders' 
@@ -90,6 +113,8 @@ function AppContent() {
   const { items: cartItems, removeItem, updateQuantity, getTotal, clearCart } = useCartStore()
   const { items: wishlistItems } = useWishlistStore()
   const session = useSession()
+  const { settings: siteSettings } = useSiteSettings()
+  const wishlistEnabled = siteSettings.enable_wishlist !== 'false'
   const { isAuthenticated, isAdmin, isLoading: sessionLoading } = session
   
   // Mounted state for hydration
@@ -114,7 +139,7 @@ function AppContent() {
 
   // Warm the main pages once so moving between them is instant.
   React.useEffect(() => {
-    ;['/?view=home', '/?view=shop', '/?view=about', '/?view=contact'].forEach((href) =>
+    ;['/', '/?view=shop', '/?view=about', '/?view=contact'].forEach((href) =>
       router.prefetch(href)
     )
   }, [router])
@@ -203,9 +228,16 @@ function AppContent() {
           {view === 'product' && productId && <ProductPage productId={productId} navigateTo={navigateTo} />}
           {view === 'cart' && <CartPage navigateTo={navigateTo} />}
           {view === 'checkout' && <CheckoutPage navigateTo={navigateTo} />}
-          {view === 'wishlist' && <WishlistPage navigateTo={navigateTo} />}
+          {view === 'wishlist' && (wishlistEnabled
+            ? <WishlistPage navigateTo={navigateTo} />
+            : <HomePage navigateTo={navigateTo} />)}
+          {view === 'categories' && <CategoriesPage />}
           {view === 'about' && <AboutPage />}
           {view === 'contact' && <ContactPage />}
+          {view === 'shipping' && <PolicyPage kind="shipping" />}
+          {view === 'returns' && <PolicyPage kind="returns" />}
+          {view === 'privacy' && <PolicyPage kind="privacy" />}
+          {view === 'terms' && <PolicyPage kind="terms" />}
           {view === 'login' && <LoginPage navigateTo={navigateTo} />}
           {view === 'profile' && <ProfilePage navigateTo={navigateTo} />}
           {view === 'orders' && <OrdersPage navigateTo={navigateTo} />}
@@ -231,12 +263,13 @@ function HomePage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
   const { settings } = useSiteSettings()
   
   const showTestimonials = settings.show_testimonials !== 'false'
-  const showNewsletter = settings.show_newsletter !== 'false'
   const featuredProductsCount = parseInt(settings.featured_products_count) || 8
-  
+
   return (
     <>
       <HeroSection />
+      {/* Trust strip: the real ordering terms, up front (admin-editable) */}
+      <TrustStrip value={settings.trust_items} />
       <FeaturedProducts 
         title="Featured Products" 
         titleAr="منتجات مميزة" 
@@ -245,14 +278,6 @@ function HomePage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
       <CategoriesSection title="Shop by Category" titleAr="تسوقي حسب الفئة" limit={6} />
       {showTestimonials && (
         <TestimonialsSection title="What Our Customers Say" titleAr="ماذا يقول عملاؤنا" />
-      )}
-      {showNewsletter && (
-        <NewsletterSection
-          title="Subscribe to Our Newsletter"
-          titleAr="اشتركي في نشرتنا البريدية"
-          subtitle="Get exclusive offers, beauty tips, and 10% off your first order"
-          subtitleAr="احصلي على عروض حصرية ونصائح جمالية وخصم 10% على طلبك الأول"
-        />
       )}
     </>
   )
@@ -279,6 +304,34 @@ function ShopPage({
   categoryParam?: string | null
 }) {
   const router = useRouter()
+  const { settings: siteSettings } = useSiteSettings()
+  const announcementEnabled = siteSettings.announcement_enabled === 'true'
+  const [chipCategories, setChipCategories] = React.useState<{ slug: string; nameAr: string }[]>([])
+  // Filter sidebar is collapsible on mobile so it never pushes the
+  // product grid off-screen; always visible on lg+.
+  const [filtersOpen, setFiltersOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    let cancelled = false
+    csrfFetch('/api/categories')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        if (cancelled || !Array.isArray(data)) return
+        setChipCategories(
+          data
+            .filter((c: { _count?: { products?: number } }) => (c._count?.products ?? 0) > 0)
+            .map((c: { slug: string; nameAr: string }) => ({ slug: c.slug, nameAr: c.nameAr }))
+        )
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
+
+  const activeChip = filters.categories[0] ?? null
+  const selectChip = (slug: string | null) => {
+    setFilters((prev) => ({ ...prev, categories: slug ? [slug] : [] }))
+    router.push(slug ? `/?view=shop&category=${slug}` : '/?view=shop', { scroll: false })
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -326,9 +379,68 @@ function ShopPage({
         </div>
       </div>
 
+      {/* Category chips: quick mobile navigation, sticky under the header */}
+      {chipCategories.length > 0 && (
+        <div
+          className={cn(
+            // Sit exactly under the sticky header: announcement bar
+            // (h-11 / sm:h-10, when enabled) + header row (h-16) + border.
+            'sticky z-40 -mx-4 mb-4 bg-background/95 px-4 py-2 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none',
+            announcementEnabled
+              ? 'top-[6.8125rem] sm:top-[6.5625rem]'
+              : 'top-[4.0625rem]'
+          )}
+        >
+          <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => selectChip(null)}
+              className={cn(
+                'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
+                !activeChip
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-background text-foreground hover:border-primary/50'
+              )}
+            >
+              الكل
+            </button>
+            {chipCategories.map((cat) => (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => selectChip(cat.slug)}
+                className={cn(
+                  'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
+                  activeChip === cat.slug
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-background text-foreground hover:border-primary/50'
+                )}
+              >
+                {cat.nameAr}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Mobile filters toggle (sidebar is collapsed by default on small screens) */}
+      <Button
+        type="button"
+        variant="outline"
+        className="mb-4 w-full justify-between lg:hidden"
+        aria-expanded={filtersOpen}
+        onClick={() => setFiltersOpen((open) => !open)}
+      >
+        <span className="flex items-center gap-2">
+          <SlidersHorizontal className="h-4 w-4" />
+          الفلاتر
+        </span>
+        <ChevronDown className={cn('h-4 w-4 transition-transform', filtersOpen && 'rotate-180')} />
+      </Button>
+
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Filters Sidebar */}
-        <div className="lg:w-64 shrink-0 space-y-6">
+        <div className={cn('min-w-0 shrink-0 space-y-6 lg:block lg:w-64', filtersOpen ? 'block' : 'hidden')}>
           <ProductFilters 
             onFilterChange={setFilters}
             initialCategory={categoryParam || undefined}
@@ -338,7 +450,7 @@ function ShopPage({
         </div>
 
         {/* Products Grid */}
-        <div className="flex-1 relative">
+        <div className="flex-1 min-w-0 relative">
           <ProductGrid 
             filters={filters} 
             searchQuery={searchQuery}
@@ -402,12 +514,15 @@ function CartPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
             <Card key={`${item.productId}-${item.variantId}`}>
               <CardContent className="p-4">
                 <div className="flex gap-4">
-                  <div className="w-24 h-24 bg-muted rounded-lg flex-shrink-0">
+                  <div className="relative w-24 h-24 bg-muted rounded-lg flex-shrink-0 overflow-hidden">
                     {item.product.images?.[0]?.url ? (
-                      <img 
-                        src={item.product.images[0].url} 
+                      <SmartImage
+                        src={item.product.images[0].url}
                         alt={item.product.nameAr}
-                        className="w-full h-full object-cover rounded-lg"
+                        fill
+                        sizes="96px"
+                        quality={60}
+                        className="object-cover"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -598,15 +713,19 @@ function WishlistPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Re
       </h1>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <Card key={item.productId} className="group relative overflow-hidden">
             <CardContent className="p-0">
-              <div className="relative aspect-[3/4] bg-muted">
+              <div className="relative aspect-[3/4] bg-muted overflow-hidden">
                 {item.product.images?.[0]?.url ? (
-                  <img 
-                    src={item.product.images[0].url} 
+                  <SmartImage
+                    src={item.product.images[0].url}
                     alt={item.product.nameAr}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    fill
+                    priority={index < 4}
+                    fetchPriority={index < 4 ? 'high' : undefined}
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -661,7 +780,13 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
   const [phone, setPhone] = React.useState('')
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState('')
-  
+  const [showPassword, setShowPassword] = React.useState(false)
+  const [showForgotHelp, setShowForgotHelp] = React.useState(false)
+  const { settings } = useSiteSettings()
+  const reduceMotion = useReducedMotion()
+  const winter = settings.winter_theme_enabled === 'true'
+  const winterSnow = winter && settings.winter_snow_enabled !== 'false'
+
   React.useEffect(() => {
     if (isAuthenticated) {
       navigateTo('home')
@@ -718,89 +843,248 @@ function LoginPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Recor
     }
   }
 
+  const accentText = winter ? 'text-sky-700 dark:text-sky-300' : 'text-primary'
+  const inputClass = cn(
+    'h-12 ps-11 pe-4 text-base transition-shadow focus-visible:ring-2',
+    winter ? 'focus-visible:ring-sky-400/60' : 'focus-visible:ring-primary/40',
+  )
+  const iconClass = cn(
+    'pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2',
+    winter ? 'text-sky-500' : 'text-primary/60',
+  )
+
   return (
-    <div className="container mx-auto px-4 py-16">
-      <Card className="max-w-md mx-auto">
-        <CardHeader className="text-center">
-          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-            <User className="h-8 w-8 text-primary" />
-          </div>
-          <CardTitle className="text-2xl">
-            {isLogin ? 'تسجيل الدخول' : 'إنشاء حساب'}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <div className="bg-destructive/10 text-destructive text-sm p-3 rounded-lg mb-4 text-center">
-              {error}
+    <div className="container mx-auto px-4 py-10 sm:py-16">
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
+        className="mx-auto max-w-md"
+      >
+        <Card className={cn(
+          'relative overflow-hidden rounded-3xl border shadow-xl',
+          winter
+            ? 'border-sky-200/70 shadow-sky-200/40 dark:border-sky-900/60 dark:shadow-sky-950/40'
+            : 'border-[#b98a8a]/30 shadow-[#8a5a5a]/10',
+        )}>
+          {/* Brand accent strip */}
+          <div
+            aria-hidden
+            className={cn(
+              'h-2 w-full',
+              winter
+                ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-sky-300'
+                : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#e3c8c8]',
+            )}
+          />
+          {winterSnow && (
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-2 flex justify-between px-5 text-sky-300/70 dark:text-sky-700/70">
+              <Snowflake className={cn('h-5 w-5', !reduceMotion && 'animate-pulse')} />
+              <Snowflake className={cn('mt-3 h-4 w-4', !reduceMotion && 'animate-pulse')} />
+              <Snowflake className={cn('h-6 w-6', !reduceMotion && 'animate-pulse')} />
             </div>
           )}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">الاسم الكامل</label>
-                  <Input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="أدخلي اسمك"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">رقم الهاتف</label>
-                  <Input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="أدخل رقم الهاتف"
-                    required
-                  />
-                </div>
-              </>
-            )}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">البريد الإلكتروني</label>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@email.com"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">كلمة المرور</label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'جاري التحميل...' : isLogin ? 'دخول' : 'إنشاء حساب'}
-            </Button>
-          </form>
-          <Separator className="my-6" />
-          <div className="text-center">
-            <span className="text-muted-foreground">
-              {isLogin ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟'}
-            </span>{' '}
-            <Button
-              type="button"
-              variant="link"
-              onClick={() => setIsLogin(!isLogin)}
-              disabled={loading}
-              className="h-auto p-0"
+          <CardHeader className="px-6 pb-2 pt-8 text-center sm:px-8">
+            <motion.div
+              initial={reduceMotion ? false : { scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.1, type: 'spring', stiffness: 260, damping: 20 }}
+              className={cn(
+                'mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full ring-4',
+                winter
+                  ? 'bg-sky-100 text-sky-700 ring-sky-100/60 dark:bg-sky-900/40 dark:text-sky-300 dark:ring-sky-900/30'
+                  : 'bg-[#8a5a5a]/10 text-[#8a5a5a] ring-[#b98a8a]/15',
+              )}
             >
-              {isLogin ? 'إنشاء حساب' : 'تسجيل الدخول'}
-            </Button>
-          </div>
-          
-        </CardContent>
-      </Card>
+              {winter ? <Snowflake className="h-8 w-8" /> : <Sparkles className="h-8 w-8" />}
+            </motion.div>
+            <p className={cn('font-serif text-xl font-semibold tracking-tight', accentText)}>
+              ASTAR <span className="text-muted-foreground">| أبو أنس</span>
+            </p>
+            <CardTitle className="pt-1 text-2xl">
+              {isLogin ? 'أهلًا بيكي من جديد' : 'إنشاء حساب جديد'}
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              {isLogin
+                ? 'سجلي الدخول عشان تطلبي بسرعة وتتابعي طلباتك'
+                : 'اعملي حسابك في دقيقة واطلبي والدفع عند الاستلام'}
+            </p>
+          </CardHeader>
+          <CardContent className="px-6 pb-8 pt-4 sm:px-8">
+            {error && (
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                role="alert"
+                className="mb-4 flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </motion.div>
+            )}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {!isLogin && (
+                <>
+                  <div className="space-y-2">
+                    <label htmlFor="auth-name" className="text-sm font-medium">الاسم الكامل</label>
+                    <div className="relative">
+                      <User className={iconClass} aria-hidden />
+                      <Input
+                        id="auth-name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="أدخلي اسمك"
+                        autoComplete="name"
+                        required
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="auth-phone" className="text-sm font-medium">رقم الهاتف</label>
+                    <div className="relative">
+                      <Phone className={iconClass} aria-hidden />
+                      <Input
+                        id="auth-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="01xxxxxxxxx"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        required
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+              <div className="space-y-2">
+                <label htmlFor="auth-email" className="text-sm font-medium">البريد الإلكتروني</label>
+                <div className="relative">
+                  <Mail className={iconClass} aria-hidden />
+                  <Input
+                    id="auth-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="example@email.com"
+                    autoComplete="email"
+                    inputMode="email"
+                    dir="ltr"
+                    required
+                    className={cn(inputClass, 'text-left')}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="auth-password" className="text-sm font-medium">كلمة المرور</label>
+                <div className="relative">
+                  <Lock className={iconClass} aria-hidden />
+                  <Input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete={isLogin ? 'current-password' : 'new-password'}
+                    required
+                    className={cn(inputClass, 'pe-12')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                    className="absolute end-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+              {isLogin && (
+                <div>
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      variant="link"
+                      onClick={() => setShowForgotHelp((v) => !v)}
+                      aria-expanded={showForgotHelp}
+                      className={cn('h-auto p-0 text-sm font-semibold', accentText)}
+                    >
+                      نسيت كلمة المرور؟
+                    </Button>
+                  </div>
+                  {showForgotHelp && (
+                    <motion.div
+                      initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="mt-3 space-y-3 rounded-xl bg-secondary/50 p-4 text-sm"
+                    >
+                      <p className="text-muted-foreground">
+                        استعادة كلمة المرور تتم عبر واتساب: ابعتي لنا رسالة وسنرسل لكِ رابطًا آمنًا
+                        لتعيين كلمة مرور جديدة.
+                      </p>
+                      {forgotPasswordWhatsAppUrl(settings.site_whatsapp, { email, phone }) ? (
+                        <Button
+                          asChild
+                          className="h-11 w-full rounded-xl bg-[#25d366] font-semibold text-white hover:bg-[#1eb85a]"
+                        >
+                          <a
+                            href={forgotPasswordWhatsAppUrl(settings.site_whatsapp, { email, phone })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <MessageCircle className="h-5 w-5" aria-hidden />
+                            طلب رابط الاستعادة عبر واتساب
+                          </a>
+                        </Button>
+                      ) : (
+                        <p className="text-destructive">
+                          رقم واتساب المتجر غير متاح حاليًا. تواصلي معنا من صفحة اتصل بنا.
+                        </p>
+                      )}
+                    </motion.div>
+                  )}
+                </div>
+              )}
+              <motion.div whileTap={reduceMotion ? undefined : { scale: 0.98 }}>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className={cn(
+                    'h-12 w-full rounded-xl text-base font-semibold transition-all hover:shadow-lg',
+                    winter
+                      ? 'bg-gradient-to-l from-[#123a5f] to-[#2e6ea6] text-white hover:shadow-sky-300/40'
+                      : 'bg-gradient-to-l from-[#8a5a5a] to-[#b98a8a] text-white hover:shadow-[#b98a8a]/40',
+                  )}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                      {isLogin ? 'جاري تسجيل الدخول...' : 'جاري إنشاء الحساب...'}
+                    </>
+                  ) : isLogin ? 'تسجيل الدخول' : 'إنشاء الحساب'}
+                </Button>
+              </motion.div>
+            </form>
+            <Separator className="my-6" />
+            <div className="text-center text-sm">
+              <span className="text-muted-foreground">
+                {isLogin ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟'}
+              </span>{' '}
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => { setIsLogin(!isLogin); setError('') }}
+                disabled={loading}
+                className={cn('h-auto p-0 text-sm font-semibold', accentText)}
+              >
+                {isLogin ? 'إنشاء حساب' : 'تسجيل الدخول'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
     </div>
   )
 }

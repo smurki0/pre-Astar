@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getSiteOriginFromRequest } from '@/lib/seo'
+import { requireAdmin } from '@/lib/auth'
 
 export async function GET(request: NextRequest) {
   try {
@@ -95,9 +96,15 @@ Crawl-delay: 1
 }
 
 export async function POST(request: NextRequest) {
+  // Writing site settings is admin-only (was unauthenticated).
+  const authResult = await requireAdmin(request)
+  if (authResult instanceof NextResponse) return authResult
   try {
     const body = await request.json()
     const { customRules } = body
+    if (customRules !== undefined && (typeof customRules !== 'string' || customRules.length > 5000)) {
+      return NextResponse.json({ error: 'Invalid custom rules' }, { status: 400 })
+    }
 
     // Save custom robots.txt rules
     if (customRules) {

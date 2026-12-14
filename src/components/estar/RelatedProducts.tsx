@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils'
 import { getProductColorHex } from '@/lib/colors'
 import { useRouter } from 'next/navigation'
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta'
+import { SmartImage } from './SmartImage'
 
 interface RelatedProductsProps {
   categoryId?: string
@@ -38,12 +40,14 @@ function ProductCardSimple({
   onAddToCart,
   onToggleWishlist,
   isInWishlist,
+  wishlistEnabled = true,
 }: {
   product: ProductResponse
   onClick?: () => void
   onAddToCart?: () => void
   onToggleWishlist?: () => void
   isInWishlist?: boolean
+  wishlistEnabled?: boolean
 }) {
   const discount = product.comparePrice 
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
@@ -67,10 +71,12 @@ function ProductCardSimple({
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-muted">
         {product.images?.[0]?.url ? (
-          <img
+          <SmartImage
             src={product.images[0].url}
             alt={product.nameAr}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            fill
+            sizes="(max-width: 767px) 50vw, 25vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -86,7 +92,7 @@ function ProductCardSimple({
         )}
 
         {/* Quick Actions */}
-        <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <div className="absolute bottom-3 left-3 right-3 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-300">
           <Button
             className="w-full bg-background/95 text-foreground hover:bg-primary hover:text-primary-foreground shadow-lg"
             onClick={(e) => {
@@ -99,13 +105,14 @@ function ProductCardSimple({
           </Button>
         </div>
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button (admin toggle: enable_wishlist) */}
+        {wishlistEnabled && (
         <button
           className={cn(
             "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
             isInWishlist 
               ? "bg-primary text-primary-foreground opacity-100" 
-              : "bg-background/80 opacity-0 group-hover:opacity-100 hover:bg-background"
+              : "bg-background/80 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-background"
           )}
           onClick={(e) => {
             e.stopPropagation()
@@ -114,20 +121,23 @@ function ProductCardSimple({
         >
           <Heart className={cn("h-4 w-4", isInWishlist && "fill-current")} />
         </button>
+        )}
       </div>
 
-      <CardContent className="p-4">
+      <CardContent className="p-3 sm:p-4">
         <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2 min-h-[2.5rem]">
-          {product.nameAr}
+          <a href={`/product/${product.slug}`} onClick={(e) => e.stopPropagation()} className="hover:text-primary">
+            {product.nameAr}
+          </a>
         </h3>
-        <p className="text-xs text-muted-foreground mb-2">{product.nameEn}</p>
+        <p className="text-xs text-muted-foreground mb-2 line-clamp-1">{product.nameEn}</p>
 
         {product.category && (
           <p className="text-xs text-primary mb-2">{product.category.nameAr}</p>
         )}
 
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-primary">{product.price.toLocaleString()} ج.م</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="text-base font-bold text-primary whitespace-nowrap">{product.price.toLocaleString()} ج.م</span>
           {product.comparePrice && (
             <span className="text-sm text-muted-foreground line-through">
               {product.comparePrice.toLocaleString()} ج.م
@@ -154,6 +164,8 @@ function ProductCardSimple({
             )}
           </div>
         )}
+        <CardSizesRow variants={product.variants} />
+        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} />
       </CardContent>
     </Card>
   )
@@ -190,13 +202,14 @@ export function RelatedProducts({
   }, [products, router])
 
   const { settings } = useSiteSettings()
-  const enabled = settings.enable_related_products === 'true'
+  const enabled = settings.enable_related_products !== 'false'
+  const wishlistEnabled = settings.enable_wishlist !== 'false'
 
   const { addItem: addToCart } = useCartStore()
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
 
   useEffect(() => {
-    if (!enabled || !categoryId) {
+    if (!enabled) {
       setLoading(false)
       return
     }
@@ -204,15 +217,35 @@ export function RelatedProducts({
     const fetchProducts = async () => {
       try {
         setLoading(true)
-        const response = await csrfFetch(`/api/products?category=${categoryId}&limit=${limit + 1}`)
-        if (response.ok) {
-          const data = await response.json()
-          // Filter out current product
-          const filteredProducts = (data.products || []).filter(
-            (p: ProductResponse) => p.id !== currentProductId
-          )
-          setProducts(filteredProducts.slice(0, limit))
+        // Same category first; if that is not enough to fill the row
+        // (or the product has no category), top up with other products
+        // so suggestions actually populate.
+        const collected: ProductResponse[] = []
+        const seen = new Set<string>([currentProductId])
+        const take = (list: ProductResponse[]) => {
+          for (const item of list) {
+            if (collected.length >= limit) break
+            if (!seen.has(item.id)) {
+              seen.add(item.id)
+              collected.push(item)
+            }
+          }
         }
+        if (categoryId) {
+          const response = await csrfFetch(`/api/products?category=${categoryId}&limit=${limit + 1}`)
+          if (response.ok) {
+            const data = await response.json()
+            take(data.products || [])
+          }
+        }
+        if (collected.length < limit) {
+          const response = await csrfFetch(`/api/products?limit=${limit + 8}`)
+          if (response.ok) {
+            const data = await response.json()
+            take(data.products || [])
+          }
+        }
+        setProducts(collected)
       } catch (error) {
         // Handle error silently
       } finally {
@@ -282,11 +315,6 @@ export function RelatedProducts({
     return null
   }
 
-  // Don't render if no category
-  if (!categoryId) {
-    return null
-  }
-
   // Don't render if loading completed but no products
   if (!loading && products.length === 0) {
     return null
@@ -296,7 +324,7 @@ export function RelatedProducts({
     <section className="py-8 md:py-12">
       <div className="container px-4">
         <h2 className="text-xl md:text-2xl font-bold text-foreground mb-6">
-          منتجات مشابهة
+          منتجات مقترحة لكِ
           <span className="text-muted-foreground text-lg mr-2">Related Products</span>
         </h2>
 
@@ -313,6 +341,7 @@ export function RelatedProducts({
                   onAddToCart={() => handleAddToCart(product)}
                   onToggleWishlist={() => handleToggleWishlist(product)}
                   isInWishlist={isInWishlist(product.id)}
+                  wishlistEnabled={wishlistEnabled}
                 />
               ))}
         </div>

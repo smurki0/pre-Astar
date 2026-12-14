@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { SmartImage } from './SmartImage';
 import { ArrowRight, Package } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -45,7 +45,11 @@ export function CategoriesSection({
           throw new Error('Failed to fetch categories');
         }
         const data = await response.json();
-        setCategories(data.slice(0, limit));
+        // Hide empty categories until they actually have products.
+        const stocked = (Array.isArray(data) ? data : []).filter(
+          (c: Category) => (c._count?.products ?? 0) > 0
+        );
+        setCategories(stocked.slice(0, limit));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An error occurred');
       } finally {
@@ -57,6 +61,10 @@ export function CategoriesSection({
   }, [limit]);
 
   if (error) {
+    return null;
+  }
+
+  if (!loading && categories.length === 0) {
     return null;
   }
 
@@ -83,6 +91,20 @@ export function CategoriesSection({
                 <CategoryCard key={category.id} category={category} />
               ))}
         </div>
+
+        {/* View all categories */}
+        {!loading && (
+          <div className="mt-8 text-center">
+            <a
+              href="/?view=categories"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/30 px-6 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <span dir="rtl">كل التصنيفات</span>
+              <span aria-hidden>·</span>
+              <span>All Categories</span>
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -99,7 +121,7 @@ function CategoryCard({ category }: CategoryCardProps) {
 
   return (
     <a
-      href={`/?view=shop&category=${category.slug}`}
+      href={`/?view=shop&category=${category.slug.toLowerCase()}`}
       className="group block"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -108,7 +130,7 @@ function CategoryCard({ category }: CategoryCardProps) {
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden">
           {category.image ? (
-            <Image
+            <SmartImage
               src={imageUrl}
               alt={category.nameEn}
               fill
@@ -116,7 +138,7 @@ function CategoryCard({ category }: CategoryCardProps) {
                 'object-cover transition-transform duration-500',
                 isHovered && 'scale-110'
               )}
-              sizes="(max-width: 768px) 50vw, 16vw"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw"
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent flex items-center justify-center">

@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = product.nameAr || product.nameEn;
   const description =
     clean(product.descriptionAr || product.descriptionEn) ||
-    `تسوقي ${name} من ${brand}. جودة عالية وأسعار مناسبة، مع شحن سريع.`;
+    `تسوقي ${name} من ${brand}. الدفع عند الاستلام، توصيل داخل الإسكندرية 50 ج.م وشحن المحافظات عند تأكيد الطلب.`;
 
   const url = `${origin}/product/${product.slug}`;
   const image = absolute(origin, product.images[0]?.url);
@@ -151,10 +151,10 @@ export default async function ProductPage({ params }: Props) {
       : {}),
     sku: product.sku,
     ...(images.length ? { image: images } : {}),
-    ...(product.category ? { category: product.category.nameAr } : {}),
+    category: "Apparel & Accessories > Clothing",
     brand: {
       "@type": "Brand",
-      name: settings.business_name || "Astar استآر",
+      name: settings.business_name || "ASTAR | أبو أنس",
     },
     offers: {
       "@type": "Offer",
@@ -162,13 +162,34 @@ export default async function ProductPage({ params }: Props) {
       price,
       priceCurrency: "EGP",
       availability,
-      ...(product.comparePrice && product.comparePrice > product.price
-        ? {
-            priceValidUntil: new Date(
-              Date.now() + 30 * 24 * 60 * 60 * 1000
-            ).toISOString().split("T")[0],
-          }
-        : {}),
+      priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .split("T")[0],
+      // Honest shipping: Alexandria delivery is a fixed EGP 50; other
+      // governorates are quoted/confirmed before dispatch, so no fixed
+      // rate is claimed for them here.
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: 50,
+          currency: "EGP",
+        },
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "EG",
+          addressRegion: "Alexandria",
+        },
+      },
+      // Exchange/return terms are not confirmed yet (window, who pays
+      // shipping), so declare them unspecified rather than inventing a
+      // policy. Replace with the real MerchantReturnPolicy once confirmed.
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "EG",
+        returnPolicyCategory:
+          "https://schema.org/MerchantReturnUnspecified",
+      },
     },
   };
 
@@ -195,7 +216,7 @@ export default async function ProductPage({ params }: Props) {
               "@type": "ListItem",
               position: 3,
               name: product.category.nameAr,
-              item: `${origin}/?view=shop&category=${product.category.slug}`,
+              item: `${origin}/?view=shop&category=${product.category.slug.toLowerCase()}`,
             },
           ]
         : []),
@@ -244,11 +265,11 @@ export default async function ProductPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, '\\u003c') }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
       />
       <ProductDetail product={productData} />
     </>

@@ -1,4 +1,4 @@
-import NextAuth, { NextAuthOptions } from 'next-auth'
+import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { db } from './db'
 import bcrypt from 'bcryptjs'
@@ -19,17 +19,17 @@ export const authOptions: NextAuthOptions = {
         }
 
         // Find user in database
-        const user = await db.user.findUnique({
-          where: { email: credentials.email },
+        const user = await db.user.findFirst({
+          where: { email: { equals: credentials.email.trim(), mode: 'insensitive' } },
         })
 
         if (!user) {
-          throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة')
+          throw new Error('Invalid email or password')
         }
 
         // Check if user is blocked
         if (user.isBlocked) {
-          throw new Error('تم حظر حسابك. يرجى التواصل مع الدعم الفني')
+          throw new Error('Invalid email or password')
         }
 
         // Verify password
@@ -39,7 +39,7 @@ export const authOptions: NextAuthOptions = {
         )
 
         if (!isValidPassword) {
-          throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة')
+          throw new Error('Invalid email or password')
         }
 
         // Return user object
@@ -74,7 +74,7 @@ export const authOptions: NextAuthOptions = {
 
       // Refresh user data from database periodically
       if (token.id) {
-        const dbUser = await db.user.findUnique({
+        const dbUser = await db.user.findFirst({
           where: { id: token.id as string },
           select: {
             id: true,
@@ -93,8 +93,9 @@ export const authOptions: NextAuthOptions = {
           token.email = dbUser.email
           token.phone = dbUser.phone
           token.picture = dbUser.avatar
-        } else if (dbUser?.isBlocked) {
-          // User has been blocked, invalidate session
+        } else {
+          // User blocked or deleted since sign-in: invalidate the session
+          // instead of trusting the stale role baked into the token.
           return {} as typeof token
         }
       }
@@ -116,7 +117,7 @@ export const authOptions: NextAuthOptions = {
     },
 
     // SignIn callback - called on sign in
-    async signIn({ user, account }) {
+    async signIn({ user: _user, account }) {
       if (account?.provider === 'credentials') {
         return true
       }
@@ -139,22 +140,11 @@ export const authOptions: NextAuthOptions = {
     maxAge: 7 * 24 * 60 * 60, // 7 days
   },
 
-  secret: process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET || 'astar-nextauth-secret-key',
+  // No hard-coded fallback: NextAuth must fail closed in production when
+  // JWT_SECRET/NEXTAUTH_SECRET is unset instead of using a repo-known secret.
+  secret: process.env.JWT_SECRET || process.env.NEXTAUTH_SECRET,
 
   debug: process.env.NODE_ENV === 'development',
-}
-
-// Export NextAuth handler types
-export type AuthSession = {
-  user: {
-    id: string
-    email: string
-    name?: string | null
-    image?: string | null
-    role: string
-    phone?: string | null
-  }
-  expires: string
 }
 
 // Helper functions
@@ -173,10 +163,4 @@ export async function isAdmin(): Promise<boolean> {
 export async function isAuthenticated(): Promise<boolean> {
   const session = await getServerSession()
   return !!session?.user
-}
-
-// Get current user ID
-export async function getCurrentUserId(): Promise<string | null> {
-  const session = await getServerSession()
-  return session?.user?.id || null
 }

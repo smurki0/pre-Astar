@@ -38,7 +38,7 @@ export async function PUT(request: NextRequest) {
 
     if (typeof body.name === 'string') {
       const name = body.name.trim();
-      if (name.length < 2) {
+      if (name.length < 2 || name.length > 100) {
         return NextResponse.json({ error: 'الاسم يجب أن يكون حرفين على الأقل' }, { status: 400 });
       }
       data.name = name;
@@ -46,7 +46,7 @@ export async function PUT(request: NextRequest) {
 
     if (typeof body.phone === 'string') {
       const phone = body.phone.trim();
-      if (phone.length < 10) {
+      if (phone.length < 10 || phone.length > 20) {
         return NextResponse.json({ error: 'رقم هاتف صحيح مطلوب' }, { status: 400 });
       }
       data.phone = phone;
@@ -58,7 +58,7 @@ export async function PUT(request: NextRequest) {
         return NextResponse.json({ error: 'بريد إلكتروني صحيح مطلوب' }, { status: 400 });
       }
       // Enforce email uniqueness across other users.
-      const clash = await db.user.findFirst({ where: { email, id: { not: user.id } } });
+      const clash = await db.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' }, id: { not: user.id } } });
       if (clash) {
         return NextResponse.json({ error: 'هذا البريد الإلكتروني مستخدم بالفعل' }, { status: 409 });
       }

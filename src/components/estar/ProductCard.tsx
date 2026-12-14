@@ -1,13 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import { SmartImage } from './SmartImage';
 import { Heart, ShoppingCart, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { getProductColorHex } from '@/lib/colors';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { sortSizes } from '@/lib/sizes';
+import { CardWhatsAppButton } from './ProductCardMeta';
 
 export interface Product {
   id: string;
@@ -29,6 +32,10 @@ interface ProductCardProps {
   isInWishlist?: boolean;
   // Runs on hover/touch so the product page can start loading before the click.
   onIntent?: () => void;
+  // First-row cards only: load eagerly instead of lazy. Deliberately NOT
+  // next/image `priority` (preload): on the home page these sit below the
+  // hero, and preloading them would steal bandwidth from the LCP image.
+  eager?: boolean;
 }
 
 export function ProductCard({
@@ -37,8 +44,14 @@ export function ProductCard({
   onToggleWishlist,
   isInWishlist: isWishlistProp = false,
   onIntent,
+  eager = false,
 }: ProductCardProps) {
+  const { settings } = useSiteSettings();
+  const wishlistEnabled = settings.enable_wishlist !== 'false';
   const [isHovered, setIsHovered] = useState(false);
+  // The hover-swap second image is only fetched after the first real hover/
+  // focus, so mobile shoppers (who never hover) don't download it at all.
+  const [hasHovered, setHasHovered] = useState(false);
   const [isWishlistedLocal, setIsWishlistedLocal] = useState(isWishlistProp);
 
   const mainImage = product.images[0]?.url || '/placeholder-product.png';
@@ -74,7 +87,7 @@ export function ProductCard({
   }
   
   const colorsArray = Array.from(uniqueColors.entries());
-  const sizesArray = Array.from(uniqueSizes);
+  const sizesArray = sortSizes(Array.from(uniqueSizes));
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -94,37 +107,44 @@ export function ProductCard({
       className="group relative overflow-hidden border border-border shadow-sm hover:shadow-lg hover:border-primary/20 transition-all duration-300 bg-card"
       onMouseEnter={() => {
         setIsHovered(true);
+        setHasHovered(true);
         onIntent?.();
       }}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={() => onIntent?.()}
-      onFocus={() => onIntent?.()}
+      onFocus={() => {
+        setHasHovered(true);
+        onIntent?.();
+      }}
     >
       {/* Image Container */}
       <div className="relative aspect-[3/4] overflow-hidden bg-muted">
         {/* Main Image */}
-        <Image
+        <SmartImage
           src={mainImage}
           alt={product.nameEn}
           fill
+          loading={eager ? 'eager' : undefined}
           className={cn(
             'object-cover transition-transform duration-500',
             isHovered && 'scale-110'
           )}
-          sizes="(max-width: 768px) 50vw, 25vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
         />
 
         {/* Secondary Image on Hover */}
-        {product.images.length > 1 && (
-          <Image
+        {product.images.length > 1 && hasHovered && (
+          <SmartImage
             src={secondaryImage}
             alt={product.nameEn}
             fill
+            fade={false}
+            fetchPriority="low"
             className={cn(
               'object-cover transition-opacity duration-300',
               isHovered ? 'opacity-100' : 'opacity-0'
             )}
-            sizes="(max-width: 768px) 50vw, 25vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
         )}
 
@@ -144,13 +164,14 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button (admin toggle: enable_wishlist) */}
+        {wishlistEnabled && (
         <Button
           variant="ghost"
           size="icon"
           className={cn(
             'absolute top-3 right-3 rounded-full bg-white/80 hover:bg-white backdrop-blur-sm transition-all duration-300',
-            isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+            isHovered ? 'opacity-100 translate-y-0' : 'opacity-100 md:opacity-0 md:-translate-y-2'
           )}
           onClick={handleWishlistToggle}
         >
@@ -161,12 +182,13 @@ export function ProductCard({
             )}
           />
         </Button>
+        )}
 
         {/* Quick Add to Cart Button */}
         <div
           className={cn(
             'absolute bottom-0 left-0 right-0 p-3 transition-all duration-300',
-            isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+            isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
           )}
         >
           <Button
@@ -181,7 +203,7 @@ export function ProductCard({
       </div>
 
       {/* Product Info */}
-      <CardContent className="p-4">
+      <CardContent className="p-3 sm:p-4">
         {/* Category */}
         {product.category && (
           <p className="text-xs text-muted-foreground mb-1">
@@ -221,7 +243,7 @@ export function ProductCard({
 
         {/* Price */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-lg font-semibold text-foreground">
+          <span className="text-base sm:text-lg font-bold text-primary whitespace-nowrap">
             {product.price.toFixed(2)} EGP
           </span>
           {product.comparePrice && (
@@ -286,6 +308,7 @@ export function ProductCard({
             </div>
           </div>
         )}
+        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} />
       </CardContent>
     </Card>
   );

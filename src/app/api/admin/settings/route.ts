@@ -1,6 +1,14 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import {
+  ANNOUNCEMENT_MESSAGES_AR_DEFAULT,
+  ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
+  DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
+  TRUST_ITEMS_DEFAULT,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
+} from '@/lib/site-content';
 
 // Default settings with all fields
 const defaultSettings: Record<string, { value: string; type: string }> = {
@@ -58,7 +66,7 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   // Store
   products_per_page: { value: '12', type: 'number' },
   enable_wishlist: { value: 'true', type: 'boolean' },
-  enable_compare: { value: 'false', type: 'boolean' },
+  enable_compare: { value: 'true', type: 'boolean' },
   enable_reviews: { value: 'true', type: 'boolean' },
   enable_related_products: { value: 'true', type: 'boolean' },
   
@@ -84,7 +92,7 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   payment_cod_fee: { value: '0', type: 'number' },
   
   // Shipping
-  free_shipping_threshold: { value: '2000', type: 'number' },
+  free_shipping_threshold: { value: '0', type: 'number' },
   default_shipping_cost: { value: '50', type: 'number' },
   
   // Tax
@@ -140,30 +148,36 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   tiktok_pixel_id: { value: '', type: 'text' },
   
   // Contact
-  site_email: { value: 'info@estar.com', type: 'text' },
-  site_phone: { value: '+966 50 000 0000', type: 'text' },
-  site_whatsapp: { value: '+966500000000', type: 'text' },
-  site_address_ar: { value: 'الرياض، المملكة العربية السعودية', type: 'text' },
-  site_address_en: { value: 'Riyadh, Saudi Arabia', type: 'text' },
-  working_hours_ar: { value: 'السبت - الخميس: 9 صباحاً - 10 مساءً', type: 'text' },
-  working_hours_en: { value: 'Sat - Thu: 9 AM - 10 PM', type: 'text' },
-  
+  site_email: { value: 'astaar.hijab@gmail.com', type: 'text' },
+  site_phone: { value: '+20 122 361 8815', type: 'text' },
+  site_whatsapp: { value: '+201223618815', type: 'text' },
+  site_address_ar: { value: 'الإسكندرية، المندرة قبلي، شارع محمد عطية', type: 'text' },
+  site_address_en: { value: 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt', type: 'text' },
+  working_hours_ar: { value: '', type: 'text' },
+  working_hours_en: { value: '', type: 'text' },
+
   // Social
-  social_instagram: { value: '', type: 'text' },
+  social_instagram: { value: 'https://www.instagram.com/storeaboanas', type: 'text' },
   social_twitter: { value: '', type: 'text' },
   social_facebook: { value: '', type: 'text' },
   social_tiktok: { value: '', type: 'text' },
   social_snapchat: { value: '', type: 'text' },
-  
+
   // Footer
-  footer_about_ar: { value: 'استآر - وجهتك الأولى للأزياء المحتشمة العصرية.', type: 'text' },
-  footer_about_en: { value: 'Astar - Your destination for modern modest fashion.', type: 'text' },
+  footer_about_ar: { value: 'ASTAR | أبو أنس - ملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.', type: 'text' },
+  footer_about_en: { value: 'ASTAR | Abu Anas - modest clothing from our Alexandria shop, cash on delivery.', type: 'text' },
   footer_logo: { value: '', type: 'text' },
-  
+
   // Announcement
-  announcement_text_ar: { value: 'شحن مجاني للطلبات أكثر من 2000 جنيه', type: 'text' },
-  announcement_text_en: { value: 'Free shipping on orders over 2000 EGP', type: 'text' },
+  announcement_text_ar: { value: 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب', type: 'text' },
+  announcement_text_en: { value: 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation', type: 'text' },
   announcement_enabled: { value: 'true', type: 'boolean' },
+  announcement_messages_ar: { value: ANNOUNCEMENT_MESSAGES_AR_DEFAULT, type: 'json' },
+  announcement_messages_en: { value: ANNOUNCEMENT_MESSAGES_EN_DEFAULT, type: 'json' },
+  announcement_interval_seconds: { value: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS, type: 'number' },
+  trust_items: { value: TRUST_ITEMS_DEFAULT, type: 'json' },
+  whatsapp_order_message_ar: { value: DEFAULT_WHATSAPP_ORDER_MESSAGE_AR, type: 'text' },
+  whatsapp_order_message_en: { value: DEFAULT_WHATSAPP_ORDER_MESSAGE_EN, type: 'text' },
   
 };
 
@@ -216,8 +230,25 @@ export async function PUT(request: NextRequest) {
       );
     }
     
-    // Update each setting
+    // Allowlist: known setting keys only (defaults + the extra keys the
+    // admin UI saves for email/SEO). Arbitrary keys were previously written
+    // straight into the settings table.
+    const EXTRA_KEYS = new Set([
+      'bing_webmaster_verification', 'business_logo', 'business_name',
+      'business_price_range', 'canonical_url', 'email_provider',
+      'google_site_verification', 'og_description', 'og_title', 'og_type',
+      'robots_index', 'robots_txt_custom', 'schema_org_type',
+      'sendgrid_api_key', 'sendgrid_from_email', 'sendgrid_from_name',
+      'seo_author', 'seo_language', 'seo_revisit_after', 'seo_robots',
+      'sitemap_enabled', 'twitter_card', 'twitter_description',
+      'twitter_image', 'twitter_site', 'twitter_title', 'yandex_verification',
+      'whatsapp_settings',
+    ]);
     for (const [key, value] of Object.entries(settings)) {
+      if (!(key in defaultSettings) && !EXTRA_KEYS.has(key)) continue;
+      if (String(value).length > 20000) {
+        return NextResponse.json({ error: `Setting ${key} is too large` }, { status: 400 });
+      }
       const type = defaultSettings[key]?.type || 'text';
       
       await db.setting.upsert({

@@ -1,6 +1,7 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { getUserFromRequest } from '@/lib/auth';
+import { isFeatureEnabled } from '@/lib/feature-settings';
 
 // GET /api/orders - Get user orders
 export async function GET(request: NextRequest) {
@@ -54,15 +55,30 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { items, shippingAddress, billingAddress, discountCode, paymentMethod, shipping, tax, shippingZoneId } = body;
     
-    // Basic payload validation
-    if (!Array.isArray(items) || items.length === 0) {
+    // Basic payload validation (with sane caps so a script cannot create
+    // absurd orders / drain stock counters with quantity=999999)
+    if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
       return NextResponse.json({ error: 'Cart is empty' }, { status: 400 });
     }
     for (const item of items) {
       const qty = Number(item?.quantity);
-      if (!item?.productId || !Number.isInteger(qty) || qty <= 0) {
+      if (!item?.productId || typeof item.productId !== 'string' || !Number.isInteger(qty) || qty <= 0 || qty > 100) {
         return NextResponse.json({ error: 'Invalid cart item' }, { status: 400 });
       }
+    }
+    // Shipping address must be a bounded object with the fields fulfilment
+    // needs; it is stored as JSON and shown to the admin.
+    if (!shippingAddress || typeof shippingAddress !== 'object' || Array.isArray(shippingAddress)
+        || JSON.stringify(shippingAddress).length > 2000
+        || (billingAddress && JSON.stringify(billingAddress).length > 2000)) {
+      return NextResponse.json({ error: 'بيانات الشحن غير صالحة' }, { status: 400 });
+    }
+    const addr = shippingAddress as Record<string, unknown>;
+    const addrName = String(addr.fullName ?? addr.name ?? `${String(addr.firstName ?? '')} ${String(addr.lastName ?? '')}`).trim();
+    const addrPhone = String(addr.phone ?? '').trim();
+    const addrLine = String(addr.address ?? addr.addressLine1 ?? '').trim();
+    if (addrName.length < 2 || addrPhone.length < 10 || addrLine.length < 5) {
+      return NextResponse.json({ error: 'الاسم ورقم الهاتف والعنوان مطلوبون لإتمام الطلب' }, { status: 400 });
     }
 
     // Validate that all products exist (and load their authoritative prices/stock)
@@ -80,6 +96,37 @@ export async function POST(request: NextRequest) {
         { error: 'Some products in your cart are no longer available. Please refresh and try again.', missingProducts: missingProductIds },
         { status: 400 }
       );
+    }
+
+    // Stock enforcement (aggregated per product/variant, since the same item
+    // can appear on several lines). The storefront already treats
+    // quantity=0 / unavailable variants as sold out; without this check the
+    // API accepted any quantity and drove stock counters negative.
+    const wantedByProduct = new Map<string, number>();
+    const wantedByVariant = new Map<string, number>();
+    for (const item of items) {
+      wantedByProduct.set(item.productId, (wantedByProduct.get(item.productId) ?? 0) + Number(item.quantity));
+      if (item.variantId) {
+        wantedByVariant.set(item.variantId, (wantedByVariant.get(item.variantId) ?? 0) + Number(item.quantity));
+      }
+    }
+    for (const [productId, wanted] of wantedByProduct) {
+      const product = productMap.get(productId)! as unknown as { quantity: number; nameAr: string; variants: { id: string; available: boolean; quantity: number }[] };
+      if (wanted > product.quantity) {
+        return NextResponse.json(
+          { error: `الكمية المطلوبة من "${product.nameAr}" غير متوفرة حاليًا`, code: 'INSUFFICIENT_STOCK' },
+          { status: 400 }
+        );
+      }
+      for (const variant of product.variants) {
+        const wantedVariant = wantedByVariant.get(variant.id) ?? 0;
+        if (wantedVariant > 0 && (variant.available === false || wantedVariant > variant.quantity)) {
+          return NextResponse.json(
+            { error: `المقاس/اللون المطلوب من "${product.nameAr}" غير متوفر حاليًا`, code: 'INSUFFICIENT_STOCK' },
+            { status: 400 }
+          );
+        }
+      }
     }
 
     // SECURITY: never trust client-supplied prices. Recompute every line item and
@@ -123,12 +170,13 @@ export async function POST(request: NextRequest) {
     const computedSubtotal = orderItems.reduce((sum, i) => sum + i.total, 0);
 
     // Generate order number
-    const orderNumber = `EST-${Date.now().toString(36).toUpperCase()}`;
+    // Random suffix: a pure timestamp order number is guessable.
+    const orderNumber = `EST-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 
     // Check discount code and recompute the discount amount server-side
     let discountCodeId: string | null = null;
     let computedDiscount = 0;
-    if (discountCode) {
+    if (discountCode && typeof discountCode === 'string' && discountCode.length <= 50) {
       const code = await db.discountCode.findUnique({
         where: { code: discountCode, active: true },
       });
@@ -157,40 +205,30 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // SECURITY: never trust the client-supplied shipping amount. When a shipping
-    // zone is selected, recompute the cost from the authoritative DB record and
-    // honour both the per-zone and the global free-shipping thresholds.
-    let safeShipping = Math.max(0, Number(shipping) || 0);
-    let resolvedZoneId: string | null = null;
-    let resolvedZoneName: string | null = null;
+    // SECURITY: never trust the client-supplied shipping amount.
+    // Shop rule: delivery inside Alexandria is a fixed EGP 50. Every other
+    // governorate has no fixed price; shipping is quoted and confirmed with
+    // the customer before dispatch, so it is stored as 0 (to be confirmed)
+    // rather than a made-up flat fee. No free-shipping threshold is active.
+    void shipping;
+    void shippingZoneId;
+    void paymentMethod;
+    void tax;
+    const governorate =
+      shippingAddress && typeof shippingAddress === 'object'
+        ? String((shippingAddress as Record<string, unknown>).governorate ?? '')
+        : '';
+    const isAlexandria = governorate === 'الإسكندرية';
+    const safeShipping = isAlexandria ? 50 : 0;
+    const resolvedZoneId: string | null = null;
+    const resolvedZoneName: string | null = governorate
+      ? isAlexandria
+        ? 'الإسكندرية - توصيل 50 جنيه'
+        : `${governorate} - الشحن يُحدد عند تأكيد الطلب`
+      : null;
 
-    if (shippingZoneId) {
-      const zone = await db.shippingZone.findFirst({
-        where: { id: String(shippingZoneId), active: true },
-      });
-      if (!zone) {
-        return NextResponse.json(
-          { error: 'منطقة الشحن المحددة غير متوفرة. يرجى تحديث الصفحة والمحاولة مرة أخرى.' },
-          { status: 400 }
-        );
-      }
-
-      // Global free-shipping threshold (from settings) takes precedence.
-      const thresholdSetting = await db.setting.findUnique({
-        where: { key: 'free_shipping_threshold' },
-      });
-      const globalThreshold = Number(thresholdSetting?.value);
-
-      const qualifiesGlobalFree =
-        Number.isFinite(globalThreshold) && globalThreshold > 0 && computedSubtotal >= globalThreshold;
-      const qualifiesZoneFree = zone.freeShippingMin > 0 && computedSubtotal >= zone.freeShippingMin;
-
-      safeShipping = qualifiesGlobalFree || qualifiesZoneFree ? 0 : Math.max(0, zone.cost);
-      resolvedZoneId = zone.id;
-      resolvedZoneName = zone.name;
-    }
-
-    const safeTax = Math.max(0, Number(tax) || 0);
+    // No tax is charged; never take a tax amount from the client.
+    const safeTax = 0;
     const computedTotal = Math.max(0, computedSubtotal + safeShipping + safeTax - computedDiscount);
 
     // Create order using server-computed monetary values only
@@ -203,7 +241,8 @@ export async function POST(request: NextRequest) {
         discountCodeId,
         shippingZoneId: resolvedZoneId,
         shippingZoneName: resolvedZoneName,
-        paymentMethod,
+        // Cash on delivery only for now, whatever the client sent.
+        paymentMethod: 'cod',
         subtotal: computedSubtotal,
         shipping: safeShipping,
         tax: safeTax,
@@ -235,7 +274,7 @@ export async function POST(request: NextRequest) {
       });
       
       // Create low stock notification if quantity is low (<= 5)
-      if (updatedProduct.quantity <= 5 && updatedProduct.quantity > 0) {
+      if (updatedProduct.quantity <= 5 && updatedProduct.quantity > 0 && await isFeatureEnabled('notify_low_stock')) {
         // Check if low stock notification already exists for this product
         const existingNotification = await db.notification.findFirst({
           where: {
@@ -259,8 +298,8 @@ export async function POST(request: NextRequest) {
       }
     }
     
-    // Create notification for new order
-    await db.notification.create({
+    // Create notification for new order (admin toggle: notify_new_order)
+    if (await isFeatureEnabled('notify_new_order')) await db.notification.create({
       data: {
         type: 'new_order',
         title: 'طلب جديد',
@@ -283,7 +322,7 @@ export async function POST(request: NextRequest) {
     }
     
     return NextResponse.json(
-      { error: errorMessage, details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: errorMessage },
       { status: 500 }
     );
   }

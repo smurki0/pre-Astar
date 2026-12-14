@@ -96,7 +96,9 @@ export async function POST(request: NextRequest) {
         },
       ],
       signature,
-      returnUrl: returnUrl || `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/?view=order-success`,
+      returnUrl: (typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//'))
+        ? returnUrl
+        : `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/?view=order-success`,
     };
     
     // For card payment, we need to redirect to Fawry's checkout page
@@ -150,6 +152,30 @@ export async function GET(request: NextRequest) {
         new URL('/?view=checkout&error=invalid_callback', request.url)
       );
     }
+
+    // SECURITY: this callback previously marked orders paid with NO
+    // verification at all - anyone who guessed an order number could fake a
+    // payment. The shop is cash-on-delivery only, so refuse unless Fawry is
+    // explicitly enabled+configured, and verify the signature + amount.
+    // NOTE: confirm the signature field order against current Fawry docs
+    // before enabling Fawry; failing closed is deliberate.
+    const fawrySettings = await getFawrySettings();
+    if (!fawrySettings.enabled || !fawrySettings.merchantCode || !fawrySettings.securityKey || !signature) {
+      return NextResponse.redirect(
+        new URL('/?view=checkout&error=payment_not_enabled', request.url)
+      );
+    }
+    const expectedSignature = crypto.createHash('sha256').update(
+      fawrySettings.merchantCode + merchantRefNumber + (fawryRefNumber || '') +
+      (paymentAmount || '') + orderStatus + (paymentMethod || '') + fawrySettings.securityKey
+    ).digest('hex');
+    const sigOk = signature.length === expectedSignature.length &&
+      crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature));
+    if (!sigOk) {
+      return NextResponse.redirect(
+        new URL('/?view=checkout&error=invalid_signature', request.url)
+      );
+    }
     
     // Find the order by order number
     const order = await db.order.findFirst({
@@ -162,7 +188,8 @@ export async function GET(request: NextRequest) {
       );
     }
     
-    if (orderStatus === 'PAID' || orderStatus === 'SUCCESS') {
+    if ((orderStatus === 'PAID' || orderStatus === 'SUCCESS')
+        && Math.abs(parseFloat(paymentAmount || '0') - order.total) < 0.01) {
       // Update order payment status
       await db.order.update({
         where: { id: order.id },

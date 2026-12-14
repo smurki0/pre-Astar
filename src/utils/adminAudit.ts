@@ -38,7 +38,3 @@ export const logAdminAction = (section: string, action: string, details?: any) =
     // ignore
   }
 }
-
-export const clearAuditLog = () => {
-  try { localStorage.removeItem('estar_admin_audit') } catch {}
-}

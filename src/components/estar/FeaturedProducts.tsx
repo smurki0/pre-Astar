@@ -115,14 +115,17 @@ export function FeaturedProducts({
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
           {loading
             ? Array.from({ length: limit }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
               ))
-            : products.map((product) => (
+            : products.map((product, index) => (
                 <Link key={product.id} href={`/product/${product.slug}`}>
                   <ProductCard
+                    // First row only (2 on mobile, 4 on desktop): eager so
+                    // near-the-fold cards don't wait for lazy loading.
+                    eager={index < 4}
                     product={product as unknown as Product}
                     onAddToCart={handleAddToCart}
                     onToggleWishlist={handleToggleWishlist}
@@ -160,7 +163,7 @@ export function FeaturedProductsSkeleton({ count = 8 }: { count?: number }) {
           </div>
           <div className="h-10 w-28 bg-muted animate-pulse rounded-full" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
           {Array.from({ length: count }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}

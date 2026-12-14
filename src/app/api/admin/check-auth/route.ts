@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
-import { requireAdmin, getUserFromRequest } from '@/lib/auth'
+import { getUserFromRequest } from '@/lib/auth'
 
 // GET /api/admin/check-auth - Server-side admin auth check
 export async function GET(request: NextRequest) {

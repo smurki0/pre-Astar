@@ -13,7 +13,6 @@ import {
   LogOut,
   ChevronDown,
   Bell,
-  Search,
   ExternalLink,
   Store,
   Image,
@@ -31,8 +30,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -476,7 +474,7 @@ function AdminHeader() {
               )}
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80 p-0">
+          <DropdownMenuContent align="end" className="w-[min(20rem,calc(100vw-2rem))] p-0">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
               <DropdownMenuLabel className="p-0">الإشعارات</DropdownMenuLabel>
               {unreadCount > 0 && (
@@ -605,7 +603,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <AdminSidebar />
       <SidebarInset>
         <AdminHeader />
-        <main className="flex-1 bg-background p-4 md:p-6 overflow-auto">
+        <main className="flex-1 min-w-0 bg-background p-4 md:p-6 overflow-auto">
           {children}
         </main>
       </SidebarInset>

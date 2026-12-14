@@ -13,7 +13,6 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/estar/ThemeProvider";
 import { I18nProvider as LanguageProvider } from "@/lib/i18n";
-import { CartDrawer } from "@/components/estar/CartDrawer";
 import { Analytics as CustomAnalytics } from "@/components/estar/Analytics";
 import { SEOHead } from "@/components/estar/SEOHead";
 import { MaintenanceChecker } from "@/components/estar/MaintenanceChecker";
@@ -23,7 +22,6 @@ import { WhatsAppButton } from "@/components/estar/WhatsAppButton";
 import { WinterSnow } from "@/components/estar/WinterSnow";
 import { FaviconManager } from "@/components/estar/FaviconManager";
 import SessionProvider from "@/components/estar/SessionProvider";
-import { Analytics } from "@vercel/analytics/next"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,14 +38,14 @@ const GOOGLE_SITE_VERIFICATION =
 
 const baseMetadata: Metadata = {
   title: {
-    default: "Astar | استآر - أزياء محتشمة عصرية",
-    template: "%s | Astar استآر"
+    default: "ASTAR | أبو أنس - عبايات وملابس محتشمة",
+    template: "%s | ASTAR أبو أنس"
   },
-  description: "اكتشفي أحدث تشكيلة من الملابس المحتشمة والحجابات العصرية. عباءات، فساتين، بلوزات بأعلى جودة وأفضل الأسعار. شحن سريع لجميع أنحاء مصر والخليج.",
-  keywords: ["عبايات", "حجاب", "ملابس محتشمة", "فساتين", "أزياء إسلامية", "modest fashion", "hijab", "abayas", "استآر", "Astar"],
-  authors: [{ name: "Astar Team" }],
-  creator: "Astar",
-  publisher: "Astar",
+  description: "عبايات وملابس محتشمة من محل أبو أنس في الإسكندرية. الدفع عند الاستلام، التوصيل داخل الإسكندرية 50 جنيه، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.",
+  keywords: ["عبايات", "حجاب", "ملابس محتشمة", "فساتين", "عبايات اسكندرية", "modest fashion", "hijab", "abayas", "أبو أنس", "ASTAR"],
+  authors: [{ name: "ASTAR | Abu Anas" }],
+  creator: "ASTAR | Abu Anas",
+  publisher: "ASTAR | Abu Anas",
   robots: {
     index: true,
     follow: true,
@@ -61,29 +59,24 @@ const baseMetadata: Metadata = {
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "Astar | استآر - أزياء محتشمة عصرية",
-    description: "اكتشفي أحدث تشكيلة من الملابس المحتشمة والحجابات العصرية",
-    url: "https://astar.com",
-    siteName: "Astar",
+    title: "ASTAR | أبو أنس - عبايات وملابس محتشمة",
+    description: "عبايات وملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.",
+    url: "https://astar-hijab.vercel.app",
+    siteName: "ASTAR | Abu Anas",
     type: "website",
     locale: "ar_EG",
-    alternateLocale: ["en_US", "ar_SA"],
+    alternateLocale: ["en_US"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Astar | استآر - أزياء محتشمة",
-    description: "اكتشفي أحدث تشكيلة من الملابس المحتشمة والحجابات العصرية",
-    creator: "@astar_fashion",
+    title: "ASTAR | أبو أنس - عبايات وملابس محتشمة",
+    description: "عبايات وملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.",
   },
   verification: {
     google: GOOGLE_SITE_VERIFICATION,
   },
   alternates: {
-    canonical: "https://astar.com",
-    languages: {
-      "ar": "https://astar.com",
-      "en": "https://astar.com/en",
-    },
+    canonical: "https://astar-hijab.vercel.app",
   },
   category: "Fashion & Clothing",
   classification: "E-Commerce - Modest Fashion",
@@ -200,6 +193,29 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen`}
       >
+        {/* Store identity for search engines. No opening hours / geo until
+            Mohammed confirms them. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "ClothingStore",
+              name: "ASTAR | أبو أنس",
+              url: "https://astar-hijab.vercel.app",
+              telephone: "+201223618815",
+              address: {
+                "@type": "PostalAddress",
+                streetAddress: "شارع محمد عطية، المندرة قبلي",
+                addressLocality: "الإسكندرية",
+                addressCountry: "EG",
+              },
+              sameAs: ["https://www.instagram.com/storeaboanas"],
+              currenciesAccepted: "EGP",
+              paymentAccepted: "Cash on delivery",
+            }),
+          }}
+        />
         {/* Google Analytics (gtag.js) */}
         {GA_ID && (
           <>

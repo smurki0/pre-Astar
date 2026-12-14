@@ -45,6 +45,7 @@ interface Category {
   nameEn: string
   nameAr: string
   slug: string
+  _count?: { products: number }
 }
 
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -323,12 +324,17 @@ export function ProductFilters({ onFilterChange, initialCategory, className }: P
         const response = await csrfFetch('/api/categories')
         if (response.ok) {
           const data = await response.json()
-          setCategories(data.map((cat: Category) => ({
-            id: cat.id,
-            nameEn: cat.nameEn,
-            nameAr: cat.nameAr,
-            slug: cat.slug,
-          })))
+          setCategories(
+            (Array.isArray(data) ? data : [])
+              // Hide empty categories until they have products.
+              .filter((cat: Category) => (cat._count?.products ?? 0) > 0)
+              .map((cat: Category) => ({
+                id: cat.id,
+                nameEn: cat.nameEn,
+                nameAr: cat.nameAr,
+                slug: cat.slug,
+              }))
+          )
         }
       } catch (error) {
         // Handle error silently

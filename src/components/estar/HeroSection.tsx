@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Image from 'next/image';
+import { SmartImage } from './SmartImage';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -31,8 +31,7 @@ interface Banner {
 }
 
 // Validate banner image sources before handing them to the carousel.
-// The carousel <Image> renders with `unoptimized`, so we are not limited to the
-// Next.js remotePatterns whitelist here. We accept:
+// next.config allows every http(s) host through the optimizer, so we accept:
 //   - relative paths served from /public (e.g. admin uploads at /uploads/...)
 //   - absolute http(s) URLs (any host)
 // and reject anything else (empty, data:, javascript:, etc.).
@@ -190,13 +189,20 @@ export function HeroSection() {
       <section className="relative w-full h-[60vh] md:h-[80vh]">
         {/* Background Image from settings or gradient */}
         {heroImage ? (
-          <div className="absolute inset-0">
-            <Image
+          <div className="absolute inset-0 bg-muted">
+            {/* LCP image: preload + high fetch priority. sizes=100vw lets
+                phones pull a ~750-828px variant instead of the original.
+                (settings.hero_image_mobile exists in admin but is not wired
+                up: rendering two breakpoint <Image>s would download both;
+                it needs <picture> art direction to be a win.) */}
+            <SmartImage
               src={heroImage}
               alt={heroTitle}
               fill
               className="object-cover"
               priority
+              fetchPriority="high"
+              quality={85}
               sizes="100vw"
             />
             <div className="absolute inset-0 bg-black/40" />
@@ -251,14 +257,18 @@ export function HeroSection() {
                 {/* Background Image */}
                 <div className="absolute inset-0">
                   {banner.image && isValidImageUrl(banner.image) ? (
-                    <Image
+                    <SmartImage
                       src={banner.image}
                       alt={language === 'ar' ? (banner.titleAr || '') : (banner.titleEn || '')}
                       fill
                       className="object-cover"
+                      // Only the first slide is the LCP image; later slides
+                      // load lazily at low priority (carousel auto-plays).
                       priority={index === 0}
+                      fetchPriority={index === 0 ? 'high' : 'low'}
+                      loading={index === 0 ? undefined : 'lazy'}
+                      quality={85}
                       sizes="100vw"
-                      unoptimized  // Fallback for edge cases
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-primary to-primary/80" />

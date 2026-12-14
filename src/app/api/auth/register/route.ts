@@ -5,25 +5,35 @@ import { hashPassword } from '@/lib/auth'
 // POST /api/auth/register
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, phone, password } = await request.json()
+    const body = await request.json()
+    const name = typeof body?.name === 'string' ? body.name.trim() : ''
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+    const phone = typeof body?.phone === 'string' ? body.phone.trim() : ''
+    const password = typeof body?.password === 'string' ? body.password : ''
 
-    // Basic validation
+    // Basic validation (types + length caps: unbounded fields are a cheap
+    // way to bloat the DB / make bcrypt chew on a megabyte-long password)
     if (!name || !email || !phone || !password) {
       return NextResponse.json({ error: 'جميع الحقول مطلوبة' }, { status: 400 })
     }
+    if (name.length > 100 || email.length > 254 || phone.length > 20 || password.length > 128) {
+      return NextResponse.json({ error: 'بيانات غير صالحة' }, { status: 400 })
+    }
 
     // Email format simple check
-    const emailRegex = /\S+@\S+\.\S+/
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(email)) {
       return NextResponse.json({ error: 'بريد إلكتروني غير صالح' }, { status: 400 })
     }
 
-    if (password.length < 6) {
-      return NextResponse.json({ error: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' }, { status: 400 })
+    if (password.length < 8) {
+      return NextResponse.json({ error: 'كلمة المرور يجب أن تكون 8 أحرف على الأقل' }, { status: 400 })
     }
 
-    // Check for existing user
-    const existing = await db.user.findUnique({ where: { email } })
+    // Check for existing user (case-insensitive: emails are stored lowercase)
+    const existing = await db.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+    })
     if (existing) {
       return NextResponse.json({ error: 'يوجد حساب بهذا البريد الإلكتروني بالفعل' }, { status: 409 })
     }

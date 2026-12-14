@@ -79,19 +79,4 @@ export function useSession(): UseSessionReturn {
   }
 }
 
-// Admin-only hook - returns null if not admin
-export function useAdminSession() {
-  const { user, isAuthenticated, isAdmin, isLoading, logout } = useSession()
-
-  if (!isLoading && (!isAuthenticated || !isAdmin)) {
-    return null
-  }
-
-  return {
-    user,
-    isLoading,
-    logout,
-  }
-}
-
 export default useSession

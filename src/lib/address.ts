@@ -10,6 +10,9 @@ export function normalizeAddress(body: Record<string, unknown>) {
   const label = typeof body.label === 'string' ? body.label.trim() : '';
 
   if (!firstName || !lastName) return { error: 'الاسم الأول واسم العائلة مطلوبان' } as const;
+  if (firstName.length > 50 || lastName.length > 50 || phone.length > 20 || address.length > 300 || city.length > 100 || postalCode.length > 20 || label.length > 50) {
+    return { error: 'بيانات العنوان طويلة جدًا' } as const;
+  }
   if (!phone || phone.length < 10) return { error: 'رقم هاتف صحيح مطلوب' } as const;
   if (!address || address.length < 5) return { error: 'العنوان مطلوب' } as const;
   if (!city) return { error: 'المدينة مطلوبة' } as const;

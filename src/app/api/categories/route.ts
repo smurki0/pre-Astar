@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 
 // GET /api/categories - List all categories
 export async function GET() {
@@ -26,6 +27,10 @@ export async function GET() {
 
 // POST /api/categories - Create category
 export async function POST(request: NextRequest) {
+  // Category writes are admin-only (the admin UI uses this route); they were
+  // previously reachable by anyone without a session.
+  const authResult = await requireAdmin(request);
+  if (authResult instanceof NextResponse) return authResult;
   try {
     const body = await request.json();
     const { nameEn, nameAr, slug, descriptionEn, descriptionAr, image, parentId } = body;
@@ -72,7 +77,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating category:', error);
     return NextResponse.json(
-      { error: 'Failed to create category', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Failed to create category' },
       { status: 500 }
     );
   }

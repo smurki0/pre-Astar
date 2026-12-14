@@ -1,7 +1,16 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { randomUUID } from 'crypto'
 
 const prisma = new PrismaClient()
+
+// SECURITY: admin password comes from the environment only; demo customer
+// passwords are random and unknown, so those accounts cannot be logged into.
+const adminPassword = process.env.ADMIN_PASSWORD ?? ''
+if (adminPassword.length < 12) {
+  throw new Error('Set ADMIN_PASSWORD (min 12 chars) in the environment before running this script')
+}
+
 
 async function main() {
   console.log('Seeding test reviews...')
@@ -11,7 +20,7 @@ async function main() {
     prisma.user.create({
       data: {
         email: 'customer1@test.com',
-        password: await bcrypt.hash('password123', 10),
+        password: await bcrypt.hash(randomUUID(), 10),
         name: 'فاطمة أحمد',
         phone: '+966501234567',
       }
@@ -19,7 +28,7 @@ async function main() {
     prisma.user.create({
       data: {
         email: 'customer2@test.com',
-        password: await bcrypt.hash('password123', 10),
+        password: await bcrypt.hash(randomUUID(), 10),
         name: 'نورة العتيبي',
         phone: '+966501234568',
       }
@@ -29,7 +38,7 @@ async function main() {
       update: {},
       create: {
         email: 'admin@assttar.com',
-        password: await bcrypt.hash('Mohammed@admin.assttar', 10),
+        password: await bcrypt.hash(adminPassword, 10),
         name: 'Admin',
         phone: '+966500000000',
         role: 'admin',
@@ -94,7 +103,6 @@ async function main() {
   }
 
   console.log('✅ Created 5 test reviews!')
-  console.log('Admin login: admin@assttar.com / Mohammed@admin.assttar')
 }
 
 main()

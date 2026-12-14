@@ -54,6 +54,20 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import { ImageUploader } from './ImageUploader'
 import { dispatchSettingsUpdate } from '@/hooks/useSiteSettings'
+import { AnnouncementBar } from './AnnouncementBar'
+import {
+  ANNOUNCEMENT_MESSAGES_AR_DEFAULT,
+  ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
+  DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
+  TRUST_ICON_NAMES,
+  TRUST_ITEMS_DEFAULT,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
+  renderWhatsAppOrderMessage,
+  announcementIntervalMs,
+  parseStringList,
+  type TrustItem,
+} from '@/lib/site-content'
 import {
   Settings,
   Palette,
@@ -82,6 +96,11 @@ import {
   Download,
   Upload,
   Check,
+  ChevronUp,
+  ChevronDown,
+  Megaphone,
+  Sparkles,
+  MessageCircle,
 } from 'lucide-react'
 
 // Types
@@ -182,7 +201,7 @@ const defaultSettings: SiteSettings = {
   payment_cod_fee: '0',
   
   // Shipping
-  free_shipping_threshold: '2000',
+  free_shipping_threshold: '0',
   default_shipping_cost: '50',
   
   // Tax
@@ -279,46 +298,36 @@ const defaultSettings: SiteSettings = {
   tiktok_pixel_id: '',
   
   // Contact
-  site_email: 'info@estar.com',
-  site_phone: '+966 50 000 0000',
-  site_whatsapp: '+966500000000',
-  site_address_ar: 'الرياض، المملكة العربية السعودية',
-  site_address_en: 'Riyadh, Saudi Arabia',
-  working_hours_ar: 'السبت - الخميس: 9 صباحاً - 10 مساءً',
-  working_hours_en: 'Sat - Thu: 9 AM - 10 PM',
-  
+  site_email: 'astaar.hijab@gmail.com',
+  site_phone: '+20 122 361 8815',
+  site_whatsapp: '+201223618815',
+  site_address_ar: 'الإسكندرية، المندرة قبلي، شارع محمد عطية',
+  site_address_en: 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt',
+  working_hours_ar: '',
+  working_hours_en: '',
+
   // Social
-  social_instagram: '',
+  social_instagram: 'https://www.instagram.com/storeaboanas',
   social_twitter: '',
   social_facebook: '',
   social_tiktok: '',
   social_snapchat: '',
-  
-  // Footer
-  footer_about_ar: 'استآر - وجهتك الأولى للأزياء المحتشمة العصرية.',
-  footer_about_en: 'Astar - Your destination for modern modest fashion.',
-  footer_logo: '',
-  
-  // Announcement
-  announcement_text_ar: 'شحن مجاني للطلبات أكثر من 2000 جنيه',
-  announcement_text_en: 'Free shipping on orders over 2000 EGP',
-  announcement_enabled: 'true',
-}
 
-// Color preview component
-function ColorPreview({ color, label }: { color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <div 
-        className="w-12 h-12 rounded-lg border shadow-sm"
-        style={{ backgroundColor: color }}
-      />
-      <div>
-        <p className="text-sm font-medium">{label}</p>
-        <p className="text-xs text-muted-foreground">{color}</p>
-      </div>
-    </div>
-  )
+  // Footer
+  footer_about_ar: 'ASTAR | أبو أنس - ملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.',
+  footer_about_en: 'ASTAR | Abu Anas - modest clothing from our Alexandria shop, cash on delivery.',
+  footer_logo: '',
+
+  // Announcement
+  announcement_text_ar: 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب',
+  announcement_text_en: 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation',
+  announcement_enabled: 'true',
+  announcement_messages_ar: ANNOUNCEMENT_MESSAGES_AR_DEFAULT,
+  announcement_messages_en: ANNOUNCEMENT_MESSAGES_EN_DEFAULT,
+  announcement_interval_seconds: DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS,
+  trust_items: TRUST_ITEMS_DEFAULT,
+  whatsapp_order_message_ar: DEFAULT_WHATSAPP_ORDER_MESSAGE_AR,
+  whatsapp_order_message_en: DEFAULT_WHATSAPP_ORDER_MESSAGE_EN,
 }
 
 // Shipping zone dialog
@@ -456,6 +465,213 @@ function ShippingZoneDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Announcement bar + trust strip editors (JSON-encoded settings)
+// ---------------------------------------------------------------------------
+
+const TRUST_ICON_LABELS: Record<string, string> = {
+  ShieldCheck: 'درع الأمان',
+  Truck: 'شاحنة توصيل',
+  MapPin: 'موقع / محافظات',
+  MessageCircle: 'واتساب / رسائل',
+  RefreshCcw: 'استبدال',
+  Sparkles: 'لمعة / تميز',
+  Clock: 'وقت',
+  Phone: 'هاتف',
+  BadgeCheck: 'موثوق',
+  Heart: 'قلب',
+}
+
+function moveItem<T>(list: T[], index: number, direction: -1 | 1): T[] {
+  const target = index + direction
+  if (target < 0 || target >= list.length) return list
+  const next = [...list]
+  const [item] = next.splice(index, 1)
+  next.splice(target, 0, item)
+  return next
+}
+
+function RowControls({
+  index,
+  total,
+  onMove,
+  onRemove,
+}: {
+  index: number
+  total: number
+  onMove: (direction: -1 | 1) => void
+  onRemove: () => void
+}) {
+  return (
+    <div className="flex shrink-0 items-center gap-1">
+      <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={index === 0}
+        onClick={() => onMove(-1)} aria-label="نقل لأعلى">
+        <ChevronUp className="h-4 w-4" />
+      </Button>
+      <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={index === total - 1}
+        onClick={() => onMove(1)} aria-label="نقل لأسفل">
+        <ChevronDown className="h-4 w-4" />
+      </Button>
+      <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive"
+        onClick={onRemove} aria-label="حذف">
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </div>
+  )
+}
+
+function MessageListEditor({
+  label,
+  value,
+  fallback,
+  placeholder,
+  onChange,
+}: {
+  label: string
+  value: string
+  fallback: string
+  placeholder: string
+  onChange: (json: string) => void
+}) {
+  const [messages, setMessages] = React.useState<string[]>(() => parseStringList(value || fallback))
+  const lastEmitted = React.useRef<string | null>(null)
+
+  // Sync when settings finish loading from the API (not on our own edits).
+  React.useEffect(() => {
+    if (value && value !== lastEmitted.current) {
+      setMessages(parseStringList(value))
+    }
+  }, [value])
+
+  const emit = (next: string[]) => {
+    setMessages(next)
+    const json = JSON.stringify(next.map((m) => m.trim()).filter(Boolean))
+    lastEmitted.current = json
+    onChange(json)
+  }
+
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      <div className="space-y-2">
+        {messages.map((message, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <Badge variant="secondary" className="shrink-0">{i + 1}</Badge>
+            <Input
+              value={message}
+              placeholder={placeholder}
+              onChange={(e) => {
+                const next = [...messages]
+                next[i] = e.target.value
+                emit(next)
+              }}
+            />
+            <RowControls
+              index={i}
+              total={messages.length}
+              onMove={(dir) => emit(moveItem(messages, i, dir))}
+              onRemove={() => emit(messages.filter((_, j) => j !== i))}
+            />
+          </div>
+        ))}
+        {messages.length === 0 && (
+          <p className="text-sm text-muted-foreground">لا توجد رسائل — أضف رسالة واحدة على الأقل.</p>
+        )}
+      </div>
+      <Button type="button" variant="outline" size="sm" className="gap-1.5"
+        onClick={() => emit([...messages, ''])}>
+        <Plus className="h-4 w-4" /> إضافة رسالة
+      </Button>
+    </div>
+  )
+}
+
+function TrustItemsEditor({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (json: string) => void
+}) {
+  const parseRaw = (raw: string): TrustItem[] => {
+    try {
+      const parsed = JSON.parse(raw || TRUST_ITEMS_DEFAULT)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed as TrustItem[]
+    } catch { /* fall through */ }
+    return JSON.parse(TRUST_ITEMS_DEFAULT) as TrustItem[]
+  }
+  const [items, setItems] = React.useState<TrustItem[]>(() => parseRaw(value))
+  const lastEmitted = React.useRef<string | null>(null)
+
+  React.useEffect(() => {
+    if (value && value !== lastEmitted.current) setItems(parseRaw(value))
+  }, [value])
+
+  const emit = (next: TrustItem[]) => {
+    setItems(next)
+    const json = JSON.stringify(next)
+    lastEmitted.current = json
+    onChange(json)
+  }
+
+  const update = (index: number, patch: Partial<TrustItem>) => {
+    const next = [...items]
+    next[index] = { ...next[index], ...patch }
+    emit(next)
+  }
+
+  return (
+    <div className="space-y-3">
+      {items.map((item, i) => (
+        <div key={i} className="space-y-3 rounded-xl border p-4">
+          <div className="flex items-center justify-between gap-2">
+            <Badge variant="secondary">ميزة {i + 1}</Badge>
+            <RowControls
+              index={i}
+              total={items.length}
+              onMove={(dir) => emit(moveItem(items, i, dir))}
+              onRemove={() => emit(items.filter((_, j) => j !== i))}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label>الأيقونة</Label>
+              <Select value={item.icon} onValueChange={(v) => update(i, { icon: v as TrustItem['icon'] })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {TRUST_ICON_NAMES.map((name) => (
+                    <SelectItem key={name} value={name}>{TRUST_ICON_LABELS[name] || name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>العنوان (عربي)</Label>
+              <Input value={item.title_ar} onChange={(e) => update(i, { title_ar: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>الوصف (عربي)</Label>
+              <Input value={item.desc_ar} onChange={(e) => update(i, { desc_ar: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>العنوان (إنجليزي)</Label>
+              <Input value={item.title_en} onChange={(e) => update(i, { title_en: e.target.value })} dir="ltr" />
+            </div>
+            <div className="space-y-2">
+              <Label>الوصف (إنجليزي)</Label>
+              <Input value={item.desc_en} onChange={(e) => update(i, { desc_en: e.target.value })} dir="ltr" />
+            </div>
+          </div>
+        </div>
+      ))}
+      <Button type="button" variant="outline" size="sm" className="gap-1.5"
+        onClick={() => emit([...items, { icon: 'Sparkles', title_ar: '', desc_ar: '', title_en: '', desc_en: '' }])}>
+        <Plus className="h-4 w-4" /> إضافة ميزة
+      </Button>
+    </div>
   )
 }
 
@@ -1632,6 +1848,144 @@ export function AdminSettings() {
             <div className="grid gap-6">
               <Card>
                 <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Megaphone className="h-5 w-5 text-primary" />
+                    شريط الإعلانات العلوي
+                  </CardTitle>
+                  <CardDescription>
+                    الرسائل اللي بتظهر في الشريط اللي فوق الموقع وبتتبدل بينها تلقائيًا بحركة ناعمة
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label>تفعيل الشريط</Label>
+                      <p className="text-sm text-muted-foreground">إظهار شريط الإعلانات أعلى كل الصفحات</p>
+                    </div>
+                    <Switch
+                      checked={settings.announcement_enabled === 'true'}
+                      onCheckedChange={(checked) => updateSetting('announcement_enabled', checked ? 'true' : 'false')}
+                    />
+                  </div>
+                  <Separator />
+                  <MessageListEditor
+                    label="الرسائل (عربي)"
+                    value={settings.announcement_messages_ar}
+                    fallback={ANNOUNCEMENT_MESSAGES_AR_DEFAULT}
+                    placeholder="مثال: الدفع عند الاستلام"
+                    onChange={(json) => updateSetting('announcement_messages_ar', json)}
+                  />
+                  <MessageListEditor
+                    label="الرسائل (إنجليزي)"
+                    value={settings.announcement_messages_en}
+                    fallback={ANNOUNCEMENT_MESSAGES_EN_DEFAULT}
+                    placeholder="e.g. Cash on delivery"
+                    onChange={(json) => updateSetting('announcement_messages_en', json)}
+                  />
+                  <div className="space-y-2">
+                    <Label>مدة عرض كل رسالة (بالثواني)</Label>
+                    <Input
+                      type="number"
+                      min="2"
+                      max="30"
+                      step="1"
+                      value={settings.announcement_interval_seconds}
+                      onChange={(e) => updateSetting('announcement_interval_seconds', e.target.value)}
+                      className="w-32"
+                    />
+                    <p className="text-xs text-muted-foreground">من 2 إلى 30 ثانية — الافتراضي 4 ثواني</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>معاينة مباشرة</Label>
+                    <div className="overflow-hidden rounded-xl border" dir="rtl">
+                      <AnnouncementBar
+                        messages={parseStringList(settings.announcement_messages_ar)}
+                        intervalMs={announcementIntervalMs(settings.announcement_interval_seconds)}
+                        isRTL
+                        winter={settings.winter_theme_enabled === 'true'}
+                        winterSnow={settings.winter_snow_enabled !== 'false'}
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-primary" />
+                    مميزات المتجر تحت الهيرو
+                  </CardTitle>
+                  <CardDescription>
+                    البطاقات اللي بتظهر تحت صور البنر الرئيسي في الصفحة الرئيسية (الدفع، التوصيل، الشحن...)
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TrustItemsEditor
+                    value={settings.trust_items}
+                    onChange={(json) => updateSetting('trust_items', json)}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageCircle className="h-5 w-5 text-primary" />
+                    رسالة طلب المنتج من واتساب
+                  </CardTitle>
+                  <CardDescription>
+                    نص الرسالة الجاهزة اللي بتتبعت لما العميلة تضغط زر الطلب واتساب في صفحة المنتج أو على كارت المنتج
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5">
+                  <div className="space-y-2">
+                    <Label>نص الرسالة (عربي)</Label>
+                    <Textarea
+                      value={settings.whatsapp_order_message_ar}
+                      onChange={(e) => updateSetting('whatsapp_order_message_ar', e.target.value)}
+                      rows={9}
+                      dir="rtl"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>نص الرسالة (إنجليزي)</Label>
+                    <Textarea
+                      value={settings.whatsapp_order_message_en}
+                      onChange={(e) => updateSetting('whatsapp_order_message_en', e.target.value)}
+                      rows={9}
+                      dir="ltr"
+                    />
+                  </div>
+                  <p className="text-xs leading-6 text-muted-foreground">
+                    استخدم المتغيرات دي وسيتم استبدالها تلقائيًا ببيانات المنتج:{' '}
+                    <code dir="ltr">{'{product}'}</code> اسم المنتج،{' '}
+                    <code dir="ltr">{'{price}'}</code> السعر،{' '}
+                    <code dir="ltr">{'{color}'}</code> اللون،{' '}
+                    <code dir="ltr">{'{size}'}</code> المقاس،{' '}
+                    <code dir="ltr">{'{quantity}'}</code> الكمية.
+                    أي سطر فيه متغير فاضي (زي اللون والمقاس عند الطلب السريع من الكارت) هيتشال من الرسالة تلقائيًا.
+                  </p>
+                  <div className="space-y-2">
+                    <Label>معاينة الرسالة</Label>
+                    <div
+                      className="whitespace-pre-line rounded-xl border bg-muted/40 p-4 text-sm leading-7"
+                      dir="rtl"
+                    >
+                      {renderWhatsAppOrderMessage(settings.whatsapp_order_message_ar, {
+                        product: 'عباية فراشة',
+                        price: 950,
+                        color: 'أسود',
+                        size: 'XL',
+                        quantity: 1,
+                      })}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
                   <CardTitle>البنر الرئيسي</CardTitle>
                   <CardDescription>تخصيص البنر الرئيسي في الصفحة الرئيسية</CardDescription>
                 </CardHeader>
@@ -2791,7 +3145,7 @@ export function AdminSettings() {
                         try {
                           const response = await csrfFetch('/api/seo/robots')
                           if (response.ok) {
-                            const data = await response.json()
+                            await response.json()
                             toast({ title: 'Robots.txt', description: 'تم تحديث ملف Robots.txt بنجاح' })
                           }
                         } catch {
