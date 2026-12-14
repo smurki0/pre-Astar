@@ -182,7 +182,7 @@ const defaultSettings: SiteSettings = {
   payment_cod_fee: '0',
   
   // Shipping
-  free_shipping_threshold: '2000',
+  free_shipping_threshold: '0',
   default_shipping_cost: '50',
   
   // Tax
@@ -279,29 +279,29 @@ const defaultSettings: SiteSettings = {
   tiktok_pixel_id: '',
   
   // Contact
-  site_email: 'info@estar.com',
-  site_phone: '+966 50 000 0000',
-  site_whatsapp: '+966500000000',
-  site_address_ar: 'الرياض، المملكة العربية السعودية',
-  site_address_en: 'Riyadh, Saudi Arabia',
-  working_hours_ar: 'السبت - الخميس: 9 صباحاً - 10 مساءً',
-  working_hours_en: 'Sat - Thu: 9 AM - 10 PM',
-  
+  site_email: 'astaar.hijab@gmail.com',
+  site_phone: '+20 122 361 8815',
+  site_whatsapp: '+201223618815',
+  site_address_ar: 'الإسكندرية، المندرة قبلي، شارع محمد عطية',
+  site_address_en: 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt',
+  working_hours_ar: '',
+  working_hours_en: '',
+
   // Social
-  social_instagram: '',
+  social_instagram: 'https://www.instagram.com/storeaboanas',
   social_twitter: '',
   social_facebook: '',
   social_tiktok: '',
   social_snapchat: '',
-  
+
   // Footer
-  footer_about_ar: 'استآر - وجهتك الأولى للأزياء المحتشمة العصرية.',
-  footer_about_en: 'Astar - Your destination for modern modest fashion.',
+  footer_about_ar: 'ASTAR | أبو أنس - ملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.',
+  footer_about_en: 'ASTAR | Abu Anas - modest clothing from our Alexandria shop, cash on delivery.',
   footer_logo: '',
-  
+
   // Announcement
-  announcement_text_ar: 'شحن مجاني للطلبات أكثر من 2000 جنيه',
-  announcement_text_en: 'Free shipping on orders over 2000 EGP',
+  announcement_text_ar: 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب',
+  announcement_text_en: 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation',
   announcement_enabled: 'true',
 }
 

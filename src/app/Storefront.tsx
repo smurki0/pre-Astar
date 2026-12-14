@@ -8,7 +8,6 @@ import { HeroSection } from '@/components/estar/HeroSection'
 import { FeaturedProducts } from '@/components/estar/FeaturedProducts'
 import { CategoriesSection } from '@/components/estar/CategoriesSection'
 import { TestimonialsSection } from '@/components/estar/TestimonialsSection'
-import { NewsletterSection } from '@/components/estar/NewsletterSection'
 import { ProductGrid } from '@/components/estar/ProductGrid'
 import { ProductDetails } from '@/components/estar/ProductDetails'
 import { ProductFilters, type FilterState } from '@/components/estar/ProductFilters'
@@ -18,6 +17,7 @@ import { AuthModal } from '@/components/estar/AuthModal'
 import { UserProfile } from '@/components/estar/UserProfile'
 import { AboutPage } from '@/components/estar/AboutPage'
 import { ContactPage } from '@/components/estar/ContactPage'
+import { PolicyPage } from '@/components/estar/PolicyPage'
 import { AdminLayout } from '@/components/estar/AdminLayout'
 import { AdminStats } from '@/components/estar/AdminStats'
 import { AdminProducts } from '@/components/estar/AdminProducts'
@@ -64,8 +64,12 @@ type ViewType =
   | 'cart' 
   | 'checkout' 
   | 'wishlist' 
-  | 'about' 
-  | 'contact' 
+  | 'about'
+  | 'contact'
+  | 'shipping'
+  | 'returns'
+  | 'privacy'
+  | 'terms'
   | 'login' 
   | 'profile' 
   | 'orders' 
@@ -114,7 +118,7 @@ function AppContent() {
 
   // Warm the main pages once so moving between them is instant.
   React.useEffect(() => {
-    ;['/?view=home', '/?view=shop', '/?view=about', '/?view=contact'].forEach((href) =>
+    ;['/', '/?view=shop', '/?view=about', '/?view=contact'].forEach((href) =>
       router.prefetch(href)
     )
   }, [router])
@@ -206,6 +210,10 @@ function AppContent() {
           {view === 'wishlist' && <WishlistPage navigateTo={navigateTo} />}
           {view === 'about' && <AboutPage />}
           {view === 'contact' && <ContactPage />}
+          {view === 'shipping' && <PolicyPage kind="shipping" />}
+          {view === 'returns' && <PolicyPage kind="returns" />}
+          {view === 'privacy' && <PolicyPage kind="privacy" />}
+          {view === 'terms' && <PolicyPage kind="terms" />}
           {view === 'login' && <LoginPage navigateTo={navigateTo} />}
           {view === 'profile' && <ProfilePage navigateTo={navigateTo} />}
           {view === 'orders' && <OrdersPage navigateTo={navigateTo} />}
@@ -231,12 +239,19 @@ function HomePage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
   const { settings } = useSiteSettings()
   
   const showTestimonials = settings.show_testimonials !== 'false'
-  const showNewsletter = settings.show_newsletter !== 'false'
   const featuredProductsCount = parseInt(settings.featured_products_count) || 8
-  
+
   return (
     <>
       <HeroSection />
+      {/* Trust bar: the real ordering terms, up front */}
+      <section className="border-b border-border bg-secondary/30" dir="rtl">
+        <div className="container mx-auto px-4 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-sm font-medium text-foreground">
+          <p>الدفع عند الاستلام</p>
+          <p>التوصيل داخل الإسكندرية 50 جنيه</p>
+          <p>شحن المحافظات يُحدد عند تأكيد الطلب</p>
+        </div>
+      </section>
       <FeaturedProducts 
         title="Featured Products" 
         titleAr="منتجات مميزة" 
@@ -245,14 +260,6 @@ function HomePage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
       <CategoriesSection title="Shop by Category" titleAr="تسوقي حسب الفئة" limit={6} />
       {showTestimonials && (
         <TestimonialsSection title="What Our Customers Say" titleAr="ماذا يقول عملاؤنا" />
-      )}
-      {showNewsletter && (
-        <NewsletterSection
-          title="Subscribe to Our Newsletter"
-          titleAr="اشتركي في نشرتنا البريدية"
-          subtitle="Get exclusive offers, beauty tips, and 10% off your first order"
-          subtitleAr="احصلي على عروض حصرية ونصائح جمالية وخصم 10% على طلبك الأول"
-        />
       )}
     </>
   )

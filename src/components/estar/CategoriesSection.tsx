@@ -45,7 +45,11 @@ export function CategoriesSection({
           throw new Error('Failed to fetch categories');
         }
         const data = await response.json();
-        setCategories(data.slice(0, limit));
+        // Hide empty categories until they actually have products.
+        const stocked = (Array.isArray(data) ? data : []).filter(
+          (c: Category) => (c._count?.products ?? 0) > 0
+        );
+        setCategories(stocked.slice(0, limit));
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An error occurred');
       } finally {
@@ -57,6 +61,10 @@ export function CategoriesSection({
   }, [limit]);
 
   if (error) {
+    return null;
+  }
+
+  if (!loading && categories.length === 0) {
     return null;
   }
 
@@ -99,7 +107,7 @@ function CategoryCard({ category }: CategoryCardProps) {
 
   return (
     <a
-      href={`/?view=shop&category=${category.slug}`}
+      href={`/?view=shop&category=${category.slug.toLowerCase()}`}
       className="group block"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

@@ -157,38 +157,26 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // SECURITY: never trust the client-supplied shipping amount. When a shipping
-    // zone is selected, recompute the cost from the authoritative DB record and
-    // honour both the per-zone and the global free-shipping thresholds.
-    let safeShipping = Math.max(0, Number(shipping) || 0);
-    let resolvedZoneId: string | null = null;
-    let resolvedZoneName: string | null = null;
-
-    if (shippingZoneId) {
-      const zone = await db.shippingZone.findFirst({
-        where: { id: String(shippingZoneId), active: true },
-      });
-      if (!zone) {
-        return NextResponse.json(
-          { error: 'منطقة الشحن المحددة غير متوفرة. يرجى تحديث الصفحة والمحاولة مرة أخرى.' },
-          { status: 400 }
-        );
-      }
-
-      // Global free-shipping threshold (from settings) takes precedence.
-      const thresholdSetting = await db.setting.findUnique({
-        where: { key: 'free_shipping_threshold' },
-      });
-      const globalThreshold = Number(thresholdSetting?.value);
-
-      const qualifiesGlobalFree =
-        Number.isFinite(globalThreshold) && globalThreshold > 0 && computedSubtotal >= globalThreshold;
-      const qualifiesZoneFree = zone.freeShippingMin > 0 && computedSubtotal >= zone.freeShippingMin;
-
-      safeShipping = qualifiesGlobalFree || qualifiesZoneFree ? 0 : Math.max(0, zone.cost);
-      resolvedZoneId = zone.id;
-      resolvedZoneName = zone.name;
-    }
+    // SECURITY: never trust the client-supplied shipping amount.
+    // Shop rule: delivery inside Alexandria is a fixed EGP 50. Every other
+    // governorate has no fixed price; shipping is quoted and confirmed with
+    // the customer before dispatch, so it is stored as 0 (to be confirmed)
+    // rather than a made-up flat fee. No free-shipping threshold is active.
+    void shipping;
+    void shippingZoneId;
+    void paymentMethod;
+    const governorate =
+      shippingAddress && typeof shippingAddress === 'object'
+        ? String((shippingAddress as Record<string, unknown>).governorate ?? '')
+        : '';
+    const isAlexandria = governorate === 'الإسكندرية';
+    const safeShipping = isAlexandria ? 50 : 0;
+    const resolvedZoneId: string | null = null;
+    const resolvedZoneName: string | null = governorate
+      ? isAlexandria
+        ? 'الإسكندرية - توصيل 50 جنيه'
+        : `${governorate} - الشحن يُحدد عند تأكيد الطلب`
+      : null;
 
     const safeTax = Math.max(0, Number(tax) || 0);
     const computedTotal = Math.max(0, computedSubtotal + safeShipping + safeTax - computedDiscount);
@@ -203,7 +191,8 @@ export async function POST(request: NextRequest) {
         discountCodeId,
         shippingZoneId: resolvedZoneId,
         shippingZoneName: resolvedZoneName,
-        paymentMethod,
+        // Cash on delivery only for now, whatever the client sent.
+        paymentMethod: 'cod',
         subtotal: computedSubtotal,
         shipping: safeShipping,
         tax: safeTax,

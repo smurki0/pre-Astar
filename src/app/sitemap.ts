@@ -21,13 +21,19 @@ const xmlLoc = (url: string) => url.replace(/&/g, '&amp;')
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await getSiteOrigin()
-  const now = new Date()
 
+  // No lastModified for static views: a regenerating "now" on every fetch
+  // teaches Google to ignore our lastmod entirely. Product/category entries
+  // below carry their real updatedAt.
   const entries: MetadataRoute.Sitemap = [
-    { url: xmlLoc(buildStoreUrl(origin)), lastModified: now, changeFrequency: 'daily', priority: 1.0 },
-    { url: xmlLoc(buildStoreUrl(origin, 'shop')), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
-    { url: xmlLoc(buildStoreUrl(origin, 'about')), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
-    { url: xmlLoc(buildStoreUrl(origin, 'contact')), lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: xmlLoc(buildStoreUrl(origin)), changeFrequency: 'daily', priority: 1.0 },
+    { url: xmlLoc(buildStoreUrl(origin, 'shop')), changeFrequency: 'daily', priority: 0.9 },
+    { url: xmlLoc(buildStoreUrl(origin, 'about')), changeFrequency: 'monthly', priority: 0.5 },
+    { url: xmlLoc(buildStoreUrl(origin, 'contact')), changeFrequency: 'monthly', priority: 0.5 },
+    { url: xmlLoc(buildStoreUrl(origin, 'shipping')), changeFrequency: 'monthly', priority: 0.4 },
+    { url: xmlLoc(buildStoreUrl(origin, 'returns')), changeFrequency: 'monthly', priority: 0.4 },
+    { url: xmlLoc(buildStoreUrl(origin, 'privacy')), changeFrequency: 'yearly', priority: 0.3 },
+    { url: xmlLoc(buildStoreUrl(origin, 'terms')), changeFrequency: 'yearly', priority: 0.3 },
   ]
 
   try {
@@ -39,6 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         take: 5000,
       }),
       db.category.findMany({
+        // Only categories that actually contain active products; empty
+        // categories (hijabs/accessories/new-arrivals) are thin pages.
+        where: { products: { some: { active: true } } },
         select: { slug: true, updatedAt: true },
         orderBy: { updatedAt: 'desc' },
         take: 1000,
@@ -56,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const c of categories) {
       entries.push({
-        url: xmlLoc(buildStoreUrl(origin, 'shop', { category: c.slug })),
+        url: xmlLoc(buildStoreUrl(origin, 'shop', { category: c.slug.toLowerCase() })),
         lastModified: c.updatedAt,
         changeFrequency: 'weekly',
         priority: 0.7,

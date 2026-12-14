@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { Star, Quote, ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react';
+import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -134,30 +134,9 @@ export function TestimonialsSection({
     return () => clearInterval(interval);
   }, [api, testimonials.length]);
 
-  // Empty state - no reviews yet
+  // No real reviews yet: hide the section instead of advertising that.
   if (!loading && testimonials.length === 0) {
-    return (
-      <section className="py-12 md:py-16 bg-gradient-to-b from-background to-muted/30">
-        <div className="container px-4 md:px-8">
-          <div className="text-center mb-8 md:mb-12">
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-              {title}
-            </h2>
-            <p className="text-lg md:text-xl text-muted-foreground mt-1 font-arabic" dir="rtl">
-              {titleAr}
-            </p>
-          </div>
-          
-          <div className="max-w-md mx-auto text-center py-12">
-            <MessageSquare className="h-16 w-16 mx-auto text-muted-foreground/30 mb-4" />
-            <h3 className="text-lg font-medium text-foreground mb-2">لا توجد تقييمات بعد</h3>
-            <p className="text-muted-foreground text-sm">
-              كن أول من يشارك تجربته مع منتجاتنا!
-            </p>
-          </div>
-        </div>
-      </section>
-    );
+    return null;
   }
 
   return (

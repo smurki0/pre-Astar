@@ -158,30 +158,31 @@ interface SiteSettings {
 
 const defaultSettings: SiteSettings = {
   // General
-  site_name_ar: 'استآر',
-  site_name_en: 'Astar',
+  site_name_ar: 'أبو أنس',
+  site_name_en: 'ASTAR',
   site_tagline_ar: 'أناقة محتشمة بلمسة عصرية',
   site_tagline_en: 'Elegant Modest Fashion',
   site_description_ar: '',
   site_description_en: '',
   site_logo: '',
   site_favicon: '',
-  site_email: 'info@estar.com',
-  site_phone: '+20 100 000 0000',
-  site_whatsapp: '+201000000000',
-  site_address_ar: 'القاهرة، مصر',
-  site_address_en: 'Cairo, Egypt',
+  site_email: 'astaar.hijab@gmail.com',
+  site_phone: '+20 122 361 8815',
+  site_whatsapp: '+201223618815',
+  site_address_ar: 'الإسكندرية، المندرة قبلي، شارع محمد عطية',
+  site_address_en: 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt',
   default_language: 'ar',
-  
+
   // Social
-  social_instagram: '',
+  social_instagram: 'https://www.instagram.com/storeaboanas',
   social_twitter: '',
   social_facebook: '',
   social_tiktok: '',
   social_snapchat: '',
-  
-  // Shipping
-  free_shipping_threshold: '2000',
+
+  // Shipping: Alexandria delivery is EGP 50; other governorates are quoted
+  // on inquiry. No free-shipping threshold is confirmed, so it stays off (0).
+  free_shipping_threshold: '0',
   default_shipping_cost: '50',
   
   // Currency
@@ -207,15 +208,16 @@ const defaultSettings: SiteSettings = {
   show_newsletter: 'true',
   
   // Footer
-  footer_about_ar: 'استآر - وجهتك الأولى للأزياء المحتشمة العصرية.',
-  footer_about_en: 'Astar - Your destination for modern modest fashion.',
+  footer_about_ar: 'ASTAR | أبو أنس - ملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.',
+  footer_about_en: 'ASTAR | Abu Anas - modest clothing from our Alexandria shop, cash on delivery.',
   footer_logo: '',
-  working_hours_ar: 'السبت - الخميس: 9 صباحاً - 10 مساءً',
-  working_hours_en: 'Sat - Thu: 9 AM - 10 PM',
-  
+  // Working hours are not confirmed yet; leave empty so nothing wrong is shown.
+  working_hours_ar: '',
+  working_hours_en: '',
+
   // Announcement
-  announcement_text_ar: 'شحن مجاني للطلبات أكثر من 2000 جنيه',
-  announcement_text_en: 'Free shipping on orders over 2000 EGP',
+  announcement_text_ar: 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب',
+  announcement_text_en: 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation',
   announcement_enabled: 'true',
   
   // Winter theme (off unless the admin turns it on)
@@ -318,6 +320,53 @@ export function dispatchSettingsUpdate() {
   }
 }
 
+// The live database still holds template values (wrong Instagram account,
+// placeholder email/phone/address, a free-shipping claim that was never
+// confirmed). Normalise those known-bad values on read so the storefront
+// never shows them, without needing a database edit first.
+function normalizeSettings(input: SiteSettings): SiteSettings {
+  const s = { ...input }
+  if (!s.social_instagram || s.social_instagram.includes('astar.hijab')) {
+    s.social_instagram = 'https://www.instagram.com/storeaboanas'
+  }
+  if (!s.social_facebook || /^https?:\/\/(www\.)?facebook\.com\/?$/.test(s.social_facebook) || s.social_facebook.includes('facebook.com/estar')) {
+    s.social_facebook = ''
+  }
+  if (!s.social_twitter || /^https?:\/\/(www\.)?(twitter|x)\.com\/?$/.test(s.social_twitter) || s.social_twitter.includes('twitter.com/estar')) {
+    s.social_twitter = ''
+  }
+  if (!s.site_email || s.site_email.includes('estar.com')) {
+    s.site_email = 'astaar.hijab@gmail.com'
+  }
+  const phoneDigits = (s.site_phone || '').replace(/\D/g, '')
+  if (!phoneDigits || phoneDigits === '201000000000' || phoneDigits === '012236188815' || phoneDigits === '2012236188815') {
+    s.site_phone = '+20 122 361 8815'
+  }
+  const whatsappDigits = (s.site_whatsapp || '').replace(/\D/g, '')
+  if (!whatsappDigits || whatsappDigits === '201000000000' || whatsappDigits === '012236188815' || whatsappDigits === '2012236188815') {
+    s.site_whatsapp = '+201223618815'
+  }
+  if (!s.site_address_ar || s.site_address_ar.includes('القاهرة') || s.site_address_ar.includes('الرياض')) {
+    s.site_address_ar = 'الإسكندرية، المندرة قبلي، شارع محمد عطية'
+  }
+  if (!s.site_address_en || /cairo|riyadh/i.test(s.site_address_en)) {
+    s.site_address_en = 'Mohamed Attia St., Mandara Qibli, Alexandria, Egypt'
+  }
+  if (/شحن مجاني|free shipping/i.test(s.announcement_text_ar || '')) {
+    s.announcement_text_ar = 'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب'
+  }
+  if (/free shipping/i.test(s.announcement_text_en || '')) {
+    s.announcement_text_en = 'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation'
+  }
+  // No free-shipping threshold has been confirmed by the shop.
+  s.free_shipping_threshold = '0'
+  if (/24\/7|24 ساعة/.test(s.working_hours_ar || '')) s.working_hours_ar = ''
+  if (/24\/7/.test(s.working_hours_en || '')) s.working_hours_en = ''
+  if (s.site_name_ar === 'استآر') s.site_name_ar = 'أبو أنس'
+  if (s.site_name_en === 'Astar') s.site_name_en = 'ASTAR'
+  return s
+}
+
 export function SiteSettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = React.useState<SiteSettings>(defaultSettings)
   const [loading, setLoading] = React.useState(true)
@@ -327,7 +376,7 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
       const response = await fetch('/api/settings')
       if (response.ok) {
         const data = await response.json()
-        setSettings({ ...defaultSettings, ...data.settings })
+        setSettings(normalizeSettings({ ...defaultSettings, ...data.settings }))
       }
     } catch (error) {
       console.error('Error fetching settings:', error)

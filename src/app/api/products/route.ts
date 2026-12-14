@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
           where: {
             OR: categorySlugs.flatMap(slug => [
               { id: slug },
-              { slug: slug }
+              { slug: { equals: slug, mode: 'insensitive' as const } }
             ])
           },
           select: { id: true }

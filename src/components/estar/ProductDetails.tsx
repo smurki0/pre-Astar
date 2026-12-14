@@ -19,6 +19,7 @@ import {
   Check,
   AlertTriangle,
   X,
+  MessageCircle,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -294,12 +295,18 @@ export function ProductDetails({
       : [],
     [product?.variants]
   )
-  const uniqueSizes = useMemo<string[]>(
-    () => product?.variants
-      ? [...new Set(product.variants.map(v => v.size).filter(notNull))]
-      : [],
-    [product?.variants]
-  )
+  const uniqueSizes = useMemo<string[]>(() => {
+    if (!product?.variants) return []
+    const order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL']
+    return [...new Set(product.variants.map(v => v.size).filter(notNull))].sort((a, b) => {
+      const ai = order.indexOf(a.toUpperCase())
+      const bi = order.indexOf(b.toUpperCase())
+      if (ai !== -1 && bi !== -1) return ai - bi
+      if (ai !== -1) return -1
+      if (bi !== -1) return 1
+      return a.localeCompare(b, 'ar', { numeric: true })
+    })
+  }, [product?.variants])
 
   // Get available sizes for the selected color
   const availableSizesForColor = useMemo<string[]>(
@@ -378,10 +385,27 @@ export function ProductDetails({
   }, [showSizeGuide])
 
   const features = [
-    { icon: Truck, title: 'شحن مجاني', desc: 'للطلبات فوق 2000 ج.م' },
-    { icon: RotateCcw, title: 'إرجاع مجاني', desc: 'خلال 14 يوم' },
-    { icon: ShieldCheck, title: 'ضمان الجودة', desc: 'منتجات أصلية 100%' },
+    { icon: Truck, title: 'توصيل الإسكندرية 50 ج.م', desc: 'وشحن المحافظات عند تأكيد الطلب' },
+    { icon: RotateCcw, title: 'استبدال المقاس', desc: 'تواصلي معنا واتساب بعد الاستلام' },
+    { icon: ShieldCheck, title: 'الدفع عند الاستلام', desc: 'من غير دفع مقدم' },
   ]
+
+  const whatsappOrderHref = product
+    ? `https://wa.me/201223618815?text=${encodeURIComponent(
+        [
+          'أهلًا ASTAR | أبو أنس، عايزة أطلب:',
+          `المنتج: ${product.nameAr || product.nameEn}`,
+          selectedColor ? `اللون: ${selectedColor}` : null,
+          selectedSize ? `المقاس: ${selectedSize}` : null,
+          `الكمية: ${quantity}`,
+          'الاسم:',
+          'المحافظة والعنوان:',
+          'رقم للتواصل:',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      )}`
+    : '#'
 
   // Loading state
   if (loading) {
@@ -793,6 +817,18 @@ export function ProductDetails({
               />
             </Button>
           </div>
+
+          {/* WhatsApp order: prefilled with product / colour / size */}
+          <Button
+            asChild
+            variant="outline"
+            className="w-full h-12 mb-6 border-green-600/40 text-green-700 hover:bg-green-50 hover:text-green-800"
+          >
+            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="h-5 w-5 ml-2" />
+              اطلبي واتساب - الدفع عند الاستلام
+            </a>
+          </Button>
 
           {/* Features */}
           <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">

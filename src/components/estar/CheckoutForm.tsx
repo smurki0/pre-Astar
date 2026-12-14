@@ -19,9 +19,6 @@ import {
   ShieldCheck,
   Clock,
   X,
-  Wallet,
-  Landmark,
-  PartyPopper,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,7 +28,6 @@ import { Separator } from '@/components/ui/separator';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Progress } from '@/components/ui/progress';
 import {
   Dialog,
   DialogContent,
@@ -48,32 +44,39 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { useCartStore, type Product } from '@/store';
+import { useCartStore } from '@/store';
 import { useLanguage } from '@/lib/i18n';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+
+// Egyptian governorates. Delivery inside Alexandria is a fixed EGP 50;
+// every other governorate is quoted and confirmed before dispatch.
+const GOVERNORATES = [
+  'الإسكندرية', 'القاهرة', 'الجيزة', 'القليوبية', 'الشرقية', 'الدقهلية',
+  'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد',
+  'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط',
+  'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد',
+  'مطروح', 'شمال سيناء', 'جنوب سيناء',
+] as const;
+const ALEXANDRIA = 'الإسكندرية';
+const ALEXANDRIA_DELIVERY_FEE = 50;
 
 // Zod schemas for validation
 const shippingSchema = z.object({
   firstName: z.string().min(2, 'First name is required'),
   lastName: z.string().min(2, 'Last name is required'),
   phone: z.string().min(10, 'Valid phone number is required'),
-  email: z.string().email('Valid email is required'),
+  altPhone: z.string().optional(),
+  email: z.union([z.string().email('Valid email is required'), z.literal('')]).optional(),
   address: z.string().min(5, 'Address is required'),
-  city: z.string().min(2, 'City is required'),
-  postalCode: z.string().min(5, 'Valid postal code is required'),
+  governorate: z.string().min(2, 'Governorate is required'),
+  city: z.string().min(2, 'City / area is required'),
+  postalCode: z.string().optional(),
+  notes: z.string().optional(),
 });
 
 type ShippingFormData = z.infer<typeof shippingSchema>;
-
-interface ShippingZone {
-  id: string;
-  name: string;
-  cost: number;
-  freeShippingMin: number;
-  estimatedDays: string | null;
-}
 
 // Format price
 function formatPrice(price: number | undefined | null, currencySymbol: string, language: 'en' | 'ar'): string {
@@ -94,12 +97,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
   const { items, getTotal, clearCart, removeItem } = useCartStore();
   const { toast } = useToast();
   
-  // Shipping zones loaded from the admin-managed catalogue
-  const [shippingZones, setShippingZones] = React.useState<ShippingZone[]>([]);
-  const [zonesLoading, setZonesLoading] = React.useState(true);
-  const [zonesError, setZonesError] = React.useState(false);
-  const [selectedZoneId, setSelectedZoneId] = React.useState<string>('');
-  const [selectedPayment, setSelectedPayment] = React.useState('');
+  const [selectedPayment, setSelectedPayment] = React.useState('cod');
   const [discountCode, setDiscountCode] = React.useState('');
   const [appliedDiscount, setAppliedDiscount] = React.useState<{ type: string; value: number } | null>(null);
   const [isApplyingDiscount, setIsApplyingDiscount] = React.useState(false);
@@ -155,85 +153,34 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
     validateCartItems();
   }, []);
 
-  // Load active shipping zones created by the admin
-  const fetchShippingZones = React.useCallback(async () => {
-    setZonesLoading(true);
-    setZonesError(false);
-    try {
-      const response = await csrfFetch('/api/shipping-zones');
-      if (!response.ok) throw new Error('Failed to load zones');
-      const data = await response.json();
-      const zones: ShippingZone[] = (data.zones || []).map((z: Record<string, unknown>) => ({
-        id: String(z.id),
-        name: String(z.name ?? ''),
-        cost: Number(z.cost ?? 0),
-        freeShippingMin: Number(z.freeShippingMin ?? 0),
-        estimatedDays: z.estimatedDays ? String(z.estimatedDays) : null,
-      }));
-      setShippingZones(zones);
-      // Auto-select the first zone so the order total is correct immediately
-      setSelectedZoneId((prev) => (prev && zones.some((z) => z.id === prev) ? prev : zones[0]?.id ?? ''));
-    } catch {
-      setZonesError(true);
-    } finally {
-      setZonesLoading(false);
-    }
-  }, []);
+  const form = useForm<ShippingFormData>({
+    resolver: zodResolver(shippingSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      phone: '',
+      altPhone: '',
+      email: '',
+      address: '',
+      governorate: '',
+      city: '',
+      postalCode: '',
+      notes: '',
+    },
+  });
 
-  React.useEffect(() => {
-    fetchShippingZones();
-  }, [fetchShippingZones]);
-  
-  // Get settings values
-  const freeShippingThreshold = parseFloat(settings.free_shipping_threshold) || 2000;
-  const defaultShippingCost = parseFloat(settings.default_shipping_cost) || 50;
   const currencySymbol = settings.currency_symbol || 'ج.م';
-  
-  // Payment methods settings
-  const codEnabled = settings.payment_cod_enabled === 'true';
   const codFee = parseFloat(settings.payment_cod_fee) || 0;
-  const fawryEnabled = settings.payment_fawry_enabled === 'true';
-  const vodafoneCashEnabled = settings.payment_vodafonecash_enabled === 'true';
-  const vodafoneCashNumber = settings.payment_vodafonecash_number || '';
-  const paymobEnabled = settings.payment_paymob_enabled === 'true';
-  const stripeEnabled = settings.payment_stripe_enabled === 'true';
-  
+
   const subtotal = getTotal();
-  const hasFreeShipping = subtotal >= freeShippingThreshold;
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
-  const progressPercent = Math.min(100, (subtotal / freeShippingThreshold) * 100);
 
-  // Determine shipping cost from the selected admin zone. Falls back to the
-  // legacy default cost only when NO zones are configured, so checkout never breaks.
-  const hasZones = shippingZones.length > 0;
-  const selectedZone = shippingZones.find((z) => z.id === selectedZoneId) || null;
-
-  // Is the GLOBAL free-shipping threshold reached? (separate feature, shown via
-  // the progress bar + the order summary, NOT by hiding the zone's own price)
-  const freeShippingActive = freeShippingThreshold > 0 && subtotal >= freeShippingThreshold;
-
-  // The zone's own base price (what the admin set for that zone).
-  const zoneBaseCost = (zone: ShippingZone | null): number =>
-    zone ? Math.max(0, zone.cost) : 0;
-
-  // Does THIS zone qualify for free shipping right now (global threshold or the
-  // zone's own free-shipping minimum)?
-  const zoneIsFree = (zone: ShippingZone | null): boolean => {
-    if (!zone) return false;
-    if (freeShippingActive) return true;
-    if (zone.freeShippingMin > 0 && subtotal >= zone.freeShippingMin) return true;
-    return zoneBaseCost(zone) === 0;
-  };
-
-  // The cost actually charged for a zone after free-shipping rules.
-  const zoneEffectiveCost = (zone: ShippingZone | null): number =>
-    zoneIsFree(zone) ? 0 : zoneBaseCost(zone);
-
-  const shippingCost = hasZones
-    ? zoneEffectiveCost(selectedZone)
-    : hasFreeShipping
-    ? 0
-    : defaultShippingCost;
+  // Shipping is driven by the governorate: Alexandria is a fixed EGP 50,
+  // anywhere else is quoted and confirmed before dispatch (no flat fee,
+  // no misleading final total).
+  const governorate = form.watch('governorate');
+  const isAlexandria = governorate === ALEXANDRIA;
+  const shippingKnown = isAlexandria;
+  const shippingCost = isAlexandria ? ALEXANDRIA_DELIVERY_FEE : 0;
   const discountAmount = appliedDiscount 
     ? (appliedDiscount.type === 'percentage' 
         ? (subtotal * appliedDiscount.value) / 100 
@@ -242,75 +189,18 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
   const paymentFee = selectedPayment === 'cod' ? codFee : 0;
   const total = subtotal + shippingCost + paymentFee - discountAmount;
   
-  // Payment methods based on settings
+  // Cash on delivery only for now, regardless of legacy gateway settings.
   const paymentMethods = [
-    {
-      id: 'fawry',
-      nameEn: 'Fawry Pay',
-      nameAr: 'فوري باي',
-      icon: Landmark,
-      descriptionEn: 'Pay with Fawry - Cards, Wallets, Cash at any Fawry outlet',
-      descriptionAr: 'الدفع عبر فوري - بطاقات، محافظ، كاش في أي منفذ فوري',
-      enabled: fawryEnabled,
-    },
-    {
-      id: 'paymob',
-      nameEn: 'Paymob',
-      nameAr: 'باي موب',
-      icon: Wallet,
-      descriptionEn: 'Pay with Paymob - Cards and Mobile Wallets',
-      descriptionAr: 'الدفع عبر باي موب - بطاقات ومحافظ إلكترونية',
-      enabled: paymobEnabled,
-    },
-    {
-      id: 'vodafonecash',
-      nameEn: 'Vodafone Cash',
-      nameAr: 'فودافون كاش',
-      icon: Wallet,
-      descriptionEn: vodafoneCashNumber ? `Transfer to ${vodafoneCashNumber}` : 'Pay via Vodafone Cash wallet',
-      descriptionAr: vodafoneCashNumber ? `تحويل على ${vodafoneCashNumber}` : 'الدفع عبر محفظة فودافون كاش',
-      enabled: vodafoneCashEnabled,
-    },
-    {
-      id: 'card',
-      nameEn: 'Credit/Debit Card',
-      nameAr: 'بطاقة ائتمان/خصم',
-      icon: CreditCard,
-      descriptionEn: 'Visa, Mastercard, Meeza',
-      descriptionAr: 'فيزا، ماستركارد، ميزة',
-      enabled: stripeEnabled,
-    },
     {
       id: 'cod',
       nameEn: 'Cash on Delivery',
       nameAr: 'الدفع عند الاستلام',
       icon: Package,
-      descriptionEn: codFee > 0 ? `Pay when you receive (+${codFee} ${currencySymbol} fee)` : 'Pay when you receive',
-      descriptionAr: codFee > 0 ? `ادفع عند الاستلام (+${codFee} ${currencySymbol})` : 'ادفع عند الاستلام',
-      enabled: codEnabled,
+      descriptionEn: codFee > 0 ? `Pay when you receive (+${codFee} ${currencySymbol} fee)` : 'Pay in cash when your order arrives',
+      descriptionAr: codFee > 0 ? `ادفعي عند الاستلام (+${codFee} ${currencySymbol})` : 'ادفعي نقدًا لما الطلب يوصلك',
       fee: codFee,
     },
-  ].filter(m => m.enabled);
-  
-  // Set default payment method when payment methods are loaded
-  React.useEffect(() => {
-    if (!selectedPayment && paymentMethods.length > 0) {
-      setSelectedPayment(paymentMethods[0].id);
-    }
-  }, [paymentMethods, selectedPayment]);
-  
-  const form = useForm<ShippingFormData>({
-    resolver: zodResolver(shippingSchema),
-    defaultValues: {
-      firstName: '',
-      lastName: '',
-      phone: '',
-      email: '',
-      address: '',
-      city: '',
-      postalCode: '',
-    },
-  });
+  ];
   
   const handleApplyDiscount = async () => {
     if (!discountCode.trim()) return;
@@ -354,18 +244,6 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
   };
   
   const handlePlaceOrder = async (data: ShippingFormData) => {
-    // Require a shipping zone when the store has zones configured.
-    if (hasZones && !selectedZone) {
-      toast({
-        title: language === 'ar' ? 'اختر منطقة الشحن' : 'Select a shipping zone',
-        description: language === 'ar'
-          ? 'يرجى اختيار منطقة الشحن قبل إتمام الطلب'
-          : 'Please choose a shipping zone before placing your order',
-        variant: 'destructive',
-      });
-      return;
-    }
-
     setIsSubmitting(true);
     
     try {
@@ -388,15 +266,22 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
           firstName: data.firstName,
           lastName: data.lastName,
           phone: data.phone,
-          email: data.email,
+          altPhone: data.altPhone || '',
+          email: data.email || '',
           address: data.address,
+          governorate: data.governorate,
           city: data.city,
-          postalCode: data.postalCode,
+          postalCode: data.postalCode || '',
+          notes: data.notes || '',
+          shippingNote:
+            data.governorate === ALEXANDRIA
+              ? 'توصيل داخل الإسكندرية: 50 جنيه'
+              : 'شحن المحافظات: يُحدد ويُؤكد مع العميلة قبل الإرسال',
         },
         discountCode: appliedDiscount ? discountCode.toUpperCase() : null,
-        paymentMethod: selectedPayment,
-        shippingZoneId: selectedZone?.id ?? null,
-        shippingZoneName: selectedZone?.name ?? null,
+        paymentMethod: 'cod',
+        shippingZoneId: null,
+        shippingZoneName: data.governorate,
         subtotal,
         shipping: shippingCost,
         tax: 0,
@@ -544,7 +429,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              {language === 'ar' ? 'البريد الإلكتروني' : 'Email'}
+                              {language === 'ar' ? 'البريد الإلكتروني (اختياري)' : 'Email (optional)'}
                             </FormLabel>
                             <FormControl>
                               <Input
@@ -564,7 +449,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              {language === 'ar' ? 'رقم الجوال' : 'Phone Number'}
+                              {language === 'ar' ? 'رقم الهاتف / واتساب' : 'Phone / WhatsApp'}
                             </FormLabel>
                             <FormControl>
                               <Input
@@ -603,15 +488,70 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                     <div className="grid sm:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
+                        name="governorate"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {language === 'ar' ? 'المحافظة' : 'Governorate'}
+                            </FormLabel>
+                            <FormControl>
+                              <select
+                                className="w-full h-10 px-3 rounded-lg border border-input bg-background text-sm"
+                                {...field}
+                              >
+                                <option value="">
+                                  {language === 'ar' ? 'اختاري المحافظة' : 'Select governorate'}
+                                </option>
+                                {GOVERNORATES.map((gov) => (
+                                  <option key={gov} value={gov}>
+                                    {gov}
+                                    {gov === ALEXANDRIA
+                                      ? language === 'ar'
+                                        ? ' - توصيل 50 جنيه'
+                                        : ' - EGP 50 delivery'
+                                      : ''}
+                                  </option>
+                                ))}
+                              </select>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
                         name="city"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              {language === 'ar' ? 'المدينة' : 'City'}
+                              {language === 'ar' ? 'المدينة / الحي / المنطقة' : 'City / Area'}
                             </FormLabel>
                             <FormControl>
                               <Input
-                                placeholder={language === 'ar' ? 'المدينة' : 'City'}
+                                placeholder={language === 'ar' ? 'مثال: المندرة، سموحة، مدينة نصر' : 'e.g. Mandara, Smouha, Nasr City'}
+                                className="rounded-lg"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="altPhone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {language === 'ar' ? 'رقم بديل (اختياري)' : 'Alternative phone (optional)'}
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                type="tel"
+                                placeholder="+20 XXX XXX XXXX"
                                 className="rounded-lg"
                                 {...field}
                               />
@@ -622,15 +562,15 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                       />
                       <FormField
                         control={form.control}
-                        name="postalCode"
+                        name="notes"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              {language === 'ar' ? 'الرمز البريدي' : 'Postal Code'}
+                              {language === 'ar' ? 'علامة مميزة / ملاحظات (اختياري)' : 'Landmark / notes (optional)'}
                             </FormLabel>
                             <FormControl>
                               <Input
-                                placeholder="12345"
+                                placeholder={language === 'ar' ? 'أقرب علامة مميزة أو أي ملاحظة' : 'Nearest landmark or any note'}
                                 className="rounded-lg"
                                 {...field}
                               />
@@ -645,122 +585,38 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
               </CardContent>
             </Card>
             
-            {/* Shipping Zone Selector */}
+            {/* Shipping cost, driven by the selected governorate */}
             <Card className="border-0 shadow-sm">
               <CardHeader className="pb-4">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <Truck className="h-5 w-5 text-primary" />
-                  {language === 'ar' ? 'منطقة الشحن' : 'Shipping Zone'}
+                  {language === 'ar' ? 'الشحن والتوصيل' : 'Shipping & Delivery'}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {/* Loading state */}
-                {zonesLoading ? (
-                  <div className="space-y-3" aria-busy="true">
-                    {[0, 1].map((i) => (
-                      <div
-                        key={i}
-                        className="h-[72px] rounded-xl border-2 border-gray-100 bg-gray-50 animate-pulse"
-                      />
-                    ))}
-                  </div>
-                ) : zonesError ? (
-                  /* Error state */
-                  <div className="flex flex-col items-center text-center gap-3 py-6">
-                    <AlertCircle className="h-8 w-8 text-destructive" />
-                    <p className="text-sm text-muted-foreground">
-                      {language === 'ar'
-                        ? 'تعذّر تحميل مناطق الشحن'
-                        : 'Could not load shipping zones'}
+                <div className="flex items-start gap-3 rounded-xl border border-border p-4 bg-muted/40 text-foreground">
+                  <Package className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                  <div>
+                    <p className="font-medium">
+                      {!governorate
+                        ? language === 'ar'
+                          ? 'اختاري المحافظة لمعرفة تكلفة الشحن'
+                          : 'Select your governorate to see the shipping cost'
+                        : isAlexandria
+                          ? language === 'ar'
+                            ? `التوصيل داخل الإسكندرية: ${ALEXANDRIA_DELIVERY_FEE} جنيه`
+                            : `Alexandria delivery: EGP ${ALEXANDRIA_DELIVERY_FEE}`
+                          : language === 'ar'
+                            ? `شحن ${governorate}: يُحدد عند تأكيد الطلب`
+                            : `Shipping to ${governorate}: confirmed when we confirm your order`}
                     </p>
-                    <Button variant="outline" size="sm" onClick={fetchShippingZones}>
-                      {language === 'ar' ? 'إعادة المحاولة' : 'Retry'}
-                    </Button>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {language === 'ar'
+                        ? 'الدفع عند الاستلام. لباقي المحافظات مفيش سعر ثابت، بنحدد الشحن حسب العنوان ونؤكده معكِ قبل الإرسال، ومفيش تنفيذ قبل موافقتك على الإجمالي النهائي.'
+                        : 'Cash on delivery. Other governorates have no fixed price; we quote shipping for your address and confirm it before dispatch, with nothing sent before you approve the final total.'}
+                    </p>
                   </div>
-                ) : !hasZones ? (
-                  /* Empty state — checkout still works with standard shipping */
-                  <div className="flex items-start gap-3 rounded-xl border-2 border-dashed border-gray-200 p-4 bg-gray-50/60">
-                    <Package className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
-                    <div>
-                      <p className="font-medium">
-                        {language === 'ar' ? 'الشحن القياسي' : 'Standard Shipping'}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {language === 'ar'
-                          ? 'لا توجد مناطق شحن محددة حاليًا، سيتم تطبيق الشحن القياسي.'
-                          : 'No shipping zones are configured yet, standard shipping applies.'}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  /* Selectable zone cards */
-                  <RadioGroup
-                    value={selectedZoneId}
-                    onValueChange={setSelectedZoneId}
-                    className="space-y-3"
-                  >
-                    <AnimatePresence initial={false}>
-                      {shippingZones.map((zone) => {
-                        const isSelected = selectedZoneId === zone.id;
-                        const baseCost = zoneBaseCost(zone);
-                        const isFree = zoneIsFree(zone);
-                        // Free because the admin set the zone cost to 0 (no real price to show)
-                        const isAdminFree = baseCost === 0;
-                        // Free right now thanks to a threshold, but the zone has a real base price
-                        const isFreeByThreshold = isFree && !isAdminFree;
-                        return (
-                          <motion.label
-                            key={zone.id}
-                            layout
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -6 }}
-                            transition={{ duration: 0.18 }}
-                            className={cn(
-                              'flex items-center justify-between gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200',
-                              isSelected
-                                ? 'border-primary bg-primary/10 shadow-sm'
-                                : 'border-gray-200 hover:border-primary/50'
-                            )}
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <RadioGroupItem value={zone.id} />
-                              <div className="min-w-0">
-                                <p className="font-medium truncate">{zone.name}</p>
-                                {zone.estimatedDays && (
-                                  <p className="text-sm text-muted-foreground flex items-center gap-1">
-                                    <Clock className="h-3.5 w-3.5 shrink-0" />
-                                    {zone.estimatedDays}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2 text-end shrink-0">
-                              {isAdminFree ? (
-                                <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                                  {language === 'ar' ? 'مجاني' : 'Free'}
-                                </Badge>
-                              ) : isFreeByThreshold ? (
-                                <>
-                                  <span className="text-sm text-muted-foreground line-through">
-                                    {formatPrice(baseCost, currencySymbol, language)}
-                                  </span>
-                                  <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
-                                    {language === 'ar' ? 'مجاني' : 'Free'}
-                                  </Badge>
-                                </>
-                              ) : (
-                                <span className="font-semibold">
-                                  {formatPrice(baseCost, currencySymbol, language)}
-                                </span>
-                              )}
-                            </div>
-                          </motion.label>
-                        );
-                      })}
-                    </AnimatePresence>
-                  </RadioGroup>
-                )}
+                </div>
               </CardContent>
             </Card>
             
@@ -838,7 +694,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
           
           {/* Right Column - Order Summary */}
           <div className="lg:col-span-1">
-            <Card className="border-0 shadow-sm sticky top-4">
+            <Card className="border-0 shadow-sm sticky top-4 bg-card text-card-foreground">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <ShoppingBag className="h-5 w-5 text-primary" />
@@ -856,7 +712,13 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                       {items.map((item) => {
                         const variant = item.product.variants.find((v) => v.id === item.variantId);
                         const price = variant?.price ?? item.product.price;
-                        const image = item.product.images[0]?.url;
+                        const image =
+                          (variant?.color &&
+                            item.product.images.find((img) => img.alt?.includes(variant.color as string))?.url) ||
+                          item.product.images[0]?.url;
+                        const variantLabel = variant
+                          ? [variant.color, variant.size].filter(Boolean).join(' - ') || variant.name
+                          : '';
                         
                         return (
                           <motion.div
@@ -865,7 +727,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, x: -20 }}
-                            className="flex gap-3 p-2 rounded-lg bg-gray-50"
+                            className="flex gap-3 p-2 rounded-lg bg-muted text-foreground"
                           >
                             <div className="w-16 h-16 rounded-md overflow-hidden bg-muted shrink-0">
                               {image ? (
@@ -886,7 +748,7 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                               </p>
                               {variant && (
                                 <p className="text-xs text-muted-foreground">
-                                  {variant.name}
+                                  {variantLabel}
                                 </p>
                               )}
                               <div className="flex justify-between items-center mt-1">
@@ -905,67 +767,14 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                   </div>
                 </ScrollArea>
                 
-                {/* Free Shipping Progress */}
-                <div className="mb-4">
-                  {hasFreeShipping ? (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-3 text-center"
-                    >
-                      <motion.div
-                        initial={{ y: -10, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={{ delay: 0.1 }}
-                        className="flex items-center justify-center gap-2"
-                      >
-                        <motion.span
-                          animate={{ rotate: [0, 10, -10, 0] }}
-                          transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
-                          className="text-2xl"
-                        >
-                          🎉
-                        </motion.span>
-                        <span className="font-bold text-green-700">
-                          {language === 'ar' ? 'مبروك! لديك شحن مجاني!' : 'Congratulations! You have free shipping!'}
-                        </span>
-                        <motion.span
-                          animate={{ rotate: [0, -10, 10, 0] }}
-                          transition={{ duration: 0.5, repeat: Infinity, repeatDelay: 2 }}
-                          className="text-2xl"
-                        >
-                          🎉
-                        </motion.span>
-                      </motion.div>
-                      <p className="text-sm text-green-600 mt-1">
-                        {language === 'ar' 
-                          ? `طلباتك فوق ${freeShippingThreshold.toLocaleString()} ${currencySymbol} تستمتع بشحن مجاني`
-                          : `Orders over ${freeShippingThreshold.toLocaleString()} ${currencySymbol} get free shipping`}
-                      </p>
-                    </motion.div>
-                  ) : (
-                    <div className="bg-muted/50 rounded-lg p-3">
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Truck className="h-4 w-4" />
-                          {language === 'ar' 
-                            ? `أضف ${formatPrice(freeShippingThreshold - subtotal, currencySymbol, language)} للشحن المجاني`
-                            : `Add ${formatPrice(freeShippingThreshold - subtotal, currencySymbol, language)} for free shipping`}
-                        </div>
-                        <span className="text-xs font-medium text-primary">
-                          {Math.round(progressPercent)}%
-                        </span>
-                      </div>
-                      <Progress 
-                        value={progressPercent} 
-                        className="h-2 bg-muted"
-                      />
-                      <div className="flex justify-between mt-1 text-xs text-muted-foreground">
-                        <span>{formatPrice(subtotal, currencySymbol, language)}</span>
-                        <span>{freeShippingThreshold.toLocaleString()} {currencySymbol}</span>
-                      </div>
-                    </div>
-                  )}
+                {/* Shipping terms */}
+                <div className="mb-4 bg-muted/60 text-foreground rounded-lg p-3 flex items-start gap-2 text-sm">
+                  <Truck className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
+                  <span>
+                    {language === 'ar'
+                      ? 'الدفع عند الاستلام. التوصيل داخل الإسكندرية 50 جنيه، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.'
+                      : 'Cash on delivery. Alexandria delivery is EGP 50; other governorates are quoted on order confirmation.'}
+                  </span>
                 </div>
                 
                 <Separator />
@@ -1050,10 +859,12 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                     <span className="text-muted-foreground">
                       {language === 'ar' ? 'الشحن' : 'Shipping'}
                     </span>
-                    <span className={shippingCost === 0 ? 'text-green-600' : ''}>
-                      {shippingCost === 0
-                        ? (language === 'ar' ? 'مجاني' : 'Free')
-                        : formatPrice(shippingCost, currencySymbol, language)}
+                    <span className="text-foreground font-medium">
+                      {shippingKnown
+                        ? formatPrice(shippingCost, currencySymbol, language)
+                        : language === 'ar'
+                          ? 'يُحدد عند تأكيد الطلب'
+                          : 'Confirmed on order confirmation'}
                     </span>
                   </div>
                   
@@ -1068,10 +879,25 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                   
                   <Separator />
                   
-                  <div className="flex justify-between font-semibold text-lg">
-                    <span>{language === 'ar' ? 'الإجمالي' : 'Total'}</span>
+                  <div className="flex justify-between font-semibold text-lg text-foreground">
+                    <span>
+                      {shippingKnown
+                        ? language === 'ar'
+                          ? 'الإجمالي عند الاستلام'
+                          : 'Total on delivery'
+                        : language === 'ar'
+                          ? 'الإجمالي قبل الشحن'
+                          : 'Total before shipping'}
+                    </span>
                     <span className="text-primary">{formatPrice(total, currencySymbol, language)}</span>
                   </div>
+                  {!shippingKnown && (
+                    <p className="text-xs text-muted-foreground">
+                      {language === 'ar'
+                        ? 'هنأكد تكلفة الشحن والإجمالي النهائي معكِ قبل تنفيذ الطلب.'
+                        : 'We will confirm the shipping cost and final total with you before dispatch.'}
+                    </p>
+                  )}
                 </div>
                 
                 {/* Place Order Button - Desktop */}
@@ -1098,11 +924,11 @@ export function CheckoutForm({ onSuccess }: CheckoutFormProps) {
                 <div className="flex items-center justify-center gap-4 pt-2">
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <ShieldCheck className="h-4 w-4" />
-                    {language === 'ar' ? 'آمن' : 'Secure'}
+                    {language === 'ar' ? 'الدفع عند الاستلام' : 'Cash on delivery'}
                   </div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-4 w-4" />
-                    {language === 'ar' ? 'توصيل سريع' : 'Fast Delivery'}
+                    {language === 'ar' ? 'تأكيد قبل الإرسال' : 'Confirmed before dispatch'}
                   </div>
                 </div>
               </CardContent>

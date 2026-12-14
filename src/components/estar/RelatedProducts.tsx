@@ -118,7 +118,9 @@ function ProductCardSimple({
 
       <CardContent className="p-4">
         <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2 min-h-[2.5rem]">
-          {product.nameAr}
+          <a href={`/product/${product.slug}`} onClick={(e) => e.stopPropagation()} className="hover:text-primary">
+            {product.nameAr}
+          </a>
         </h3>
         <p className="text-xs text-muted-foreground mb-2">{product.nameEn}</p>
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check, ChevronLeft, Heart, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react'
+import { Check, ChevronLeft, Heart, MessageCircle, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
@@ -98,7 +98,17 @@ export function ProductDetail({ product }: ProductDetailProps) {
     for (const v of product.variants) {
       if (v.size && (!selectedColor || v.color === selectedColor)) set.add(v.size)
     }
-    return Array.from(set)
+    // Same size ordering as ProductDetails (?view=product): XS → 5XL,
+    // unknown sizes last in their original order.
+    const order = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL']
+    return Array.from(set).sort((a, b) => {
+      const ia = order.indexOf(a.toUpperCase())
+      const ib = order.indexOf(b.toUpperCase())
+      if (ia === -1 && ib === -1) return 0
+      if (ia === -1) return 1
+      if (ib === -1) return -1
+      return ia - ib
+    })
   }, [product.variants, selectedColor])
 
   const variant = useMemo(
@@ -144,6 +154,23 @@ export function ProductDetail({ product }: ProductDetailProps) {
     if (wished) removeFromWishlist(product.id)
     else addToWishlist(cartProduct)
   }
+
+  // Same WhatsApp order path as ProductDetails (?view=product):
+  // prefilled with product / colour / size / quantity, cash on delivery.
+  const whatsappOrderHref = `https://wa.me/201223618815?text=${encodeURIComponent(
+    [
+      'أهلًا ASTAR | أبو أنس، عايزة أطلب:',
+      `المنتج: ${product.nameAr || product.nameEn}`,
+      selectedColor ? `اللون: ${selectedColor}` : null,
+      selectedSize ? `المقاس: ${selectedSize}` : null,
+      `الكمية: ${quantity}`,
+      'الاسم:',
+      'المحافظة والعنوان:',
+      'رقم للتواصل:',
+    ]
+      .filter(Boolean)
+      .join('\n')
+  )}`
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -323,10 +350,23 @@ export function ProductDetail({ product }: ProductDetailProps) {
               </Button>
             </div>
 
+            {/* WhatsApp order: prefilled with product / colour / size */}
+            <Button
+              asChild
+              variant="outline"
+              className="mb-6 h-12 w-full border-green-600/40 text-green-700 hover:bg-green-50 hover:text-green-800"
+            >
+              <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="ml-2 h-5 w-5" />
+                اطلبي واتساب - الدفع عند الاستلام
+              </a>
+            </Button>
+
+            {/* Same corrected trust wording as ProductDetails (?view=product) */}
             <div className="space-y-2 rounded-xl bg-secondary/50 p-4 text-sm">
-              <p className="flex items-center gap-2"><Truck className="h-4 w-4" /> شحن سريع لكل المحافظات</p>
-              <p className="flex items-center gap-2"><RotateCcw className="h-4 w-4" /> استبدال خلال 14 يوم</p>
-              <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> دفع آمن</p>
+              <p className="flex items-center gap-2"><Truck className="h-4 w-4" /> توصيل الإسكندرية 50 ج.م، وشحن المحافظات عند تأكيد الطلب</p>
+              <p className="flex items-center gap-2"><RotateCcw className="h-4 w-4" /> استبدال المقاس: تواصلي معنا واتساب بعد الاستلام</p>
+              <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> الدفع عند الاستلام، من غير دفع مقدم</p>
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">رقم المنتج: {product.sku}</p>

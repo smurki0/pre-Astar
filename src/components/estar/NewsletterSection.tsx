@@ -17,8 +17,8 @@ interface NewsletterSectionProps {
 export function NewsletterSection({
   title = 'Subscribe to Our Newsletter',
   titleAr = 'اشتركي في نشرتنا البريدية',
-  subtitle = 'Get exclusive offers, beauty tips, and 10% off your first order',
-  subtitleAr = 'احصلي على عروض حصرية ونصائح جمالية وخصم 10% على طلبك الأول',
+  subtitle = 'Be first to hear about new pieces and offers from our shop',
+  subtitleAr = 'اعرفي أول بأول عن القطع الجديدة والعروض من محلنا',
 }: NewsletterSectionProps) {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -95,7 +95,7 @@ export function NewsletterSection({
               </div>
               <div>
                 <p className="font-semibold text-foreground">Thank you for subscribing!</p>
-                <p className="text-muted-foreground text-sm">Check your email for your 10% discount code.</p>
+                <p className="text-muted-foreground text-sm">We will let you know about new pieces and offers.</p>
               </div>
             </div>
           ) : (

@@ -77,13 +77,11 @@ export function Header() {
   }, [mounted, cartItems, wishlistItems, getItemCount])
   
   // Get settings values
-  const siteNameEn = settings.site_name_en || 'Astar'
-  const siteNameAr = settings.site_name_ar || 'استآر'
+  const siteNameEn = settings.site_name_en || 'ASTAR'
+  const siteNameAr = settings.site_name_ar || 'أبو أنس'
   const siteLogo = settings.site_logo
   const announcementText = language === 'ar' ? settings.announcement_text_ar : settings.announcement_text_en
   const announcementEnabled = settings.announcement_enabled === 'true'
-  const freeShippingThreshold = parseFloat(settings.free_shipping_threshold) || 200
-  const currencySymbol = settings.currency_symbol || 'ج.م'
   
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
