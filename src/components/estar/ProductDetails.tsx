@@ -733,7 +733,7 @@ export function ProductDetails({
                         isSelected
                           ? 'bg-primary hover:bg-primary/90 text-primary-foreground border-primary'
                           : 'border-border text-foreground hover:border-primary/50 hover:text-primary',
-                        !isAvailable && 'opacity-40 cursor-not-allowed'
+                        !isAvailable && 'opacity-40 cursor-not-allowed line-through'
                       )}
                     >
                       {size}
@@ -990,6 +990,27 @@ export function ProductDetails({
         currentProductId={product.id}
         limit={4}
       />
+
+      {/* Mobile sticky buy bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <div className="flex items-center gap-3">
+          <div className="shrink-0">
+            <div className="text-lg font-bold leading-tight text-primary">{formatPrice(currentPrice)} ج.م</div>
+            <div className="text-[11px] leading-tight text-muted-foreground">الدفع عند الاستلام</div>
+          </div>
+          <Button type="button" className="h-12 flex-1" onClick={handleAddToCart} disabled={product.quantity === 0}>
+            <ShoppingCart className="ml-2 h-4 w-4" />
+            {product.quantity === 0 ? 'غير متوفر' : 'أضيفي للسلة'}
+          </Button>
+          <Button asChild variant="outline" className="h-12 shrink-0 border-green-600/40 px-4 text-green-700 hover:bg-green-50 hover:text-green-800">
+            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer" aria-label="اطلبي واتساب">
+              <MessageCircle className="h-5 w-5" />
+              واتساب
+            </a>
+          </Button>
+        </div>
+      </div>
+      <div className="h-24 md:hidden" aria-hidden="true" />
 
       {/* Size Guide Modal */}
       {showSizeGuide && (

@@ -115,7 +115,7 @@ export function FeaturedProducts({
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
           {loading
             ? Array.from({ length: limit }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
@@ -160,7 +160,7 @@ export function FeaturedProductsSkeleton({ count = 8 }: { count?: number }) {
           </div>
           <div className="h-10 w-28 bg-muted animate-pulse rounded-full" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
           {Array.from({ length: count }).map((_, i) => (
             <ProductCardSkeleton key={i} />
           ))}

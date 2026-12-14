@@ -1,0 +1,81 @@
+'use client'
+
+import { MessageCircle } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { sortSizes } from '@/lib/sizes'
+import { useSiteSettings } from '@/hooks/useSiteSettings'
+
+interface VariantLike {
+  size?: string | null
+  quantity: number
+}
+
+/** Small size letters row for product cards; out-of-stock sizes muted + struck. */
+export function CardSizesRow({ variants }: { variants?: VariantLike[] }) {
+  if (!variants || variants.length === 0) return null
+  const stock = new Map<string, number>()
+  variants.forEach((v) => {
+    if (v.size) stock.set(v.size, (stock.get(v.size) ?? 0) + (v.quantity ?? 0))
+  })
+  const sizes = sortSizes(Array.from(stock.keys()))
+  if (sizes.length === 0) return null
+  const shown = sizes.slice(0, 5)
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1" aria-label="المقاسات المتاحة">
+      {shown.map((size) => {
+        const soldOut = (stock.get(size) ?? 0) <= 0
+        return (
+          <span
+            key={size}
+            title={soldOut ? `${size} غير متوفر` : size}
+            className={cn(
+              'rounded border px-1.5 py-0.5 text-[11px] font-medium leading-none',
+              soldOut
+                ? 'border-border bg-muted text-muted-foreground line-through opacity-60'
+                : 'border-border bg-secondary text-secondary-foreground'
+            )}
+          >
+            {size}
+          </span>
+        )
+      })}
+      {sizes.length > shown.length && (
+        <span className="text-[11px] text-muted-foreground">+{sizes.length - shown.length}</span>
+      )}
+    </div>
+  )
+}
+
+/** Quick WhatsApp order button for product cards. */
+export function CardWhatsAppButton({
+  productName,
+  price,
+  className,
+}: {
+  productName: string
+  price: number
+  className?: string
+}) {
+  const { settings } = useSiteSettings()
+  const digits = (settings.site_whatsapp || '').replace(/\D/g, '')
+  if (!digits) return null
+  const text = encodeURIComponent(
+    `أهلًا ASTAR | أبو أنس، عايزة أطلب: ${productName} (${price.toLocaleString()} ج.م) - الدفع عند الاستلام`
+  )
+  return (
+    <a
+      href={`https://wa.me/${digits}?text=${text}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(e) => e.stopPropagation()}
+      aria-label={`اطلبي ${productName} واتساب`}
+      className={cn(
+        'mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-green-600/40 text-sm font-medium text-green-700 transition-colors hover:bg-green-50 hover:text-green-800',
+        className
+      )}
+    >
+      <MessageCircle className="h-4 w-4" />
+      اطلبي واتساب
+    </a>
+  )
+}

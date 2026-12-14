@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { getProductColorHex } from '@/lib/colors';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { sortSizes } from '@/lib/sizes';
+import { CardWhatsAppButton } from './ProductCardMeta';
 
 export interface Product {
   id: string;
@@ -77,7 +79,7 @@ export function ProductCard({
   }
   
   const colorsArray = Array.from(uniqueColors.entries());
-  const sizesArray = Array.from(uniqueSizes);
+  const sizesArray = sortSizes(Array.from(uniqueSizes));
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -154,7 +156,7 @@ export function ProductCard({
           size="icon"
           className={cn(
             'absolute top-3 right-3 rounded-full bg-white/80 hover:bg-white backdrop-blur-sm transition-all duration-300',
-            isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+            isHovered ? 'opacity-100 translate-y-0' : 'opacity-100 md:opacity-0 md:-translate-y-2'
           )}
           onClick={handleWishlistToggle}
         >
@@ -186,7 +188,7 @@ export function ProductCard({
       </div>
 
       {/* Product Info */}
-      <CardContent className="p-4">
+      <CardContent className="p-3 sm:p-4">
         {/* Category */}
         {product.category && (
           <p className="text-xs text-muted-foreground mb-1">
@@ -226,7 +228,7 @@ export function ProductCard({
 
         {/* Price */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-lg font-semibold text-foreground">
+          <span className="text-lg font-bold text-primary">
             {product.price.toFixed(2)} EGP
           </span>
           {product.comparePrice && (
@@ -291,6 +293,7 @@ export function ProductCard({
             </div>
           </div>
         )}
+        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} />
       </CardContent>
     </Card>
   );

@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { getProductColorHex } from '@/lib/colors'
 import { useRouter } from 'next/navigation'
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta'
 
 interface RelatedProductsProps {
   categoryId?: string
@@ -108,7 +109,7 @@ function ProductCardSimple({
             "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
             isInWishlist 
               ? "bg-primary text-primary-foreground opacity-100" 
-              : "bg-background/80 opacity-0 group-hover:opacity-100 hover:bg-background"
+              : "bg-background/80 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-background"
           )}
           onClick={(e) => {
             e.stopPropagation()
@@ -120,7 +121,7 @@ function ProductCardSimple({
         )}
       </div>
 
-      <CardContent className="p-4">
+      <CardContent className="p-3 sm:p-4">
         <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2 min-h-[2.5rem]">
           <a href={`/product/${product.slug}`} onClick={(e) => e.stopPropagation()} className="hover:text-primary">
             {product.nameAr}
@@ -133,7 +134,7 @@ function ProductCardSimple({
         )}
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-primary">{product.price.toLocaleString()} ج.م</span>
+          <span className="text-base font-bold text-primary">{product.price.toLocaleString()} ج.م</span>
           {product.comparePrice && (
             <span className="text-sm text-muted-foreground line-through">
               {product.comparePrice.toLocaleString()} ج.م
@@ -160,6 +161,8 @@ function ProductCardSimple({
             )}
           </div>
         )}
+        <CardSizesRow variants={product.variants} />
+        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} />
       </CardContent>
     </Card>
   )

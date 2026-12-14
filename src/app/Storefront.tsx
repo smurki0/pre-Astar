@@ -56,6 +56,7 @@ import {
   Shield,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { csrfFetch } from '@/lib/csrf-fetch'
 
 // Types
 type ViewType = 
@@ -285,6 +286,29 @@ function ShopPage({
   categoryParam?: string | null
 }) {
   const router = useRouter()
+  const [chipCategories, setChipCategories] = React.useState<{ slug: string; nameAr: string }[]>([])
+
+  React.useEffect(() => {
+    let cancelled = false
+    csrfFetch('/api/categories')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => {
+        if (cancelled || !Array.isArray(data)) return
+        setChipCategories(
+          data
+            .filter((c: { _count?: { products?: number } }) => (c._count?.products ?? 0) > 0)
+            .map((c: { slug: string; nameAr: string }) => ({ slug: c.slug, nameAr: c.nameAr }))
+        )
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
+
+  const activeChip = filters.categories[0] ?? null
+  const selectChip = (slug: string | null) => {
+    setFilters((prev) => ({ ...prev, categories: slug ? [slug] : [] }))
+    router.push(slug ? `/?view=shop&category=${slug}` : '/?view=shop', { scroll: false })
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -331,6 +355,41 @@ function ShopPage({
           </Button>
         </div>
       </div>
+
+      {/* Category chips: quick mobile navigation, sticky under the header */}
+      {chipCategories.length > 0 && (
+        <div className="sticky top-[6.25rem] z-40 -mx-4 mb-4 bg-background/95 px-4 py-2 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+          <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => selectChip(null)}
+              className={cn(
+                'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
+                !activeChip
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-background text-foreground hover:border-primary/50'
+              )}
+            >
+              الكل
+            </button>
+            {chipCategories.map((cat) => (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={() => selectChip(cat.slug)}
+                className={cn(
+                  'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
+                  activeChip === cat.slug
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-background text-foreground hover:border-primary/50'
+                )}
+              >
+                {cat.nameAr}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Filters Sidebar */}

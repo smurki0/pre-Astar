@@ -281,7 +281,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                       title={name}
                       aria-label={name}
                       className={cn(
-                        'relative h-10 w-10 rounded-full shadow-sm',
+                        'relative h-11 w-11 rounded-full shadow-sm',
                         selectedColor === name ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
                       )}
                       style={{
@@ -302,16 +302,24 @@ export function ProductDetail({ product }: ProductDetailProps) {
               <div className="mb-5">
                 <h2 className="mb-2 font-medium">المقاس</h2>
                 <div className="flex flex-wrap gap-2">
-                  {sizes.map((size) => (
-                    <Button
-                      key={size}
-                      type="button"
-                      variant={selectedSize === size ? 'default' : 'outline'}
-                      onClick={() => setSelectedSize(size)}
-                    >
-                      {size}
-                    </Button>
-                  ))}
+                  {sizes.map((size) => {
+                    const sizeStock = product.variants
+                      .filter((v) => v.size === size && (!selectedColor || v.color === selectedColor))
+                      .reduce((sum, v) => sum + (v.quantity ?? 0), 0)
+                    const soldOut = sizeStock <= 0
+                    return (
+                      <Button
+                        key={size}
+                        type="button"
+                        variant={selectedSize === size ? 'default' : 'outline'}
+                        disabled={soldOut}
+                        onClick={() => setSelectedSize(size)}
+                        className={cn('h-11 min-w-14 font-medium', soldOut && 'line-through opacity-50')}
+                      >
+                        {size}
+                      </Button>
+                    )
+                  })}
                 </div>
               </div>
             )}
@@ -413,6 +421,27 @@ export function ProductDetail({ product }: ProductDetailProps) {
         limit={4}
       />
       <Footer />
+
+      {/* Mobile sticky buy bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <div className="flex items-center gap-3">
+          <div className="shrink-0">
+            <div className="text-lg font-bold leading-tight text-primary">{formatPrice(currentPrice)} ج.م</div>
+            <div className="text-[11px] leading-tight text-muted-foreground">الدفع عند الاستلام</div>
+          </div>
+          <Button type="button" className="h-12 flex-1" onClick={handleAddToCart} disabled={!inStock}>
+            <ShoppingCart className="ml-2 h-4 w-4" />
+            {inStock ? 'أضيفي للسلة' : 'غير متوفر'}
+          </Button>
+          <Button asChild variant="outline" className="h-12 shrink-0 border-green-600/40 px-4 text-green-700 hover:bg-green-50 hover:text-green-800">
+            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer" aria-label="اطلبي واتساب">
+              <MessageCircle className="h-5 w-5" />
+              واتساب
+            </a>
+          </Button>
+        </div>
+      </div>
+      <div className="h-24 md:hidden" aria-hidden="true" />
     </div>
   )
 }

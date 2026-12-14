@@ -21,6 +21,7 @@ import type { FilterState } from './ProductFilters'
 import { cn } from '@/lib/utils'
 import { getProductColorHex } from '@/lib/colors'
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta'
 
 // Map filter color IDs to Arabic color names (for API filtering)
 const colorIdToName: Record<string, string> = {
@@ -127,7 +128,7 @@ function ProductCard({
             "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
             isInWishlist 
               ? "bg-primary text-primary-foreground opacity-100" 
-              : "bg-background/80 opacity-0 group-hover:opacity-100 hover:bg-background"
+              : "bg-background/80 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-background"
           )}
           onClick={(e) => {
             e.stopPropagation()
@@ -145,7 +146,7 @@ function ProductCard({
               wishlistEnabled ? "absolute top-3 left-14 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300" : "absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300",
               isInCompare 
                 ? "bg-secondary text-secondary-foreground opacity-100" 
-                : "bg-background/80 opacity-0 group-hover:opacity-100 hover:bg-background"
+                : "bg-background/80 opacity-100 md:opacity-0 md:group-hover:opacity-100 hover:bg-background"
             )}
             onClick={(e) => {
               e.stopPropagation()
@@ -158,7 +159,7 @@ function ProductCard({
         )}
       </div>
 
-      <CardContent className="p-4">
+      <CardContent className="p-3 sm:p-4">
         {/* Product Name */}
         <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2 min-h-[2.5rem]">
           {/* Real crawlable link: onClick-only cards gave Google 0 internal
@@ -176,7 +177,7 @@ function ProductCard({
 
         {/* Price */}
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-primary">{product.price.toLocaleString()} ج.م</span>
+          <span className="text-base font-bold text-primary">{product.price.toLocaleString()} ج.م</span>
           {product.comparePrice && (
             <span className="text-sm text-muted-foreground line-through">
               {product.comparePrice.toLocaleString()} ج.م
@@ -214,6 +215,8 @@ function ProductCard({
             </div>
           )
         })()}
+        <CardSizesRow variants={product.variants} />
+        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} />
       </CardContent>
     </Card>
   )
