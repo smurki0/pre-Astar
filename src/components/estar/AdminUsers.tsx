@@ -204,13 +204,13 @@ export function AdminUsers() {
         })
       } else {
         const error = await response.json()
-        throw new Error(error.error || 'Failed to block user')
+        throw new Error(error.error || 'فشل في حظر المستخدم')
       }
     } catch (error) {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في حظر المستخدم',
+        description: error instanceof Error && error.message ? error.message : 'فشل في حظر المستخدم',
         variant: 'destructive',
       })
     }
@@ -238,12 +238,15 @@ export function AdminUsers() {
           title: 'تم فك الحظر',
           description: 'تم فك حظر المستخدم بنجاح',
         })
+      } else {
+        const error = await response.json().catch(() => ({}))
+        throw new Error(error.error || 'فشل في فك حظر المستخدم')
       }
     } catch (error) {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في فك حظر المستخدم',
+        description: error instanceof Error && error.message ? error.message : 'فشل في فك حظر المستخدم',
         variant: 'destructive',
       })
     }
@@ -269,13 +272,13 @@ export function AdminUsers() {
         })
       } else {
         const error = await response.json()
-        throw new Error(error.error || 'Failed to change role')
+        throw new Error(error.error || 'فشل في تغيير صلاحية المستخدم')
       }
     } catch (error) {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في تغيير صلاحية المستخدم',
+        description: error instanceof Error && error.message ? error.message : 'فشل في تغيير صلاحية المستخدم',
         variant: 'destructive',
       })
     }
@@ -295,12 +298,15 @@ export function AdminUsers() {
           title: 'تم الحذف',
           description: 'تم حذف المستخدم بنجاح',
         })
+      } else {
+        const error = await response.json().catch(() => ({}))
+        throw new Error(error.error || 'فشل في حذف المستخدم')
       }
     } catch (error) {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في حذف المستخدم',
+        description: error instanceof Error && error.message ? error.message : 'فشل في حذف المستخدم',
         variant: 'destructive',
       })
     }

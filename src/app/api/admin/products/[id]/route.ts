@@ -25,7 +25,7 @@ export async function GET(
     
     if (!product) {
       return NextResponse.json(
-        { error: 'Product not found' },
+        { error: 'المنتج غير موجود' },
         { status: 404 }
       );
     }
@@ -59,7 +59,7 @@ export async function PUT(
     
     if (!existingProduct) {
       return NextResponse.json(
-        { error: 'Product not found' },
+        { error: 'المنتج غير موجود' },
         { status: 404 }
       );
     }
@@ -100,7 +100,7 @@ export async function PUT(
       const skuExists = await db.product.findUnique({ where: { sku } });
       if (skuExists) {
         return NextResponse.json(
-          { error: 'SKU already exists' },
+          { error: `الرقم التسلسلي (SKU) "${sku}" مستخدم بالفعل في منتج آخر` },
           { status: 400 }
         );
       }
@@ -112,7 +112,7 @@ export async function PUT(
       const slugExists = await db.product.findUnique({ where: { slug } });
       if (slugExists) {
         return NextResponse.json(
-          { error: 'Slug already exists' },
+          { error: 'رابط المنتج (slug) مستخدم بالفعل' },
           { status: 400 }
         );
       }
@@ -127,36 +127,57 @@ export async function PUT(
     const imageRows = imagesResult && 'rows' in imagesResult ? imagesResult.rows : [];
     const variantRows = variants !== undefined ? normalizeVariants(variants) : [];
 
-    // Replace existing images when an images array was supplied
-    if (images !== undefined) {
-      await db.productImage.deleteMany({ where: { productId: id } });
+    if (categoryId !== undefined) {
+      const category = await db.category.findUnique({ where: { id: categoryId }, select: { id: true } });
+      if (!category) {
+        return NextResponse.json({ error: 'الفئة المختارة غير موجودة، اختر فئة أخرى' }, { status: 400 });
+      }
     }
 
-    // Replace existing variants when a variants array was supplied
-    if (variants !== undefined) {
-      await db.productVariant.deleteMany({ where: { productId: id } });
+    // Variant SKUs are globally unique; check against OTHER products so a
+    // collision is a clear Arabic 400, not a generic 500 mid-save.
+    if (variantRows.length > 0) {
+      const clash = await db.productVariant.findFirst({
+        where: { sku: { in: variantRows.map((v) => v.sku) }, productId: { not: id } },
+        select: { sku: true },
+      });
+      if (clash) {
+        return NextResponse.json(
+          { error: `كود أحد المتغيرات "${clash.sku}" مستخدم بالفعل في منتج آخر، غيّر الرقم التسلسلي` },
+          { status: 400 }
+        );
+      }
     }
-    
-    // Update product
-    const product = await db.product.update({
-      where: { id },
-      data: {
-        ...updateData,
-        ...(imageRows.length > 0 ? { images: { create: imageRows } } : {}),
-        ...(variantRows.length > 0 ? { variants: { create: variantRows } } : {}),
-      },
-      include: {
-        images: { orderBy: { position: 'asc' } },
-        variants: true,
-        category: true,
-      },
+
+    // Replace images/variants and update atomically: previously the deletes
+    // ran first, so a failed update permanently lost the product's images.
+    const product = await db.$transaction(async (tx) => {
+      if (images !== undefined) {
+        await tx.productImage.deleteMany({ where: { productId: id } });
+      }
+      if (variants !== undefined) {
+        await tx.productVariant.deleteMany({ where: { productId: id } });
+      }
+      return tx.product.update({
+        where: { id },
+        data: {
+          ...updateData,
+          ...(imageRows.length > 0 ? { images: { create: imageRows } } : {}),
+          ...(variantRows.length > 0 ? { variants: { create: variantRows } } : {}),
+        },
+        include: {
+          images: { orderBy: { position: 'asc' } },
+          variants: true,
+          category: true,
+        },
+      });
     });
     
     return NextResponse.json(product);
   } catch (error) {
     console.error('Error updating product:', error);
     return NextResponse.json(
-      { error: 'Failed to update product', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'فشل تحديث المنتج، راجع البيانات وحاول مرة أخرى' },
       { status: 500 }
     );
   }
@@ -180,7 +201,7 @@ export async function DELETE(
     
     if (!existingProduct) {
       return NextResponse.json(
-        { error: 'Product not found' },
+        { error: 'المنتج غير موجود' },
         { status: 404 }
       );
     }
@@ -239,7 +260,7 @@ export async function PATCH(
   } catch (error) {
     console.error('Error patching product:', error);
     return NextResponse.json(
-      { error: 'Failed to update product', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'فشل تحديث المنتج، راجع البيانات وحاول مرة أخرى' },
       { status: 500 }
     );
   }

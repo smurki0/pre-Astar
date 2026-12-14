@@ -39,7 +39,7 @@ export async function GET(
     
     if (!user) {
       return NextResponse.json(
-        { error: 'User not found' },
+        { error: 'المستخدم غير موجود' },
         { status: 404 }
       );
     }
@@ -67,11 +67,25 @@ export async function PUT(
     const body = await request.json();
     const { isBlocked, role, name, phone, blockedReason } = body;
     if (role !== undefined && !['admin', 'customer'].includes(role)) {
-      return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
+      return NextResponse.json({ error: 'صلاحية غير صالحة' }, { status: 400 });
+    }
+    if (isBlocked !== undefined && typeof isBlocked !== 'boolean') {
+      return NextResponse.json({ error: 'قيمة الحظر غير صالحة' }, { status: 400 });
+    }
+    const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true } });
+    if (!target) {
+      return NextResponse.json({ error: 'المستخدم غير موجود' }, { status: 404 });
     }
     // Lockout guard: an admin cannot block or demote their own account.
     if (id === authResult.id && (isBlocked === true || (role !== undefined && role !== 'admin'))) {
       return NextResponse.json({ error: 'لا يمكنك حظر أو تخفيض صلاحية حسابك الحالي' }, { status: 400 });
+    }
+    // Last-admin guard: never leave the shop without an admin.
+    if (target.role === 'admin' && ((role !== undefined && role !== 'admin') || isBlocked === true)) {
+      const adminCount = await db.user.count({ where: { role: 'admin', isBlocked: false } });
+      if (adminCount <= 1) {
+        return NextResponse.json({ error: 'لا يمكن تخفيض أو حظر آخر مسؤول في المتجر' }, { status: 400 });
+      }
     }
     
     const updateData: Record<string, unknown> = {};
@@ -113,7 +127,7 @@ export async function PUT(
   } catch (error) {
     console.error('Error updating user:', error);
     return NextResponse.json(
-      { error: 'Failed to update user', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'فشل تحديث المستخدم، حاول مرة أخرى' },
       { status: 500 }
     );
   }

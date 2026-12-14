@@ -76,12 +76,25 @@ export async function POST(request: NextRequest) {
       active 
     } = body;
     
-    // Validation
-    if (!nameEn || !nameAr || !sku || !categoryId) {
+    // Validation — name the exact missing field in Arabic so the admin
+    // toast tells Mohammed what to fix instead of a generic failure.
+    const missing: string[] = [];
+    if (!nameAr?.trim()) missing.push('الاسم بالعربية');
+    if (!nameEn?.trim()) missing.push('الاسم بالإنجليزية');
+    if (!sku?.trim()) missing.push('الرقم التسلسلي (SKU)');
+    if (!categoryId) missing.push('الفئة');
+    if (missing.length > 0) {
       return NextResponse.json(
-        { error: 'Missing required fields: nameEn, nameAr, sku, categoryId' },
+        { error: `حقول مطلوبة ناقصة: ${missing.join('، ')}` },
         { status: 400 }
       );
+    }
+    if (!(parseFloat(price) > 0)) {
+      return NextResponse.json({ error: 'السعر يجب أن يكون أكبر من صفر' }, { status: 400 });
+    }
+    const category = await db.category.findUnique({ where: { id: categoryId }, select: { id: true } });
+    if (!category) {
+      return NextResponse.json({ error: 'الفئة المختارة غير موجودة، اختر فئة أخرى' }, { status: 400 });
     }
 
     // Validate & normalise images (enforces the 10-image limit at the API layer)
@@ -92,8 +105,10 @@ export async function POST(request: NextRequest) {
     const imageRows = imagesResult.rows;
     const variantRows = normalizeVariants(variants);
     
-    // Generate slug if not provided
-    const productSlug = slug || nameEn.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    // Generate slug if not provided; fall back to the SKU when the English
+    // name contains no Latin characters (slug would otherwise be empty).
+    const slugify = (v: string) => v.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+    let productSlug = slugify(slug || '') || slugify(nameEn) || slugify(sku) || `product-${Date.now()}`;
     
     // Check if SKU already exists
     const existingProduct = await db.product.findUnique({
@@ -102,21 +117,32 @@ export async function POST(request: NextRequest) {
     
     if (existingProduct) {
       return NextResponse.json(
-        { error: 'Product with this SKU already exists' },
+        { error: `الرقم التسلسلي (SKU) "${sku}" مستخدم بالفعل في منتج آخر` },
         { status: 400 }
       );
     }
-    
-    // Check if slug already exists
-    const existingSlug = await db.product.findUnique({
-      where: { slug: productSlug }
-    });
-    
-    if (existingSlug) {
-      return NextResponse.json(
-        { error: 'Product with this slug already exists' },
-        { status: 400 }
-      );
+
+    // Variant SKUs are globally unique; a collision used to surface as a
+    // generic 500. Name the offending variant SKU up front.
+    if (variantRows.length > 0) {
+      const clash = await db.productVariant.findFirst({
+        where: { sku: { in: variantRows.map((v) => v.sku) } },
+        select: { sku: true },
+      });
+      if (clash) {
+        return NextResponse.json(
+          { error: `كود أحد المتغيرات "${clash.sku}" مستخدم بالفعل، غيّر الرقم التسلسلي للمنتج` },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Make the slug unique automatically instead of failing the whole save
+    // when two products share an English name.
+    for (let attempt = 2; ; attempt++) {
+      const existingSlug = await db.product.findUnique({ where: { slug: productSlug }, select: { id: true } });
+      if (!existingSlug) break;
+      productSlug = `${slugify(slug || '') || slugify(nameEn) || slugify(sku) || 'product'}-${attempt}`;
     }
     
     const product = await db.product.create({
@@ -147,7 +173,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error creating product:', error);
     return NextResponse.json(
-      { error: 'Failed to create product', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'فشل إنشاء المنتج، راجع البيانات وحاول مرة أخرى' },
       { status: 500 }
     );
   }

@@ -38,7 +38,7 @@ export function normalizeImages(
   images: unknown
 ): { error: string } | { rows: NormalizedImage[] } {
   if (images === undefined || images === null) return { rows: [] }
-  if (!Array.isArray(images)) return { error: 'images must be an array' }
+  if (!Array.isArray(images)) return { error: 'صور المنتج غير صالحة' }
   const rows = (images as IncomingImage[])
     // Only http(s)/site-relative image URLs: blocks javascript:/data: URLs
     // being stored and later rendered as links/images.
@@ -59,8 +59,8 @@ export function normalizeImages(
     const key = row.color ?? '__shared__'
     const next = (countByGroup.get(key) ?? 0) + 1
     if (next > MAX_PRODUCT_IMAGES) {
-      const label = row.color ? `colour "${row.color}"` : 'shared images'
-      return { error: `Maximum ${MAX_PRODUCT_IMAGES} images allowed for ${label}` }
+      const label = row.color ? `لون "${row.color}"` : 'الصور المشتركة'
+      return { error: `الحد الأقصى ${MAX_PRODUCT_IMAGES} صور لـ ${label}` }
     }
     countByGroup.set(key, next)
   }

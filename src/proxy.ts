@@ -113,12 +113,20 @@ const ip = getClientIP(request)
       const cookieToken = request.cookies.get('csrf-token')?.value
       const origin = request.headers.get('origin')
       const host = request.headers.get('host')
+      // Behind Vercel's proxy the Host header can be the internal deployment
+      // host while Origin carries the public domain the admin actually
+      // browsed; x-forwarded-host carries that public host. Accept an exact
+      // match against either (still no substring matching).
+      const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
 
       // Exact origin-host match (substring matching would accept
       // https://<host>.evil.example) + constant-time token comparison.
       let originOk = true
-      if (origin && host) {
-        try { originOk = new URL(origin).host === host } catch { originOk = false }
+      if (origin && (host || forwardedHost)) {
+        try {
+          const originHost = new URL(origin).host
+          originOk = originHost === host || originHost === forwardedHost
+        } catch { originOk = false }
       }
       if (!csrfToken || !cookieToken || !verifyCSRFToken(csrfToken, cookieToken) || !originOk) {
         logSecurityEvent('csrf_violation', { ip, path, method, origin, host })
