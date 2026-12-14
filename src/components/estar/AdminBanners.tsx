@@ -493,7 +493,7 @@ export function AdminBanners() {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(e) => handleFormSubmit(e, !!editDialog, editDialog?.id)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>العنوان (عربي)</Label>
                 <Input
@@ -509,7 +509,7 @@ export function AdminBanners() {
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>العنوان الفرعي (عربي)</Label>
                 <Textarea
@@ -527,7 +527,7 @@ export function AdminBanners() {
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>نص الزر (عربي)</Label>
                 <Input
@@ -565,7 +565,7 @@ export function AdminBanners() {
                 dir="ltr"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>الرابط عند الضغط</Label>
                 <Input

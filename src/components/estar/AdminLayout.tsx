@@ -58,6 +58,7 @@ import { Badge } from '@/components/ui/badge'
 import { useSession } from '@/hooks/useSession'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { csrfFetch } from '@/lib/csrf-fetch'
+import { useLanguage } from '@/lib/i18n'
 
 interface Notification {
   id: string
@@ -182,6 +183,7 @@ const navItems = [
 ]
 
 function AdminSidebar() {
+  const { isRTL } = useLanguage()
   const router = useRouter()
   const { user, logout } = useSession()
   const [currentSection, setCurrentSection] = React.useState('dashboard')
@@ -205,7 +207,7 @@ function AdminSidebar() {
   }
 
   return (
-    <Sidebar className="bg-card border-l border-border">
+    <Sidebar side={isRTL ? 'right' : 'left'} className="bg-card">
       <SidebarHeader className="border-b border-border p-4">
         <Link href="/?view=admin" className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center shadow-sm">
@@ -443,7 +445,7 @@ function AdminHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-border bg-card px-4 md:px-6">
+    <header className="sticky top-0 z-40 flex h-16 w-full min-w-0 items-center gap-2 sm:gap-4 border-b border-border bg-card px-3 sm:px-4 md:px-6">
       <SidebarTrigger className="md:hidden" />
       
       {/* Current Section Title */}
@@ -453,11 +455,11 @@ function AdminHeader() {
         </h1>
       </div>
 
-      <div className="flex items-center gap-3 mr-auto">
+      <div className="flex items-center gap-3 ms-auto min-w-0">
         {/* Back to Store */}
         <Button variant="outline" size="sm" asChild className="hidden md:flex border-border hover:bg-accent">
           <Link href="/?view=home">
-            <Store className="h-4 w-4 ml-2" />
+            <Store className="h-4 w-4 me-2" />
             المتجر
           </Link>
         </Button>
@@ -484,7 +486,7 @@ function AdminHeader() {
                   className="h-7 text-xs text-primary"
                   onClick={markAllAsRead}
                 >
-                  <Check className="h-3 w-3 ml-1" />
+                  <Check className="h-3 w-3 me-1" />
                   قراءة الكل
                 </Button>
               )}
@@ -587,7 +589,7 @@ function AdminHeader() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive" onClick={handleLogout}>
-              <LogOut className="h-4 w-4 ml-2" />
+              <LogOut className="h-4 w-4 me-2" />
               تسجيل الخروج
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -603,7 +605,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <AdminSidebar />
       <SidebarInset>
         <AdminHeader />
-        <main className="flex-1 min-w-0 bg-background p-4 md:p-6 overflow-auto">
+        <main className="flex-1 w-full min-w-0 max-w-full bg-background p-3 sm:p-4 md:p-6 overflow-x-hidden">
           {children}
         </main>
       </SidebarInset>

@@ -348,7 +348,7 @@ export function AdminCategories() {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(e) => handleFormSubmit(e, !!editDialog, editDialog?.id)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>الاسم (عربي) *</Label>
                 <Input
@@ -380,7 +380,7 @@ export function AdminCategories() {
                 placeholder="category-slug"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>الوصف (عربي)</Label>
                 <Textarea

@@ -1323,7 +1323,7 @@ export function AdminProducts() {
 
               {/* Basic Info Tab */}
               <TabsContent value="basic" className="space-y-4 mt-0">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="nameAr" className="flex items-center gap-1">
                       الاسم بالعربية <span className="text-red-500">*</span>
@@ -1363,7 +1363,7 @@ export function AdminProducts() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="sku" className="flex items-center gap-1">
                       الرقم التسلسلي (SKU) <span className="text-red-500">*</span>
