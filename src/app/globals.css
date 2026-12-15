@@ -103,60 +103,61 @@
   --product-bg: #FFFFFF;
 }
 
-/* Dark Mode - Elegant Deep Tones */
+/* Evening theme — cinematic burgundy drape, near-black plum shadows,
+   warm ivory text, antique gold accents (Mohammed's reference image). */
 .dark {
-  --background: #141012;
-  --gold: #F2C64F;
-  --gold-foreground: #1A1410;
-  --foreground: #F5F0ED;
+  --background: #170a10;
+  --gold: #d9b45c;
+  --gold-foreground: #241203;
+  --foreground: #f3e9dc;
 
-  --card: #242220;
-  --card-foreground: #F5F0ED;
+  --card: #251019;
+  --card-foreground: #f3e9dc;
 
-  --popover: #242220;
-  --popover-foreground: #F5F0ED;
+  --popover: #2b1220;
+  --popover-foreground: #f3e9dc;
 
-  --product-bg: #242220;
+  --product-bg: #251019;
 
-  /* Primary - Muted Rose */
-  --primary: #B8968A;
-  --primary-foreground: #1A1817;
+  /* Primary - antique gold (buttons, prices, active states) */
+  --primary: #d4af5f;
+  --primary-foreground: #241203;
 
-  /* Secondary - Warm Dark */
-  --secondary: #2E2A28;
-  --secondary-foreground: #D4CFC9;
+  /* Secondary - deep wine */
+  --secondary: #331623;
+  --secondary-foreground: #ecd9c4;
 
   /* Muted */
-  --muted: #2E2A28;
-  --muted-foreground: #9A9591;
+  --muted: #2b1420;
+  --muted-foreground: #cdb49e;
 
-  /* Accent */
-  --accent: #3A3330;
-  --accent-foreground: #E8C4B8;
+  /* Accent - burgundy glow */
+  --accent: #3d1a29;
+  --accent-foreground: #e8c987;
 
-  --destructive: #CF6679;
+  --destructive: #e08a97;
 
-  /* Borders */
-  --border: #3A3633;
-  --input: #3A3633;
-  --ring: #B8968A;
+  /* Borders - fine gold-tinted hairlines */
+  --border: #4a2436;
+  --input: #4a2436;
+  --ring: #d4af5f;
 
   /* Chart colors */
-  --chart-1: #B8968A;
-  --chart-2: #C4A882;
-  --chart-3: #8FA088;
-  --chart-4: #9AA8B8;
-  --chart-5: #B8A898;
+  --chart-1: #d4af5f;
+  --chart-2: #a63d57;
+  --chart-3: #7d2a3f;
+  --chart-4: #e8c987;
+  --chart-5: #8a5a6b;
 
   /* Sidebar */
-  --sidebar: #141012;
-  --sidebar-foreground: #F5F0ED;
-  --sidebar-primary: #B8968A;
-  --sidebar-primary-foreground: #141012;
-  --sidebar-accent: #3A3330;
-  --sidebar-accent-foreground: #E8C4B8;
-  --sidebar-border: #3A3633;
-  --sidebar-ring: #B8968A;
+  --sidebar: #1c0d14;
+  --sidebar-foreground: #f3e9dc;
+  --sidebar-primary: #d4af5f;
+  --sidebar-primary-foreground: #241203;
+  --sidebar-accent: #3d1a29;
+  --sidebar-accent-foreground: #e8c987;
+  --sidebar-border: #4a2436;
+  --sidebar-ring: #d4af5f;
 }
 
 @layer base {
@@ -247,7 +248,11 @@
   }
 
   .dark .glass {
-    background: rgba(26, 24, 23, 0.8);
+    background: rgba(37, 16, 25, 0.82);
+  }
+
+  .dark .bg-gradient-hero {
+    background: linear-gradient(135deg, #2a0a12 0%, #3d1020 52%, #170a10 100%);
   }
 }
 
@@ -608,6 +613,106 @@ html[data-winter='true'].dark body::before {
 
 @media (prefers-reduced-motion: reduce) {
   html[data-winter='true'] body::before {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   Evening theme backdrop (dark mode, winter theme off)
+   Layered draped-fabric gradients + vignette + fine gold
+   diamond lattice, behind all content. Winter keeps its own
+   backdrop and hides the evening symbols.
+   ============================================================ */
+html.dark:not([data-winter='true']) {
+  background-color: var(--background);
+}
+
+html.dark:not([data-winter='true']) body {
+  background-color: transparent;
+}
+
+html.dark:not([data-winter='true']) body::before {
+  content: '';
+  position: fixed;
+  inset: -6%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(52rem 36rem at 82% -6%, rgba(122, 31, 52, 0.55), transparent 62%),
+    radial-gradient(44rem 32rem at 8% 18%, rgba(84, 20, 38, 0.5), transparent 64%),
+    radial-gradient(48rem 34rem at 50% 108%, rgba(96, 24, 44, 0.45), transparent 66%),
+    repeating-linear-gradient(
+      96deg,
+      rgba(0, 0, 0, 0.32) 0 34px,
+      rgba(146, 44, 68, 0.13) 34px 58px,
+      rgba(0, 0, 0, 0.05) 58px 96px,
+      rgba(190, 84, 106, 0.07) 96px 118px
+    ),
+    linear-gradient(168deg, #2a0a12 0%, #170a10 46%, #10060b 100%);
+}
+
+html.dark:not([data-winter='true']) body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.07'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3Ccircle cx='36' cy='36' r='2' fill='%23d9b45c' fill-opacity='0.08' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at center, transparent 30%, black 92%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, black 92%);
+}
+
+html[data-winter='true'] .evening-backdrop {
+  display: none !important;
+}
+
+/* Hardcoded light surfaces become burgundy cards in the evening theme. */
+.dark .bg-white {
+  background-color: var(--card);
+}
+.dark .bg-white\/80,
+.dark .bg-white\/90 {
+  background-color: rgba(37, 16, 25, 0.88);
+}
+.dark .bg-white\/50,
+.dark .bg-white\/20 {
+  background-color: rgba(61, 26, 41, 0.55);
+}
+.dark .text-gray-800,
+.dark .text-gray-700 {
+  color: var(--foreground);
+}
+.dark .text-gray-600,
+.dark .text-gray-500 {
+  color: var(--muted-foreground);
+}
+.dark .bg-gray-100 {
+  background-color: var(--muted);
+}
+.dark .bg-amber-50 {
+  background-color: rgba(212, 175, 95, 0.12);
+}
+.dark .border-amber-200 {
+  border-color: rgba(212, 175, 95, 0.4);
+}
+
+/* Gentle drift/twinkle for the floating gold symbols. */
+@keyframes evening-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -14px, 0) rotate(8deg);
+  }
+  100% {
+    transform: translate3d(-5px, -26px, 0) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evening-backdrop span {
     animation: none !important;
   }
 }

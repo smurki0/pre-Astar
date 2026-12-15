@@ -53,7 +53,7 @@ export function AnnouncementBar({ messages, intervalMs, isRTL, winter = false, w
         'relative overflow-hidden text-white transition-colors duration-700',
         winter
           ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-[#123a5f]'
-          : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#8a5a5a]',
+          : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#8a5a5a] dark:from-[#2a0a12] dark:via-[#57182c] dark:to-[#2a0a12] dark:text-[#f3e9dc]',
       )}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

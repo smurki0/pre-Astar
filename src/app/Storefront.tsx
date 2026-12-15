@@ -210,7 +210,7 @@ function AppContent() {
 
     // Regular routes with header and footer
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen flex flex-col bg-background dark:bg-transparent">
         <Header />
         <main className="flex-1">
           {view === 'home' && <HomePage navigateTo={navigateTo} />}

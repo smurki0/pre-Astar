@@ -208,7 +208,7 @@ export function HeroSection() {
             <div className="absolute inset-0 bg-black/40" />
           </div>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80 dark:from-[#4a1220] dark:via-[#2a0a12] dark:to-[#170a10]" />
         )}
         
         {!heroImage && <div className="absolute inset-0 bg-black/30" />}
@@ -271,7 +271,7 @@ export function HeroSection() {
                       sizes="100vw"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary to-primary/80" />
+                    <div className="w-full h-full bg-gradient-to-br from-primary to-primary/80 dark:from-[#4a1220] dark:via-[#2a0a12] dark:to-[#170a10]" />
                   )}
                   {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
@@ -306,7 +306,7 @@ export function HeroSection() {
                       <div className="pt-2 md:pt-4">
                         <Button
                           size="lg"
-                          className="rounded-full px-8 py-6 text-base md:text-lg bg-primary hover:bg-primary/90 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                          className="rounded-full px-8 py-6 text-base md:text-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300"
                           onClick={() => handleButtonClick(banner.link)}
                         >
                           {language === 'ar' 

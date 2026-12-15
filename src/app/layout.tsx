@@ -20,6 +20,7 @@ import { SiteSettingsProvider } from "@/hooks/useSiteSettings";
 import { WhatsAppSettingsProvider } from "@/hooks/useWhatsAppSettings";
 import { WhatsAppButton } from "@/components/estar/WhatsAppButton";
 import { WinterSnow } from "@/components/estar/WinterSnow";
+import { EveningBackdrop } from "@/components/estar/EveningBackdrop";
 import { FaviconManager } from "@/components/estar/FaviconManager";
 import SessionProvider from "@/components/estar/SessionProvider";
 
@@ -244,6 +245,7 @@ export default function RootLayout({
             <CustomAnalytics />
             <SiteSettingsProvider>
               <WinterSnow />
+              <EveningBackdrop />
               <FaviconManager />
               <WhatsAppSettingsProvider>
                 <SessionProvider refetchInterval={0} refetchOnWindowFocus>
