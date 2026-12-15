@@ -520,7 +520,7 @@ export function ProductDetails({
             
             {/* Discount Badge */}
             {discountPercentage > 0 && (
-              <Badge className="absolute top-4 right-4 bg-primary text-white border-0 rounded-full px-3 py-1">
+              <Badge className="absolute top-4 right-4 bg-primary text-white border-0 rounded-full px-3 py-1 dark:bg-[#d4af5f] dark:text-[#241203] dark:border dark:border-[#f0d48a]/70 dark:shadow-[0_2px_10px_rgba(212,175,95,0.45)] dark:font-bold">
                 -{discountPercentage}%
               </Badge>
             )}

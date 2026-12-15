@@ -136,7 +136,7 @@ function CategoryCard({ category }: CategoryCardProps) {
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <Card className="relative overflow-hidden border-0 shadow-sm hover:shadow-lg transition-all duration-300 bg-card">
+      <Card className="relative gap-0 overflow-hidden border-0 py-0 shadow-sm hover:shadow-lg transition-all duration-300 bg-card">
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden">
           {showImage ? (
@@ -153,22 +153,16 @@ function CategoryCard({ category }: CategoryCardProps) {
             />
           ) : (
             <div
-              className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,#57182c_0%,#2a0a12_55%,#170a10_100%)] px-3 text-center"
+              className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,#3a1220_0%,#1c0811_55%,#0b0408_100%)] px-3 text-center"
               style={{
                 backgroundImage:
-                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.14'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3C/g%3E%3C/svg%3E\"), linear-gradient(160deg,#57182c 0%,#2a0a12 55%,#170a10 100%)",
+                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.22'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3C/g%3E%3C/svg%3E\"), linear-gradient(160deg,#3a1220 0%,#1c0811 55%,#0b0408 100%)",
               }}
             >
               <span className="flex items-center gap-2 text-[#d9b45c]" aria-hidden>
-                <Sparkle className="h-4 w-4" />
-                <Moon className="h-6 w-6" />
-                <Sparkle className="h-4 w-4" />
-              </span>
-              <span className="font-arabic text-lg font-semibold text-[#f3e9dc]" dir="rtl">
-                {category.nameAr}
-              </span>
-              <span className="text-xs uppercase tracking-[0.2em] text-[#e8c987]/80">
-                {category.nameEn}
+                <Sparkle className="h-5 w-5" />
+                <Moon className="h-9 w-9" />
+                <Sparkle className="h-5 w-5" />
               </span>
             </div>
           )}
@@ -183,16 +177,13 @@ function CategoryCard({ category }: CategoryCardProps) {
         </div>
 
         {/* Content */}
-        <CardContent className="absolute bottom-0 left-0 right-0 p-4 pe-14 text-white">
-          <h3 className="font-semibold text-sm md:text-base line-clamp-1">
-            {category.nameEn}
-          </h3>
-          <p className="text-xs text-white/80 font-arabic line-clamp-1" dir="rtl">
+        <CardContent className="absolute bottom-0 left-0 right-0 p-4 pb-5 pe-14 text-white">
+          <h3 className="font-arabic text-base font-semibold leading-snug text-[#f3e9dc] line-clamp-1 md:text-lg" dir="rtl">
             {category.nameAr}
-          </p>
+          </h3>
           {category._count && (
-            <p className="text-xs text-white/60 mt-1">
-              {category._count.products} products
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-0.5 text-xs font-medium text-[#e8c987] ring-1 ring-[#d9b45c]/40 backdrop-blur-sm" dir="rtl">
+              {category._count.products} منتج
             </p>
           )}
 

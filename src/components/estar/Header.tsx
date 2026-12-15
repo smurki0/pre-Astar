@@ -195,10 +195,10 @@ export function Header() {
                 <SheetHeader className="p-0 pe-2 text-start">
                   <SheetTitle className="flex items-center gap-2">
                     {siteLogo ? (
-                      <Image src={siteLogo} alt={siteNameEn} width={200} height={40} sizes="200px" className="h-8 w-auto object-contain" />
+                      <Image src={siteLogo} alt={siteNameEn} width={200} height={40} sizes="200px" className="evening-logo h-8 w-auto object-contain" />
                     ) : (
                       <>
-                        <span className={cn('font-serif text-2xl', winter ? 'text-sky-700 dark:text-sky-300' : 'text-primary')}>{siteNameEn}</span>
+                        <span className={cn('evening-logo font-serif text-2xl', winter ? 'text-sky-700 dark:text-sky-300' : 'text-primary')}>{siteNameEn}</span>
                         <span className="text-lg text-gray-500">{siteNameAr}</span>
                         {winter && <Snowflake className="h-5 w-5 text-sky-500" aria-hidden />}
                       </>
@@ -311,10 +311,10 @@ export function Header() {
                 className="flex items-center gap-2"
               >
                 {siteLogo ? (
-                  <Image src={siteLogo} alt={siteNameEn} width={200} height={40} sizes="200px" loading="eager" fetchPriority="high" className="h-8 md:h-10 w-auto object-contain" />
+                  <Image src={siteLogo} alt={siteNameEn} width={200} height={40} sizes="200px" loading="eager" fetchPriority="high" className="evening-logo h-8 md:h-10 w-auto object-contain" />
                 ) : (
                   <>
-                    <span className="font-serif text-2xl md:text-3xl text-primary font-semibold tracking-tight">
+                    <span className="evening-logo font-serif text-2xl md:text-3xl text-primary font-semibold tracking-tight">
                       {siteNameEn}
                     </span>
                     <span className="hidden sm:inline text-lg md:text-xl text-gray-500">

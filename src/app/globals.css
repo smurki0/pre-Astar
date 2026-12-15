@@ -106,40 +106,40 @@
 /* Evening theme — cinematic burgundy drape, near-black plum shadows,
    warm ivory text, antique gold accents (Mohammed's reference image). */
 .dark {
-  --background: #170a10;
+  --background: #0b0408;
   --gold: #d9b45c;
   --gold-foreground: #241203;
   --foreground: #f3e9dc;
 
-  --card: #251019;
+  --card: #160910;
   --card-foreground: #f3e9dc;
 
-  --popover: #2b1220;
+  --popover: #1a0b13;
   --popover-foreground: #f3e9dc;
 
-  --product-bg: #251019;
+  --product-bg: #160910;
 
   /* Primary - antique gold (buttons, prices, active states) */
   --primary: #d4af5f;
   --primary-foreground: #241203;
 
   /* Secondary - deep wine */
-  --secondary: #331623;
+  --secondary: #22101a;
   --secondary-foreground: #ecd9c4;
 
   /* Muted */
-  --muted: #2b1420;
+  --muted: #1a0c14;
   --muted-foreground: #cdb49e;
 
   /* Accent - burgundy glow */
-  --accent: #3d1a29;
+  --accent: #281220;
   --accent-foreground: #e8c987;
 
   --destructive: #e08a97;
 
   /* Borders - fine gold-tinted hairlines */
-  --border: #4a2436;
-  --input: #4a2436;
+  --border: #38202e;
+  --input: #38202e;
   --ring: #d4af5f;
 
   /* Chart colors */
@@ -150,13 +150,13 @@
   --chart-5: #8a5a6b;
 
   /* Sidebar */
-  --sidebar: #1c0d14;
+  --sidebar: #10060c;
   --sidebar-foreground: #f3e9dc;
   --sidebar-primary: #d4af5f;
   --sidebar-primary-foreground: #241203;
-  --sidebar-accent: #3d1a29;
+  --sidebar-accent: #281220;
   --sidebar-accent-foreground: #e8c987;
-  --sidebar-border: #4a2436;
+  --sidebar-border: #38202e;
   --sidebar-ring: #d4af5f;
 }
 
@@ -252,7 +252,7 @@
   }
 
   .dark .bg-gradient-hero {
-    background: linear-gradient(135deg, #2a0a12 0%, #3d1020 52%, #170a10 100%);
+    background: linear-gradient(135deg, #160710 0%, #2a0d18 52%, #0b0408 100%);
   }
 }
 
@@ -450,32 +450,32 @@ html[data-winter='true']:not(.dark) {
 html[data-winter='true'].dark {
   /* Evening theme wins in dark mode even when the winter season is on:
      deep burgundy + antique gold (snow stays in the announcement bar). */
-  --background: #170a10 !important;
+  --background: #0b0408 !important;
   --foreground: #f3e9dc !important;
-  --card: #251019 !important;
+  --card: #160910 !important;
   --card-foreground: #f3e9dc !important;
-  --popover: #2b1220 !important;
+  --popover: #1a0b13 !important;
   --popover-foreground: #f3e9dc !important;
   --primary: #d4af5f !important;
   --primary-foreground: #241203 !important;
-  --secondary: #331623 !important;
+  --secondary: #22101a !important;
   --secondary-foreground: #ecd9c4 !important;
-  --muted: #2b1420 !important;
+  --muted: #1a0c14 !important;
   --muted-foreground: #cdb49e !important;
-  --accent: #3d1a29 !important;
+  --accent: #281220 !important;
   --accent-foreground: #e8c987 !important;
-  --border: #4a2436 !important;
-  --input: #4a2436 !important;
+  --border: #38202e !important;
+  --input: #38202e !important;
   --ring: #d4af5f !important;
-  --sidebar: #1c0d14 !important;
+  --sidebar: #10060c !important;
   --sidebar-foreground: #f3e9dc !important;
   --sidebar-primary: #d4af5f !important;
   --sidebar-primary-foreground: #241203 !important;
-  --sidebar-accent: #3d1a29 !important;
+  --sidebar-accent: #281220 !important;
   --sidebar-accent-foreground: #e8c987 !important;
-  --sidebar-border: #4a2436 !important;
+  --sidebar-border: #38202e !important;
   --sidebar-ring: #d4af5f !important;
-  --product-bg: #251019 !important;
+  --product-bg: #160910 !important;
 }
 
 /* Ghost wordmark drift */
@@ -637,17 +637,11 @@ html.dark body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(52rem 36rem at 82% -6%, rgba(122, 31, 52, 0.55), transparent 62%),
-    radial-gradient(44rem 32rem at 8% 18%, rgba(84, 20, 38, 0.5), transparent 64%),
-    radial-gradient(48rem 34rem at 50% 108%, rgba(96, 24, 44, 0.45), transparent 66%),
-    repeating-linear-gradient(
-      96deg,
-      rgba(0, 0, 0, 0.32) 0 34px,
-      rgba(146, 44, 68, 0.13) 34px 58px,
-      rgba(0, 0, 0, 0.05) 58px 96px,
-      rgba(190, 84, 106, 0.07) 96px 118px
-    ),
-    linear-gradient(168deg, #2a0a12 0%, #170a10 46%, #10060b 100%);
+    radial-gradient(58rem 38rem at 84% -8%, rgba(96, 24, 44, 0.34), transparent 62%),
+    radial-gradient(46rem 34rem at 4% 22%, rgba(64, 16, 30, 0.3), transparent 64%),
+    radial-gradient(52rem 36rem at 50% 112%, rgba(74, 18, 34, 0.28), transparent 66%),
+    radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(168deg, #160710 0%, #0b0408 48%, #060207 100%);
 }
 
 html.dark body::after {
@@ -656,7 +650,7 @@ html.dark body::after {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.5;
+  opacity: 0.32;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.07'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3Ccircle cx='36' cy='36' r='2' fill='%23d9b45c' fill-opacity='0.08' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse at center, transparent 30%, black 92%);
@@ -696,14 +690,25 @@ html.dark body::after {
 /* Gentle drift/twinkle for the floating gold symbols. */
 @keyframes evening-drift {
   0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
   50% {
-    transform: translate3d(6px, -14px, 0) rotate(8deg);
+    transform: translate3d(6px, -14px, 0) rotate(8deg) scale(1.12);
   }
   100% {
-    transform: translate3d(-5px, -26px, 0) rotate(-6deg);
+    transform: translate3d(-5px, -26px, 0) rotate(-6deg) scale(0.96);
   }
+}
+
+/* Near-black burgundy wash + vignette over hero imagery (dark only):
+   mysterious and very dark, headline/CTA sit above it untouched. */
+.dark .evening-hero-overlay {
+  background:
+    radial-gradient(46rem 30rem at 86% 10%, rgba(110, 28, 50, 0.42), transparent 62%),
+    radial-gradient(42rem 30rem at 4% 96%, rgba(84, 20, 38, 0.46), transparent 64%),
+    linear-gradient(100deg, rgba(42, 10, 20, 0.55) 0%, rgba(11, 4, 8, 0.18) 46%, rgba(6, 2, 4, 0.5) 100%),
+    linear-gradient(to top, rgba(11, 4, 8, 0.85), transparent 36%);
+  box-shadow: inset 0 0 11rem rgba(0, 0, 0, 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -721,3 +726,30 @@ html.dark body::after {
 .dark .border-sky-200\/70 { border-color: rgba(212, 175, 95, 0.35) !important; }
 
 /* Evening theme precedence verified: burgundy/gold in dark, winter snow in bar. */
+
+/* Evening glow: gold light on logo, primary CTAs, prices, cards. */
+.dark .evening-logo {
+  text-shadow: 0 0 10px rgba(212, 175, 95, 0.32), 0 0 26px rgba(146, 44, 68, 0.22);
+}
+.dark img.evening-logo {
+  filter: drop-shadow(0 0 7px rgba(212, 175, 95, 0.28));
+}
+.dark [data-slot='button'].bg-primary,
+.dark a.bg-primary {
+  box-shadow: 0 0 0 1px rgba(240, 212, 138, 0.22), 0 4px 18px rgba(212, 175, 95, 0.16), 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.dark [data-slot='button'].bg-primary:hover,
+.dark a.bg-primary:hover {
+  box-shadow: 0 0 0 1px rgba(240, 212, 138, 0.38), 0 6px 24px rgba(212, 175, 95, 0.26), 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.dark .text-primary.font-bold,
+.dark .text-primary.font-semibold {
+  text-shadow: 0 0 9px rgba(212, 175, 95, 0.28);
+}
+.dark [data-slot='card'] {
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(212, 175, 95, 0.07);
+}
+.dark a:hover [data-slot='card'],
+.dark [data-slot='card']:hover {
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 95, 0.22), 0 0 18px rgba(146, 44, 68, 0.22);
+}

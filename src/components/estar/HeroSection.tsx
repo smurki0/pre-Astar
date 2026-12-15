@@ -206,9 +206,10 @@ export function HeroSection() {
               sizes="100vw"
             />
             <div className="absolute inset-0 bg-black/40" />
+            <div aria-hidden className="evening-hero-overlay pointer-events-none absolute inset-0 hidden dark:block" />
           </div>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80 dark:from-[#4a1220] dark:via-[#2a0a12] dark:to-[#170a10]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80 dark:from-[#2e0d1a] dark:via-[#160710] dark:to-[#0b0408]" />
         )}
         
         {!heroImage && <div className="absolute inset-0 bg-black/30" />}
@@ -271,11 +272,12 @@ export function HeroSection() {
                       sizes="100vw"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary to-primary/80 dark:from-[#4a1220] dark:via-[#2a0a12] dark:to-[#170a10]" />
+                    <div className="w-full h-full bg-gradient-to-br from-primary to-primary/80 dark:from-[#2e0d1a] dark:via-[#160710] dark:to-[#0b0408]" />
                   )}
                   {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+                  <div aria-hidden className="evening-hero-overlay pointer-events-none absolute inset-0 hidden dark:block" />
                 </div>
 
                 <WinterBackdrop />

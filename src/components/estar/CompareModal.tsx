@@ -140,7 +140,7 @@ export function CompareModal({ open, onOpenChange }: CompareModalProps) {
                           </div>
                         )}
                         {getDiscount(item.product) > 0 && (
-                          <Badge className="absolute top-2 right-2 bg-destructive text-white">
+                          <Badge className="absolute top-2 right-2 bg-destructive text-white dark:bg-[#d4af5f] dark:text-[#241203] dark:border dark:border-[#f0d48a]/70 dark:shadow-[0_2px_10px_rgba(212,175,95,0.45)] dark:font-bold">
                             -{getDiscount(item.product)}%
                           </Badge>
                         )}
