@@ -50,10 +50,10 @@ export function AnnouncementBar({ messages, intervalMs, isRTL, winter = false, w
   return (
     <div
       className={cn(
-        'relative overflow-hidden text-white transition-colors duration-700',
+        'announcement-bar relative overflow-hidden text-white transition-colors duration-700',
         winter
-          ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-[#123a5f]'
-          : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#8a5a5a] dark:from-[#17040c] dark:via-[#3d1020] dark:to-[#17040c] dark:text-[#f3e9dc]',
+          ? 'announcement-bar--winter bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-[#123a5f]'
+          : 'announcement-bar--evening bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#8a5a5a] dark:from-[#17040c] dark:via-[#3d1020] dark:to-[#17040c] dark:text-[#f3e9dc]',
       )}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -71,7 +71,7 @@ export function AnnouncementBar({ messages, intervalMs, isRTL, winter = false, w
           Rendered only while the winter theme is on, so turning it off
           returns the bar to its exact normal look. */}
       {winter && winterSnow && !reduceMotion && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div aria-hidden className="announcement-bar__snow pointer-events-none absolute inset-0 overflow-hidden">
           {[
             { left: '6%', size: 12, delay: '0s', duration: '7s' },
             { left: '18%', size: 9, delay: '1.6s', duration: '9s' },

@@ -763,3 +763,47 @@ html.dark:not([data-winter='true']) a:hover [data-slot='card'],
 html.dark:not([data-winter='true']) [data-slot='card']:hover {
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 95, 0.22), 0 0 18px rgba(146, 44, 68, 0.22);
 }
+
+/* ============================================================
+   Theme precedence (final word, keep at end of file):
+   winter ON  -> icy announcement + snow + hero scene win in
+                 BOTH light and dark; evening ornaments hide.
+   winter OFF + dark -> evening burgundy bar + gold symbols.
+   Marker: winter-dark-icy-announcement
+   ============================================================ */
+html[data-winter='true'] .announcement-bar--winter,
+html[data-winter='true'].dark .announcement-bar--winter {
+  background-image: linear-gradient(to left, #0d2f4f 0%, #2e6ea6 50%, #0d2f4f 100%) !important;
+  color: #ffffff !important;
+}
+html[data-winter='true'] .announcement-bar--winter .announcement-bar__snow svg {
+  color: rgba(224, 242, 254, 0.85) !important;
+}
+html[data-winter='true'] .winter-hero-backdrop,
+html[data-winter='true'].dark .winter-hero-backdrop {
+  display: block !important;
+}
+html[data-winter='true'] .winter-snow-layer,
+html[data-winter='true'].dark .winter-snow-layer {
+  display: block !important;
+}
+/* Winter-dark page aura: icy glow over the near-black burgundy base,
+   replacing the evening aura (higher specificity than html.dark). */
+html[data-winter='true'].dark body::before {
+  background:
+    radial-gradient(52rem 36rem at 84% -8%, rgba(46, 110, 166, 0.22), transparent 62%),
+    radial-gradient(44rem 32rem at 4% 22%, rgba(125, 211, 252, 0.13), transparent 64%),
+    radial-gradient(48rem 34rem at 50% 112%, rgba(18, 58, 95, 0.28), transparent 66%),
+    radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(168deg, #0a060d 0%, #070205 48%, #030102 100%) !important;
+  opacity: var(--winter-glow-opacity, 0.8);
+}
+/* Frost grain instead of the evening gold lattice when winter is on. */
+html[data-winter='true'].dark body::after {
+  display: block;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mask-image: none;
+  -webkit-mask-image: none;
+}

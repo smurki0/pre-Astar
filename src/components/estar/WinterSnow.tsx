@@ -47,7 +47,7 @@ export function WinterSnow() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-30 select-none overflow-hidden"
+      className="winter-snow-layer pointer-events-none fixed inset-0 z-30 select-none overflow-hidden"
     >
       {flakes.map((f, i) => (
         <span
