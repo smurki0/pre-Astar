@@ -250,7 +250,9 @@ export default function RootLayout({
               <WhatsAppSettingsProvider>
                 <SessionProvider refetchInterval={0} refetchOnWindowFocus>
                   <MaintenanceChecker>
-                    {children}
+                    {/* Content sits above the evening backdrop (z-0) so its
+                        floating symbols stay in the background only. */}
+                    <div className="relative z-10">{children}</div>
                   <Toaster />
 
 

@@ -153,10 +153,10 @@ function CategoryCard({ category }: CategoryCardProps) {
             />
           ) : (
             <div
-              className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,#3a1220_0%,#1c0811_55%,#0b0408_100%)] px-3 text-center"
+              className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,#2a0d18_0%,#12060d_55%,#070205_100%)] px-3 text-center"
               style={{
                 backgroundImage:
-                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.22'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3C/g%3E%3C/svg%3E\"), linear-gradient(160deg,#3a1220 0%,#1c0811 55%,#0b0408 100%)",
+                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.22'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3C/g%3E%3C/svg%3E\"), linear-gradient(160deg,#2a0d18 0%,#12060d 55%,#070205 100%)",
               }}
             >
               <span className="flex items-center gap-2 text-[#d9b45c]" aria-hidden>

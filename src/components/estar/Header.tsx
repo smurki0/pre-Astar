@@ -189,7 +189,7 @@ export function Header() {
                   isRTL
                     ? '[&>button]:left-4 [&>button]:right-auto'
                     : '[&>button]:right-4 [&>button]:left-auto',
-                  winter && 'bg-gradient-to-b from-sky-50 via-background to-background dark:from-[#2a0a12]',
+                  winter && 'bg-gradient-to-b from-sky-50 via-background to-background dark:from-[#0b1d2a]',
                 )}
               >
                 <SheetHeader className="p-0 pe-2 text-start">

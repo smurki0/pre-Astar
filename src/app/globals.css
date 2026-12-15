@@ -106,40 +106,40 @@
 /* Evening theme — cinematic burgundy drape, near-black plum shadows,
    warm ivory text, antique gold accents (Mohammed's reference image). */
 .dark {
-  --background: #0b0408;
+  --background: #070205;
   --gold: #d9b45c;
   --gold-foreground: #241203;
   --foreground: #f3e9dc;
 
-  --card: #160910;
+  --card: #10060b;
   --card-foreground: #f3e9dc;
 
-  --popover: #1a0b13;
+  --popover: #12070d;
   --popover-foreground: #f3e9dc;
 
-  --product-bg: #160910;
+  --product-bg: #10060b;
 
   /* Primary - antique gold (buttons, prices, active states) */
   --primary: #d4af5f;
   --primary-foreground: #241203;
 
   /* Secondary - deep wine */
-  --secondary: #22101a;
+  --secondary: #180b12;
   --secondary-foreground: #ecd9c4;
 
   /* Muted */
-  --muted: #1a0c14;
+  --muted: #12070d;
   --muted-foreground: #cdb49e;
 
   /* Accent - burgundy glow */
-  --accent: #281220;
+  --accent: #1c0d16;
   --accent-foreground: #e8c987;
 
   --destructive: #e08a97;
 
   /* Borders - fine gold-tinted hairlines */
-  --border: #38202e;
-  --input: #38202e;
+  --border: #2c1822;
+  --input: #2c1822;
   --ring: #d4af5f;
 
   /* Chart colors */
@@ -150,13 +150,13 @@
   --chart-5: #8a5a6b;
 
   /* Sidebar */
-  --sidebar: #10060c;
+  --sidebar: #090307;
   --sidebar-foreground: #f3e9dc;
   --sidebar-primary: #d4af5f;
   --sidebar-primary-foreground: #241203;
-  --sidebar-accent: #281220;
+  --sidebar-accent: #1c0d16;
   --sidebar-accent-foreground: #e8c987;
-  --sidebar-border: #38202e;
+  --sidebar-border: #2c1822;
   --sidebar-ring: #d4af5f;
 }
 
@@ -248,11 +248,11 @@
   }
 
   .dark .glass {
-    background: rgba(37, 16, 25, 0.82);
+    background: rgba(18, 7, 13, 0.88);
   }
 
   .dark .bg-gradient-hero {
-    background: linear-gradient(135deg, #160710 0%, #2a0d18 52%, #0b0408 100%);
+    background: linear-gradient(135deg, #10050b 0%, #1c0812 52%, #070205 100%);
   }
 }
 
@@ -448,34 +448,35 @@ html[data-winter='true']:not(.dark) {
 }
 
 html[data-winter='true'].dark {
-  /* Evening theme wins in dark mode even when the winter season is on:
-     deep burgundy + antique gold (snow stays in the announcement bar). */
-  --background: #0b0408 !important;
+  /* Dark base surfaces stay near-black burgundy even when winter is on,
+     so winter accents never recolor the whole site; winter's own icy
+     elements (snow, announcement, hero scene, sky accents) are untouched. */
+  --background: #070205 !important;
   --foreground: #f3e9dc !important;
-  --card: #160910 !important;
+  --card: #10060b !important;
   --card-foreground: #f3e9dc !important;
-  --popover: #1a0b13 !important;
+  --popover: #12070d !important;
   --popover-foreground: #f3e9dc !important;
   --primary: #d4af5f !important;
   --primary-foreground: #241203 !important;
-  --secondary: #22101a !important;
+  --secondary: #180b12 !important;
   --secondary-foreground: #ecd9c4 !important;
-  --muted: #1a0c14 !important;
+  --muted: #12070d !important;
   --muted-foreground: #cdb49e !important;
-  --accent: #281220 !important;
+  --accent: #1c0d16 !important;
   --accent-foreground: #e8c987 !important;
-  --border: #38202e !important;
-  --input: #38202e !important;
+  --border: #2c1822 !important;
+  --input: #2c1822 !important;
   --ring: #d4af5f !important;
-  --sidebar: #10060c !important;
+  --sidebar: #090307 !important;
   --sidebar-foreground: #f3e9dc !important;
   --sidebar-primary: #d4af5f !important;
   --sidebar-primary-foreground: #241203 !important;
-  --sidebar-accent: #281220 !important;
+  --sidebar-accent: #1c0d16 !important;
   --sidebar-accent-foreground: #e8c987 !important;
-  --sidebar-border: #38202e !important;
+  --sidebar-border: #2c1822 !important;
   --sidebar-ring: #d4af5f !important;
-  --product-bg: #160910 !important;
+  --product-bg: #10060b !important;
 }
 
 /* Ghost wordmark drift */
@@ -616,11 +617,11 @@ html[data-winter='true']:not(.dark) body::after {
 }
 
 /* ============================================================
-   Evening theme backdrop (dark mode, winter on or off)
-   Layered draped-fabric gradients + vignette + fine gold
-   diamond lattice, behind all content. In dark mode the evening
-   theme wins over the winter palette; winter snow stays in the
-   announcement bar only.
+   Evening theme backdrop (dark mode, winter off)
+   Near-black burgundy aura gradients + vignette + fine gold
+   diamond lattice, behind all content (symbols at z-0, page
+   content wrapped at z-10). Winter on: evening ornaments hide
+   and winter snow/icy styling run untouched on the dark base.
    ============================================================ */
 html.dark {
   background-color: var(--background);
@@ -637,11 +638,11 @@ html.dark body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(58rem 38rem at 84% -8%, rgba(96, 24, 44, 0.34), transparent 62%),
-    radial-gradient(46rem 34rem at 4% 22%, rgba(64, 16, 30, 0.3), transparent 64%),
-    radial-gradient(52rem 36rem at 50% 112%, rgba(74, 18, 34, 0.28), transparent 66%),
+    radial-gradient(58rem 38rem at 84% -8%, rgba(74, 18, 34, 0.26), transparent 62%),
+    radial-gradient(46rem 34rem at 4% 22%, rgba(50, 12, 24, 0.24), transparent 64%),
+    radial-gradient(52rem 36rem at 50% 112%, rgba(58, 14, 27, 0.22), transparent 66%),
     radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(168deg, #160710 0%, #0b0408 48%, #060207 100%);
+    linear-gradient(168deg, #0d0509 0%, #070205 48%, #030102 100%);
 }
 
 html.dark body::after {
@@ -663,11 +664,11 @@ html.dark body::after {
 }
 .dark .bg-white\/80,
 .dark .bg-white\/90 {
-  background-color: rgba(37, 16, 25, 0.88);
+  background-color: rgba(16, 6, 11, 0.9);
 }
 .dark .bg-white\/50,
 .dark .bg-white\/20 {
-  background-color: rgba(61, 26, 41, 0.55);
+  background-color: rgba(40, 16, 27, 0.55);
 }
 .dark .text-gray-800,
 .dark .text-gray-700 {
@@ -693,10 +694,10 @@ html.dark body::after {
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
   50% {
-    transform: translate3d(6px, -14px, 0) rotate(8deg) scale(1.12);
+    transform: translate3d(4px, -9px, 0) rotate(4deg) scale(1.05);
   }
   100% {
-    transform: translate3d(-5px, -26px, 0) rotate(-6deg) scale(0.96);
+    transform: translate3d(-3px, -16px, 0) rotate(-3deg) scale(0.98);
   }
 }
 
@@ -704,10 +705,10 @@ html.dark body::after {
    mysterious and very dark, headline/CTA sit above it untouched. */
 .dark .evening-hero-overlay {
   background:
-    radial-gradient(46rem 30rem at 86% 10%, rgba(110, 28, 50, 0.42), transparent 62%),
-    radial-gradient(42rem 30rem at 4% 96%, rgba(84, 20, 38, 0.46), transparent 64%),
-    linear-gradient(100deg, rgba(42, 10, 20, 0.55) 0%, rgba(11, 4, 8, 0.18) 46%, rgba(6, 2, 4, 0.5) 100%),
-    linear-gradient(to top, rgba(11, 4, 8, 0.85), transparent 36%);
+    radial-gradient(46rem 30rem at 86% 10%, rgba(84, 20, 38, 0.34), transparent 62%),
+    radial-gradient(42rem 30rem at 4% 96%, rgba(64, 15, 29, 0.38), transparent 64%),
+    linear-gradient(100deg, rgba(30, 7, 15, 0.55) 0%, rgba(7, 2, 5, 0.2) 46%, rgba(3, 1, 2, 0.55) 100%),
+    linear-gradient(to top, rgba(7, 2, 5, 0.88), transparent 36%);
   box-shadow: inset 0 0 11rem rgba(0, 0, 0, 0.85);
 }
 
@@ -717,39 +718,48 @@ html.dark body::after {
   }
 }
 
-/* Winter sky-blue utilities harmonise with the evening theme in dark mode. */
-.dark .text-sky-200, .dark .text-sky-300, .dark .text-sky-500,
-.dark .text-sky-700, .dark .text-sky-800 { color: #e8c987 !important; }
-.dark .bg-sky-100, .dark .bg-sky-200\/70 { background-color: rgba(87, 24, 44, 0.55) !important; }
-.dark .bg-sky-700 { background-color: #57182c !important; }
-.dark .hover\:bg-sky-800:hover { background-color: #6d1f38 !important; }
-.dark .border-sky-200\/70 { border-color: rgba(212, 175, 95, 0.35) !important; }
-
-/* Evening theme precedence verified: burgundy/gold in dark, winter snow in bar. */
+/* Theme non-conflict: winter keeps its own icy identity in both modes.
+   When winter is on, evening ornaments step aside (symbols, lattice,
+   hero wash, gold glow) so the two themes never fight; the dark base
+   surfaces above still apply so winter never recolors the whole site. */
+html[data-winter='true'] .evening-backdrop,
+html[data-winter='true'] .evening-hero-overlay {
+  display: none !important;
+}
+html[data-winter='true'].dark body::after {
+  display: none;
+}
+/* Discount badges keep their winter/normal look, not evening gold. */
+html[data-winter='true'].dark .bg-destructive {
+  background-color: var(--destructive) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 
 /* Evening glow: gold light on logo, primary CTAs, prices, cards. */
-.dark .evening-logo {
+html.dark:not([data-winter='true']) .evening-logo {
   text-shadow: 0 0 10px rgba(212, 175, 95, 0.32), 0 0 26px rgba(146, 44, 68, 0.22);
 }
-.dark img.evening-logo {
+html.dark:not([data-winter='true']) img.evening-logo {
   filter: drop-shadow(0 0 7px rgba(212, 175, 95, 0.28));
 }
-.dark [data-slot='button'].bg-primary,
-.dark a.bg-primary {
+html.dark:not([data-winter='true']) [data-slot='button'].bg-primary,
+html.dark:not([data-winter='true']) a.bg-primary {
   box-shadow: 0 0 0 1px rgba(240, 212, 138, 0.22), 0 4px 18px rgba(212, 175, 95, 0.16), 0 2px 10px rgba(0, 0, 0, 0.6);
 }
-.dark [data-slot='button'].bg-primary:hover,
-.dark a.bg-primary:hover {
+html.dark:not([data-winter='true']) [data-slot='button'].bg-primary:hover,
+html.dark:not([data-winter='true']) a.bg-primary:hover {
   box-shadow: 0 0 0 1px rgba(240, 212, 138, 0.38), 0 6px 24px rgba(212, 175, 95, 0.26), 0 2px 10px rgba(0, 0, 0, 0.6);
 }
-.dark .text-primary.font-bold,
-.dark .text-primary.font-semibold {
+html.dark:not([data-winter='true']) .text-primary.font-bold,
+html.dark:not([data-winter='true']) .text-primary.font-semibold {
   text-shadow: 0 0 9px rgba(212, 175, 95, 0.28);
 }
-.dark [data-slot='card'] {
+html.dark:not([data-winter='true']) [data-slot='card'] {
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(212, 175, 95, 0.07);
 }
-.dark a:hover [data-slot='card'],
-.dark [data-slot='card']:hover {
+html.dark:not([data-winter='true']) a:hover [data-slot='card'],
+html.dark:not([data-winter='true']) [data-slot='card']:hover {
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(212, 175, 95, 0.22), 0 0 18px rgba(146, 44, 68, 0.22);
 }
