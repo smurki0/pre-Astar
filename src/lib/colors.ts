@@ -71,9 +71,22 @@ export function isHexColor(value: unknown): value is string {
  * - Known color name (Arabic/English) → mapped hex.
  * - Otherwise → neutral default.
  */
+export function expandHex(value: string): string {
+  const hex = value.trim().toUpperCase();
+  return hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+}
+
+/** True for light swatches that need a dark border/check mark. */
+export function isLightColor(hex: string): boolean {
+  if (!isHexColor(hex)) return false;
+  const full = expandHex(hex);
+  const r = parseInt(full.slice(1, 3), 16), g = parseInt(full.slice(3, 5), 16), b = parseInt(full.slice(5, 7), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.72;
+}
+
 function resolveHexOrName(input: string): string {
   const trimmed = input.trim();
-  if (isHexColor(trimmed)) return trimmed;
+  if (isHexColor(trimmed)) return expandHex(trimmed);
   return colorHexMap[trimmed] || DEFAULT_SWATCH_HEX;
 }
 
@@ -123,7 +136,7 @@ export function getProductColorHex(
     color.backgroundColor,
   ];
   for (const candidate of hexFields) {
-    if (isHexColor(candidate)) return (candidate as string).trim();
+    if (isHexColor(candidate)) return expandHex(candidate as string);
   }
 
   // 2) Otherwise fall back to a name-like field (which may itself be a hex).

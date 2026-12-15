@@ -1,7 +1,8 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
-import { normalizeImages, normalizeVariants } from '@/lib/product-payload';
+import { normalizeImages, normalizeVariants, slugify, validateProductFields } from '@/lib/product-payload';
+import { deleteBlobUrls } from '@/lib/blob-cleanup';
 
 // GET /api/admin/products/[id] - Get single product
 export async function GET(
@@ -47,139 +48,137 @@ export async function PUT(
 ) {
   const authResult = await requireAdmin(request);
   if (authResult instanceof NextResponse) return authResult;
-
   try {
     const { id } = await params;
     const body = await request.json();
-    
-    // Check if product exists
     const existingProduct = await db.product.findUnique({
       where: { id },
+      include: { images: true, variants: true },
     });
-    
-    if (!existingProduct) {
-      return NextResponse.json(
-        { error: 'المنتج غير موجود' },
-        { status: 404 }
-      );
-    }
-    
-    const { 
-      nameEn, 
-      nameAr, 
-      slug, 
-      descriptionEn, 
-      descriptionAr, 
-      price, 
-      comparePrice, 
-      sku, 
-      quantity, 
-      categoryId, 
-      featured, 
-      active, 
-      images,
-      variants 
-    } = body;
-    
-    // Build update data
-    const updateData: Record<string, unknown> = {};
-    
-    if (nameEn !== undefined) updateData.nameEn = nameEn;
-    if (nameAr !== undefined) updateData.nameAr = nameAr;
-    if (descriptionEn !== undefined) updateData.descriptionEn = descriptionEn;
-    if (descriptionAr !== undefined) updateData.descriptionAr = descriptionAr;
-    if (price !== undefined) updateData.price = parseFloat(price) || 0;
-    if (comparePrice !== undefined) updateData.comparePrice = comparePrice ? parseFloat(comparePrice) : null;
-    if (quantity !== undefined) updateData.quantity = parseInt(quantity) || 0;
-    if (categoryId !== undefined) updateData.categoryId = categoryId;
-    if (featured !== undefined) updateData.featured = Boolean(featured);
-    if (active !== undefined) updateData.active = Boolean(active);
-    
-    // Handle SKU update - check for duplicates
-    if (sku && sku !== existingProduct.sku) {
-      const skuExists = await db.product.findUnique({ where: { sku } });
-      if (skuExists) {
-        return NextResponse.json(
-          { error: `الرقم التسلسلي (SKU) "${sku}" مستخدم بالفعل في منتج آخر` },
-          { status: 400 }
-        );
-      }
-      updateData.sku = sku;
-    }
-    
-    // Handle slug update
-    if (slug && slug !== existingProduct.slug) {
-      const slugExists = await db.product.findUnique({ where: { slug } });
-      if (slugExists) {
-        return NextResponse.json(
-          { error: 'رابط المنتج (slug) مستخدم بالفعل' },
-          { status: 400 }
-        );
-      }
-      updateData.slug = slug;
-    }
-    
-    // Validate & normalise images up-front (enforces the 10-image API limit)
-    const imagesResult = images !== undefined ? normalizeImages(images) : null;
-    if (imagesResult && 'error' in imagesResult) {
-      return NextResponse.json({ error: imagesResult.error }, { status: 400 });
-    }
-    const imageRows = imagesResult && 'rows' in imagesResult ? imagesResult.rows : [];
-    const variantRows = variants !== undefined ? normalizeVariants(variants) : [];
+    if (!existingProduct) return NextResponse.json({ error: 'المنتج غير موجود' }, { status: 404 });
 
-    if (categoryId !== undefined) {
-      const category = await db.category.findUnique({ where: { id: categoryId }, select: { id: true } });
-      if (!category) {
-        return NextResponse.json({ error: 'الفئة المختارة غير موجودة، اختر فئة أخرى' }, { status: 400 });
-      }
-    }
-
-    // Variant SKUs are globally unique; check against OTHER products so a
-    // collision is a clear Arabic 400, not a generic 500 mid-save.
-    if (variantRows.length > 0) {
-      const clash = await db.productVariant.findFirst({
-        where: { sku: { in: variantRows.map((v) => v.sku) }, productId: { not: id } },
-        select: { sku: true },
-      });
-      if (clash) {
+    // Optimistic concurrency: the edit form sends the updatedAt it loaded.
+    // A sale or another edit in between must not be silently overwritten.
+    if (typeof body.expectedUpdatedAt === 'string' && body.expectedUpdatedAt) {
+      if (new Date(body.expectedUpdatedAt).getTime() !== existingProduct.updatedAt.getTime()) {
         return NextResponse.json(
-          { error: `كود أحد المتغيرات "${clash.sku}" مستخدم بالفعل في منتج آخر، غيّر الرقم التسلسلي` },
-          { status: 400 }
+          { error: 'تم تعديل المنتج أو بيع جزء منه أثناء فتحك نافذة التعديل، أغلقها وافتح المنتج من جديد لترى أحدث بيانات' },
+          { status: 409 }
         );
       }
     }
 
-    // Replace images/variants and update atomically: previously the deletes
-    // ran first, so a failed update permanently lost the product's images.
+    const partial = body.nameAr === undefined && body.nameEn === undefined && body.price === undefined;
+    const fields = validateProductFields(
+      partial ? body : { ...body, quantity: body.quantity ?? existingProduct.quantity },
+      { partial }
+    );
+    if ('error' in fields) return NextResponse.json({ error: fields.error }, { status: 400 });
+    const updateData: Record<string, unknown> = { ...fields.values };
+    // comparePrice must stay above the effective price even on partial edits.
+    const effectivePrice = (updateData.price as number) ?? existingProduct.price;
+    const effectiveCompare = updateData.comparePrice !== undefined ? updateData.comparePrice : existingProduct.comparePrice;
+    if (effectiveCompare != null && (effectiveCompare as number) <= effectivePrice) {
+      return NextResponse.json({ error: 'سعر المقارنة يجب أن يكون أكبر من السعر الحالي' }, { status: 400 });
+    }
+
+    if (updateData.sku && updateData.sku !== existingProduct.sku) {
+      const skuExists = await db.product.findUnique({ where: { sku: updateData.sku as string } });
+      if (skuExists) return NextResponse.json({ error: `الرقم التسلسلي (SKU) "${updateData.sku}" مستخدم بالفعل في منتج آخر` }, { status: 400 });
+    }
+    if (typeof body.slug === 'string' && body.slug.trim()) {
+      const cleanSlug = slugify(body.slug);
+      if (!cleanSlug) return NextResponse.json({ error: 'رابط المنتج (slug) غير صالح، استخدم حروفًا إنجليزية وأرقامًا وشرطات' }, { status: 400 });
+      if (cleanSlug !== existingProduct.slug) {
+        const slugExists = await db.product.findUnique({ where: { slug: cleanSlug } });
+        if (slugExists) return NextResponse.json({ error: 'رابط المنتج (slug) مستخدم بالفعل' }, { status: 400 });
+        updateData.slug = cleanSlug;
+      }
+    }
+    if (updateData.categoryId !== undefined) {
+      const category = await db.category.findUnique({ where: { id: updateData.categoryId as string }, select: { id: true } });
+      if (!category) return NextResponse.json({ error: 'الفئة المختارة غير موجودة، اختر فئة أخرى' }, { status: 400 });
+    }
+
+    const imagesResult = body.images !== undefined ? normalizeImages(body.images) : null;
+    if (imagesResult && 'error' in imagesResult) return NextResponse.json({ error: imagesResult.error }, { status: 400 });
+    const imageRows = imagesResult && 'rows' in imagesResult ? imagesResult.rows : null;
+    const variantsResult = body.variants !== undefined ? normalizeVariants(body.variants) : null;
+    if (variantsResult && 'error' in variantsResult) return NextResponse.json({ error: variantsResult.error }, { status: 400 });
+    const variantRows = variantsResult && 'rows' in variantsResult ? variantsResult.rows : null;
+
+    const willBeActive = updateData.active !== undefined ? Boolean(updateData.active) : existingProduct.active;
+    const finalImageCount = imageRows ? imageRows.length : existingProduct.images.length;
+    if (willBeActive && finalImageCount === 0 && !partial) {
+      return NextResponse.json({ error: 'لا يمكن نشر منتج نشط بدون صورة واحدة على الأقل، أضف صورة أو اجعله غير نشط' }, { status: 400 });
+    }
+    if (variantRows) {
+      updateData.quantity = variantRows.reduce((sum, row) => sum + row.quantity, 0);
+      if (variantRows.length > 0) {
+        const clash = await db.productVariant.findFirst({
+          where: { sku: { in: variantRows.map((v) => v.sku) }, productId: { not: id } },
+          select: { sku: true },
+        });
+        if (clash) return NextResponse.json({ error: `كود أحد المتغيرات "${clash.sku}" مستخدم بالفعل في منتج آخر، غيّر الرقم التسلسلي` }, { status: 400 });
+      }
+    }
+
+    const removedImageUrls: string[] = [];
     const product = await db.$transaction(async (tx) => {
-      if (images !== undefined) {
-        await tx.productImage.deleteMany({ where: { productId: id } });
+      // Reconcile variants by identity (id, else SKU) so live carts keep
+      // pointing at the same variant rows across edits.
+      if (variantRows) {
+        const existingById = new Map(existingProduct.variants.map((v) => [v.id, v]));
+        const existingBySku = new Map(existingProduct.variants.map((v) => [v.sku.toUpperCase(), v]));
+        const keptIds = new Set<string>();
+        for (const row of variantRows) {
+          const { id: rowId, ...data } = row;
+          const match = (rowId && existingById.get(rowId)) || existingBySku.get(row.sku);
+          if (match) {
+            keptIds.add(match.id);
+            await tx.productVariant.update({ where: { id: match.id }, data });
+          } else {
+            const created: { id: string } = await tx.productVariant.create({ data: { ...data, productId: id } });
+            keptIds.add(created.id);
+          }
+        }
+        const removed = existingProduct.variants.filter((v) => !keptIds.has(v.id));
+        if (removed.length > 0) {
+          await tx.cartItem.deleteMany({ where: { variantId: { in: removed.map((v) => v.id) } } });
+          await tx.productVariant.deleteMany({ where: { id: { in: removed.map((v) => v.id) } } });
+        }
       }
-      if (variants !== undefined) {
-        await tx.productVariant.deleteMany({ where: { productId: id } });
+      // Reconcile images by identity (id, else url+color), preserving order.
+      if (imageRows) {
+        const existingById = new Map(existingProduct.images.map((i) => [i.id, i]));
+        const existingByKey = new Map(existingProduct.images.map((i) => [`${i.url}|${i.color ?? ''}`, i]));
+        const keptIds = new Set<string>();
+        for (const row of imageRows) {
+          const { id: rowId, ...data } = row;
+          const match = (rowId && existingById.get(rowId)) || existingByKey.get(`${row.url}|${row.color ?? ''}`);
+          if (match && !keptIds.has(match.id)) {
+            keptIds.add(match.id);
+            await tx.productImage.update({ where: { id: match.id }, data });
+          } else {
+            const created: { id: string } = await tx.productImage.create({ data: { ...data, productId: id } });
+            keptIds.add(created.id);
+          }
+        }
+        const removed = existingProduct.images.filter((i) => !keptIds.has(i.id));
+        removedImageUrls.push(...removed.map((i) => i.url));
+        if (removed.length > 0) await tx.productImage.deleteMany({ where: { id: { in: removed.map((i) => i.id) } } });
       }
       return tx.product.update({
         where: { id },
-        data: {
-          ...updateData,
-          ...(imageRows.length > 0 ? { images: { create: imageRows } } : {}),
-          ...(variantRows.length > 0 ? { variants: { create: variantRows } } : {}),
-        },
-        include: {
-          images: { orderBy: { position: 'asc' } },
-          variants: true,
-          category: true,
-        },
+        data: updateData,
+        include: { images: { orderBy: { position: 'asc' } }, variants: true, category: true },
       });
     });
-    
+    await deleteBlobUrls(removedImageUrls);
     return NextResponse.json(product);
   } catch (error) {
     console.error('Error updating product:', error);
-    return NextResponse.json(
-      { error: 'فشل تحديث المنتج، راجع البيانات وحاول مرة أخرى' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'فشل تحديث المنتج، راجع البيانات وحاول مرة أخرى' }, { status: 500 });
   }
 }
 
@@ -210,6 +209,7 @@ export async function DELETE(
     // Order history is PRESERVED: each OrderItem already stores a snapshot
     // (productName, variant colour/size/price), so we only detach the product
     // reference (productId -> NULL) instead of deleting the order line.
+    const imageUrls = (await db.productImage.findMany({ where: { productId: id }, select: { url: true } })).map((i) => i.url);
     await db.$transaction([
       db.productImage.deleteMany({ where: { productId: id } }),
       db.productVariant.deleteMany({ where: { productId: id } }),
@@ -220,6 +220,7 @@ export async function DELETE(
       db.product.delete({ where: { id } }),
     ]);
     
+    await deleteBlobUrls(imageUrls);
     return NextResponse.json({ success: true, message: 'Product deleted successfully' });
   } catch (error) {
     console.error('Error deleting product:', error);

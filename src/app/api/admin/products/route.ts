@@ -1,7 +1,7 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
-import { normalizeImages, normalizeVariants } from '@/lib/product-payload';
+import { normalizeImages, normalizeVariants, slugify, validateProductFields } from '@/lib/product-payload';
 
 // GET /api/admin/products - List all products for admin
 export async function GET(request: NextRequest) {
@@ -10,8 +10,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '50');
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
+    const limit = Math.min(200, Math.max(1, parseInt(searchParams.get('limit') || '50') || 50));
     const search = searchParams.get('search');
     
     const where: Record<string, unknown> = {};
@@ -59,65 +59,40 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { 
-      nameEn, 
-      nameAr, 
-      slug, 
-      descriptionEn, 
-      descriptionAr, 
-      price, 
-      comparePrice, 
-      sku, 
-      quantity, 
-      categoryId, 
-      images, 
-      variants, 
-      featured, 
-      active 
-    } = body;
+    const { slug, images, variants } = body;
     
-    // Validation — name the exact missing field in Arabic so the admin
-    // toast tells Mohammed what to fix instead of a generic failure.
-    const missing: string[] = [];
-    if (!nameAr?.trim()) missing.push('الاسم بالعربية');
-    if (!nameEn?.trim()) missing.push('الاسم بالإنجليزية');
-    if (!sku?.trim()) missing.push('الرقم التسلسلي (SKU)');
-    if (!categoryId) missing.push('الفئة');
-    if (missing.length > 0) {
-      return NextResponse.json(
-        { error: `حقول مطلوبة ناقصة: ${missing.join('، ')}` },
-        { status: 400 }
-      );
-    }
-    if (!(parseFloat(price) > 0)) {
-      return NextResponse.json({ error: 'السعر يجب أن يكون أكبر من صفر' }, { status: 400 });
-    }
-    const category = await db.category.findUnique({ where: { id: categoryId }, select: { id: true } });
+    const fields = validateProductFields(body);
+    if ('error' in fields) return NextResponse.json({ error: fields.error }, { status: 400 });
+    const v = fields.values;
+    const category = await db.category.findUnique({ where: { id: v.categoryId as string }, select: { id: true } });
     if (!category) {
       return NextResponse.json({ error: 'الفئة المختارة غير موجودة، اختر فئة أخرى' }, { status: 400 });
     }
-
-    // Validate & normalise images (enforces the 10-image limit at the API layer)
     const imagesResult = normalizeImages(images);
-    if ('error' in imagesResult) {
-      return NextResponse.json({ error: imagesResult.error }, { status: 400 });
+    if ('error' in imagesResult) return NextResponse.json({ error: imagesResult.error }, { status: 400 });
+    const imageRows = imagesResult.rows.map(({ id: _id, ...row }) => row);
+    const variantsResult = normalizeVariants(variants);
+    if ('error' in variantsResult) return NextResponse.json({ error: variantsResult.error }, { status: 400 });
+    const variantRows = variantsResult.rows.map(({ id: _id, ...row }) => row);
+    if (v.active !== false && imageRows.length === 0) {
+      return NextResponse.json({ error: 'لا يمكن نشر منتج نشط بدون صورة واحدة على الأقل، أضف صورة أو اجعله غير نشط' }, { status: 400 });
     }
-    const imageRows = imagesResult.rows;
-    const variantRows = normalizeVariants(variants);
-    
+    const totalQuantity = variantRows.length > 0
+      ? variantRows.reduce((sum, row) => sum + row.quantity, 0)
+      : (v.quantity as number) || 0;
+
     // Generate slug if not provided; fall back to the SKU when the English
     // name contains no Latin characters (slug would otherwise be empty).
-    const slugify = (v: string) => v.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
-    let productSlug = slugify(slug || '') || slugify(nameEn) || slugify(sku) || `product-${Date.now()}`;
+    let productSlug = slugify(typeof slug === 'string' ? slug : '') || slugify(v.nameEn as string) || slugify(v.sku as string) || `product-${Date.now()}`;
     
     // Check if SKU already exists
     const existingProduct = await db.product.findUnique({
-      where: { sku }
+      where: { sku: v.sku as string }
     });
     
     if (existingProduct) {
       return NextResponse.json(
-        { error: `الرقم التسلسلي (SKU) "${sku}" مستخدم بالفعل في منتج آخر` },
+        { error: `الرقم التسلسلي (SKU) "${v.sku}" مستخدم بالفعل في منتج آخر` },
         { status: 400 }
       );
     }
@@ -142,23 +117,23 @@ export async function POST(request: NextRequest) {
     for (let attempt = 2; ; attempt++) {
       const existingSlug = await db.product.findUnique({ where: { slug: productSlug }, select: { id: true } });
       if (!existingSlug) break;
-      productSlug = `${slugify(slug || '') || slugify(nameEn) || slugify(sku) || 'product'}-${attempt}`;
+      productSlug = `${slugify(typeof slug === 'string' ? slug : '') || slugify(v.nameEn as string) || slugify(v.sku as string) || 'product'}-${attempt}`;
     }
     
     const product = await db.product.create({
       data: {
-        nameEn,
-        nameAr,
+        nameEn: v.nameEn as string,
+        nameAr: v.nameAr as string,
         slug: productSlug,
-        descriptionEn: descriptionEn || '',
-        descriptionAr: descriptionAr || '',
-        price: parseFloat(price) || 0,
-        comparePrice: comparePrice ? parseFloat(comparePrice) : null,
-        sku,
-        quantity: parseInt(quantity) || 0,
-        categoryId,
-        featured: featured || false,
-        active: active !== false,
+        descriptionEn: (v.descriptionEn as string) || '',
+        descriptionAr: (v.descriptionAr as string) || '',
+        price: v.price as number,
+        comparePrice: (v.comparePrice as number | null) ?? null,
+        sku: v.sku as string,
+        quantity: totalQuantity,
+        categoryId: v.categoryId as string,
+        featured: Boolean(v.featured),
+        active: v.active !== false,
         images: { create: imageRows },
         variants: { create: variantRows },
       },
@@ -168,8 +143,8 @@ export async function POST(request: NextRequest) {
         category: true,
       },
     });
-    
-    return NextResponse.json(product);
+    return NextResponse.json({ ...product, slugAdjusted: productSlug !== (slugify(typeof slug === 'string' ? slug : '') || slugify(v.nameEn as string)) });
+
   } catch (error) {
     console.error('Error creating product:', error);
     return NextResponse.json(

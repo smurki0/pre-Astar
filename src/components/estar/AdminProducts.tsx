@@ -81,7 +81,8 @@ import { cn } from '@/lib/utils'
 import { useToast } from '@/hooks/use-toast'
 import { MultiImageUploader } from './ImageUploader'
 import { csrfFetch } from '@/lib/csrf-fetch'
-import { getProductColorHex } from '@/lib/colors'
+import { getProductColorHex, predefinedColors as PREDEFINED_COLORS } from '@/lib/colors'
+import { normalizeColorName, normalizeHex } from '@/lib/product-payload'
 import { MAX_PRODUCT_IMAGES, isValidHexColor } from '@/lib/constants'
 import { logAdminAction } from '@/utils/adminAudit'
 
@@ -189,6 +190,8 @@ export function AdminProducts() {
   const [addDialog, setAddDialog] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const [operationLoading, setOperationLoading] = React.useState<string | null>(null)
+  const [page, setPage] = React.useState(1)
+  const [totalPages, setTotalPages] = React.useState(1)
 
   // Form state for add/edit
   const [formData, setFormData] = React.useState({
@@ -208,23 +211,15 @@ export function AdminProducts() {
     // Each colour keeps its own hex AND its own image collection
     colors: [] as { name: string; hex: string; images: { url: string; alt?: string }[] }[],
     sizes: [] as { name: string; quantity: number; available: boolean }[],
+    // Quantity per colour x size cell, key `${color}|${size}` ('' = none).
+    stock: {} as Record<string, number>,
+    // Preserved variant identity/price/availability per cell.
+    variantMeta: {} as Record<string, { id?: string; price?: number | null; available?: boolean }>,
+    expectedUpdatedAt: '',
   })
 
   // Available colors and sizes for quick selection
-  const predefinedColors = [
-    { name: 'أسود', hex: '#000000', nameEn: 'Black' },
-    { name: 'أبيض', hex: '#FFFFFF', nameEn: 'White' },
-    { name: 'بيج', hex: '#F5F5DC', nameEn: 'Beige' },
-    { name: 'كحلي', hex: '#191970', nameEn: 'Navy' },
-    { name: 'رمادي', hex: '#808080', nameEn: 'Gray' },
-    { name: 'بني', hex: '#8B4513', nameEn: 'Brown' },
-    { name: 'عنابي', hex: '#722F37', nameEn: 'Burgundy' },
-    { name: 'زيتي', hex: '#556B2F', nameEn: 'Olive' },
-    { name: 'كريمي', hex: '#FFFDD0', nameEn: 'Cream' },
-    { name: 'وردي', hex: '#FFC0CB', nameEn: 'Pink' },
-    { name: 'فستقي', hex: '#93C572', nameEn: 'Pistachio' },
-    { name: 'خمري', hex: '#4A0E0E', nameEn: 'Wine' },
-  ]
+  const predefinedColors = PREDEFINED_COLORS.slice(0, 12).map(c => ({ name: c.nameAr, hex: c.hex, nameEn: c.nameEn }))
 
   const predefinedSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '40', '42', '44', '46', '48', '50', '52', '54', '56', '58', '60']
 
@@ -249,7 +244,7 @@ export function AdminProducts() {
       }
       setError(null)
 
-      const response = await csrfFetch('/api/admin/products', {
+      const response = await csrfFetch('/api/admin/products?page=1&limit=50', {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
       })
@@ -262,6 +257,8 @@ export function AdminProducts() {
 
       if (data.products) {
         setProducts(data.products)
+        setPage(1)
+        setTotalPages(data.pagination?.totalPages ?? 1)
       } else {
         throw new Error('Invalid response format')
       }
@@ -279,6 +276,20 @@ export function AdminProducts() {
       setRefreshing(false)
     }
   }, [toast])
+
+  const loadMoreProducts = async () => {
+    const next = page + 1
+    try {
+      const response = await csrfFetch(`/api/admin/products?page=${next}&limit=50`, { method: 'GET' })
+      const data: ApiResponse = await response.json()
+      if (!response.ok || !data.products) throw new Error(data.error || 'فشل تحميل المزيد')
+      setProducts(prev => [...prev, ...data.products!])
+      setPage(next)
+      setTotalPages(data.pagination?.totalPages ?? next)
+    } catch (err) {
+      toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'فشل تحميل المزيد من المنتجات', variant: 'destructive' })
+    }
+  }
 
   // Fetch categories
   const fetchCategories = React.useCallback(async () => {
@@ -347,6 +358,11 @@ export function AdminProducts() {
     if (formData.comparePrice && parseFloat(formData.comparePrice) <= parseFloat(formData.price)) {
       errors.comparePrice = 'سعر المقارنة يجب أن يكون أكبر من السعر الحالي'
     }
+    if (parseInt(formData.quantity, 10) < 0) errors.quantity = 'الكمية لا يمكن أن تكون سالبة'
+    if (Object.values(formData.stock).some(q => q < 0)) errors.quantity = 'كمية أحد الألوان/المقاسات سالبة'
+    if (formData.active && formData.images.length === 0 && formData.colors.every(c => c.images.length === 0)) {
+      errors.images = 'أضف صورة واحدة على الأقل أو اجعل المنتج غير نشط'
+    }
 
     setFormErrors(errors)
     return Object.keys(errors).length === 0
@@ -387,13 +403,18 @@ export function AdminProducts() {
     try {
       const promises = productIds.map(id =>
         csrfFetch(`/api/admin/products/${id}`, {
-          method: 'PUT',
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ active: true }),
         })
       )
 
-      await Promise.all(promises)
+      const results = await Promise.all(promises)
+      const failed = results.filter(r => !r.ok)
+      if (failed.length > 0) {
+        const first = await failed[0].json().catch(() => ({}))
+        throw new Error(first.error || `فشل تحديث ${failed.length} من ${count} منتج`)
+      }
 
       toast({
         title: 'تم التفعيل',
@@ -427,13 +448,18 @@ export function AdminProducts() {
     try {
       const promises = productIds.map(id =>
         csrfFetch(`/api/admin/products/${id}`, {
-          method: 'PUT',
+          method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ active: false }),
         })
       )
 
-      await Promise.all(promises)
+      const results = await Promise.all(promises)
+      const failed = results.filter(r => !r.ok)
+      if (failed.length > 0) {
+        const first = await failed[0].json().catch(() => ({}))
+        throw new Error(first.error || `فشل تحديث ${failed.length} من ${count} منتج`)
+      }
 
       toast({
         title: 'تم إلغاء التفعيل',
@@ -464,7 +490,7 @@ export function AdminProducts() {
       setOperationLoading(`status-${product.id}`)
 
       const response = await csrfFetch(`/api/admin/products/${product.id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: newStatus }),
       })
@@ -507,7 +533,7 @@ export function AdminProducts() {
       setOperationLoading(`featured-${product.id}`)
 
       const response = await csrfFetch(`/api/admin/products/${product.id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ featured: newFeatured }),
       })
@@ -570,65 +596,54 @@ export function AdminProducts() {
     }
   }
 
-  // Open edit dialog
-  const openEditDialog = (product: Product) => {
-    // Extract unique colors and sizes from variants
+  // Open edit dialog — always from a fresh fetch so a sale/edit since the
+  // list loaded is never overwritten from a stale snapshot.
+  const openEditDialog = async (listed: Product) => {
+    let product = listed
+    try {
+      const response = await csrfFetch(`/api/admin/products/${listed.id}`, { method: 'GET' })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'فشل تحميل المنتج')
+      product = data
+    } catch (err) {
+      toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'فشل تحميل أحدث بيانات المنتج', variant: 'destructive' })
+      return
+    }
     const uniqueColors = new Map<string, { name: string; hex: string; images: { url: string; alt?: string }[] }>()
     const uniqueSizes = new Map<string, { name: string; quantity: number; available: boolean }>()
-
-    if (product.variants && product.variants.length > 0) {
-      product.variants.forEach(variant => {
-        if (variant.color && !uniqueColors.has(variant.color)) {
-          uniqueColors.set(variant.color, {
-            name: variant.color,
-            // Single source of truth: prefers stored hex, falls back to name map.
-            hex: getProductColorHex(variant),
-            images: [],
-          })
-        }
-        if (variant.size) {
-          const existing = uniqueSizes.get(variant.size)
-          // A size is shown as available if ANY of its colour variants is available.
-          const variantAvailable = variant.available !== false
-          if (!existing) {
-            uniqueSizes.set(variant.size, {
-              name: variant.size,
-              quantity: variant.quantity || 0,
-              available: variantAvailable,
-            })
-          } else {
-            existing.available = existing.available || variantAvailable
-          }
-        }
-      })
-    }
-
-    // Split stored images into shared (no colour) and per-colour buckets
+    const stock: Record<string, number> = {}
+    const variantMeta: Record<string, { id?: string; price?: number | null; available?: boolean }> = {}
+    product.variants?.forEach(variant => {
+      if (variant.color && !uniqueColors.has(variant.color)) {
+        uniqueColors.set(variant.color, { name: variant.color, hex: getProductColorHex(variant), images: [] })
+      }
+      if (variant.size && !uniqueSizes.has(variant.size)) {
+        uniqueSizes.set(variant.size, { name: variant.size, quantity: 0, available: variant.available !== false })
+      }
+      const key = `${variant.color ?? ''}|${variant.size ?? ''}`
+      stock[key] = variant.quantity || 0
+      variantMeta[key] = { id: variant.id, price: variant.price ?? null, available: variant.available !== false }
+      if (variant.size) {
+        const size = uniqueSizes.get(variant.size)!
+        size.quantity += variant.quantity || 0
+        size.available = size.available || variant.available !== false
+      }
+    })
     const sharedImages: { url: string; alt?: string }[] = []
     product.images?.forEach(img => {
       const entry = { url: img.url, alt: img.alt ?? undefined }
-      if (img.color && uniqueColors.has(img.color)) {
-        uniqueColors.get(img.color)!.images.push(entry)
-      } else {
-        sharedImages.push(entry)
-      }
+      if (img.color && uniqueColors.has(img.color)) uniqueColors.get(img.color)!.images.push(entry)
+      else sharedImages.push(entry)
     })
-
     setFormData({
-      nameEn: product.nameEn,
-      nameAr: product.nameAr,
-      sku: product.sku,
-      price: product.price.toString(),
-      comparePrice: product.comparePrice?.toString() || '',
-      quantity: product.quantity.toString(),
-      categoryId: product.categoryId,
-      descriptionEn: product.descriptionEn || '',
-      descriptionAr: product.descriptionAr || '',
-      featured: product.featured,
-      active: product.active,
-      images: sharedImages,
-      colors: Array.from(uniqueColors.values()),
-      sizes: Array.from(uniqueSizes.values()),
+      nameEn: product.nameEn, nameAr: product.nameAr, sku: product.sku,
+      price: product.price.toString(), comparePrice: product.comparePrice?.toString() || '',
+      quantity: product.quantity.toString(), categoryId: product.categoryId,
+      descriptionEn: product.descriptionEn || '', descriptionAr: product.descriptionAr || '',
+      featured: product.featured, active: product.active,
+      images: sharedImages, colors: Array.from(uniqueColors.values()),
+      sizes: Array.from(uniqueSizes.values()), stock, variantMeta,
+      expectedUpdatedAt: product.updatedAt,
     })
     setFormErrors({})
     setFormTab('basic')
@@ -644,7 +659,7 @@ export function AdminProducts() {
       price: '',
       comparePrice: '',
       quantity: '0',
-      categoryId: categories[0]?.id || '',
+      categoryId: '',
       descriptionEn: '',
       descriptionAr: '',
       featured: false,
@@ -652,6 +667,9 @@ export function AdminProducts() {
       images: [],
       colors: [],
       sizes: [],
+      stock: {},
+      variantMeta: {},
+      expectedUpdatedAt: '',
     })
     setFormErrors({})
     setFormTab('basic')
@@ -673,19 +691,46 @@ export function AdminProducts() {
       toast({ title: 'خطأ', description: 'كود اللون غير صالح (مثال: #1A2B3C)', variant: 'destructive' })
       return
     }
-    if (formData.colors.some(c => c.name === name)) {
+    if (formData.colors.some(c => normalizeColorName(c.name) === normalizeColorName(name))) {
       toast({ title: 'خطأ', description: 'هذا اللون موجود بالفعل', variant: 'destructive' })
       return
     }
     // Normalise to uppercase hex and start with an empty image collection
-    setFormData({ ...formData, colors: [...formData.colors, { name, hex: hex.toUpperCase(), images: [] }] })
+    setFormData({ ...formData, colors: [...formData.colors, { name, hex: normalizeHex(hex) || hex.toUpperCase(), images: [] }] })
     setNewColorName('')
     setNewColorHex('#000000')
   }
 
   // Remove color from product
   const handleRemoveColor = (colorName: string) => {
-    setFormData({ ...formData, colors: formData.colors.filter(c => c.name !== colorName) })
+    const color = formData.colors.find(c => c.name === colorName)
+    if (color && color.images.length > 0 && !window.confirm(`حذف لون "${colorName}" سيزيل صوره (${color.images.length}) من المنتج. متأكد؟`)) return
+    setFormData(prev => ({
+      ...prev,
+      colors: prev.colors.filter(c => c.name !== colorName),
+      stock: Object.fromEntries(Object.entries(prev.stock).filter(([k]) => !k.startsWith(`${colorName}|`))),
+    }))
+  }
+
+  // Edit a colour in place (name/hex) preserving its images and stock cells.
+  const handleEditColor = (oldName: string, patch: { name?: string; hex?: string }) => {
+    const newName = patch.name?.trim()
+    if (newName && newName !== oldName && formData.colors.some(c => normalizeColorName(c.name) === normalizeColorName(newName))) {
+      toast({ title: 'خطأ', description: 'هذا اللون موجود بالفعل', variant: 'destructive' })
+      return
+    }
+    setFormData(prev => ({
+      ...prev,
+      colors: prev.colors.map(c => c.name === oldName
+        ? { ...c, name: newName || c.name, hex: patch.hex ? (normalizeHex(patch.hex) || c.hex) : c.hex }
+        : c),
+      stock: newName && newName !== oldName
+        ? Object.fromEntries(Object.entries(prev.stock).map(([k, v]) => [k.startsWith(`${oldName}|`) ? `${newName}|${k.slice(oldName.length + 1)}` : k, v]))
+        : prev.stock,
+      variantMeta: newName && newName !== oldName
+        ? Object.fromEntries(Object.entries(prev.variantMeta).map(([k, v]) => [k.startsWith(`${oldName}|`) ? `${newName}|${k.slice(oldName.length + 1)}` : k, v]))
+        : prev.variantMeta,
+    }))
   }
 
   // Update the image collection for a specific colour (Feature: per-colour images)
@@ -699,16 +744,16 @@ export function AdminProducts() {
   // Add size to product
   const handleAddSize = (sizeName?: string) => {
     const name = sizeName || newSizeName
-    const quantity = parseInt(newSizeQuantity, 10) || 0
+    const quantity = Math.max(0, parseInt(newSizeQuantity, 10) || 0)
     if (!name.trim()) {
       toast({ title: 'خطأ', description: 'يرجى إدخال اسم المقاس', variant: 'destructive' })
       return
     }
-    if (formData.sizes.some(s => s.name === name)) {
+    if (formData.sizes.some(s => s.name.toUpperCase() === name.trim().toUpperCase())) {
       toast({ title: 'خطأ', description: 'هذا المقاس موجود بالفعل', variant: 'destructive' })
       return
     }
-    setFormData({ ...formData, sizes: [...formData.sizes, { name, quantity, available: true }] })
+    setFormData({ ...formData, sizes: [...formData.sizes, { name: name.trim(), quantity, available: true }] })
     setNewSizeName('')
     setNewSizeQuantity('0')
   }
@@ -730,10 +775,18 @@ export function AdminProducts() {
 
   // Update size quantity
   const handleUpdateSizeQuantity = (sizeName: string, quantity: number) => {
-    setFormData({
-      ...formData,
-      sizes: formData.sizes.map(s => s.name === sizeName ? { ...s, quantity } : s)
-    })
+    const safe = Math.max(0, Math.floor(quantity) || 0)
+    setFormData(prev => ({
+      ...prev,
+      sizes: prev.sizes.map(s => s.name === sizeName ? { ...s, quantity: safe } : s),
+      // No colours: the size cell is the stock. With colours, matrix cells rule.
+      stock: prev.colors.length === 0 ? { ...prev.stock, [`|${sizeName}`]: safe } : prev.stock,
+    }))
+  }
+
+  const handleStockChange = (colorName: string, sizeName: string, quantity: number) => {
+    const safe = Math.max(0, Math.floor(quantity) || 0)
+    setFormData(prev => ({ ...prev, stock: { ...prev.stock, [`${colorName}|${sizeName}`]: safe } }))
   }
 
   // Handle form submit
@@ -757,51 +810,48 @@ export function AdminProducts() {
         .replace(/\s+/g, '-')
         .replace(/[^a-z0-9-]/g, '')
 
-      // Generate variants from colors and sizes.
-      // IMPORTANT: every colour variant carries its picked `colorHex`. This is the
-      // root-cause fix for the "always grey" bug — the hex used to be dropped here.
-      const variants: { name: string; sku: string; color?: string; colorHex?: string; size?: string; quantity: number; available?: boolean }[] = []
-      
+      // Generate variants from the colour x size stock matrix. Each cell
+      // carries its OWN quantity — never copied across colours.
+      const variants: { id?: string; name: string; sku: string; color?: string; colorHex?: string; size?: string; quantity: number; price?: number | null; available?: boolean }[] = []
+      const cellQty = (color: string, size: string, fallback: number) =>
+        formData.stock[`${color}|${size}`] ?? fallback
+      const cellMeta = (color: string, size: string) => formData.variantMeta[`${color}|${size}`] || {}
       if (formData.colors.length > 0 && formData.sizes.length > 0) {
-        // Create variants for each color × size combination.
-        // The colour index keeps the SKU unique even when two colour names
-        // start with the same letters (e.g. "أزرق فاتح" / "أزرق غامق").
         formData.colors.forEach((color, colorIndex) => {
           formData.sizes.forEach((size) => {
-            const variantSku = `${formData.sku}-C${colorIndex + 1}-${size.name}`
+            const meta = cellMeta(color.name, size.name)
             variants.push({
+              id: meta.id,
               name: `${color.name} - ${size.name}`,
-              sku: variantSku,
-              color: color.name,
-              colorHex: color.hex,
-              size: size.name,
-              quantity: size.quantity,
-              available: size.available ?? true,
+              sku: `${formData.sku.trim().toUpperCase()}-C${colorIndex + 1}-${size.name}`,
+              color: color.name, colorHex: color.hex, size: size.name,
+              quantity: cellQty(color.name, size.name, 0),
+              price: meta.price ?? null,
+              available: meta.available ?? size.available ?? true,
             })
           })
         })
       } else if (formData.colors.length > 0) {
-        // Only colors, no sizes
         formData.colors.forEach((color, colorIndex) => {
-          const variantSku = `${formData.sku}-C${colorIndex + 1}`
+          const meta = cellMeta(color.name, '')
           variants.push({
-            name: color.name,
-            sku: variantSku,
-            color: color.name,
-            colorHex: color.hex,
-            quantity: parseInt(formData.quantity, 10) || 0,
+            id: meta.id, name: color.name,
+            sku: `${formData.sku.trim().toUpperCase()}-C${colorIndex + 1}`,
+            color: color.name, colorHex: color.hex,
+            quantity: cellQty(color.name, '', 0),
+            price: meta.price ?? null, available: meta.available ?? true,
           })
         })
       } else if (formData.sizes.length > 0) {
-        // Only sizes, no colors
         formData.sizes.forEach((size) => {
-          const variantSku = `${formData.sku}-${size.name}`
+          const meta = cellMeta('', size.name)
           variants.push({
-            name: size.name,
-            sku: variantSku,
+            id: meta.id, name: size.name,
+            sku: `${formData.sku.trim().toUpperCase()}-${size.name}`,
             size: size.name,
-            quantity: size.quantity,
-            available: size.available ?? true,
+            quantity: cellQty('', size.name, size.quantity),
+            price: meta.price ?? null,
+            available: meta.available ?? size.available ?? true,
           })
         })
       }
@@ -837,9 +887,9 @@ export function AdminProducts() {
       }
 
       // Calculate total quantity from sizes or variants
-      const totalQuantity = formData.sizes.length > 0 
-        ? formData.sizes.reduce((sum, s) => sum + s.quantity, 0)
-        : parseInt(formData.quantity, 10) || 0
+      const totalQuantity = variants.length > 0
+        ? variants.reduce((sum, v) => sum + v.quantity, 0)
+        : Math.max(0, parseInt(formData.quantity, 10) || 0)
 
       const payload = {
         nameEn: formData.nameEn.trim(),
@@ -858,6 +908,7 @@ export function AdminProducts() {
         // Always send the array, even when empty, so removing every colour or
         // size in the form also clears them from the product.
         variants,
+        expectedUpdatedAt: isEdit ? formData.expectedUpdatedAt : undefined,
       }
 
       const url = isEdit
@@ -876,6 +927,9 @@ export function AdminProducts() {
         throw new Error(data.error || data.details || 'Failed to save product')
       }
 
+      if ((data as { slugAdjusted?: boolean }).slugAdjusted) {
+        toast({ title: 'ملحوظة', description: `رابط المنتج أصبح: /product/${(data as { slug?: string }).slug}` })
+      }
       toast({
         title: isEdit ? 'تم التحديث' : 'تمت الإضافة',
         description: isEdit
@@ -1252,6 +1306,13 @@ export function AdminProducts() {
                 )}
               </TableBody>
             </Table>
+            {page < totalPages && (
+              <div className="flex justify-center pt-4">
+                <Button type="button" variant="outline" onClick={loadMoreProducts}>
+                  تحميل المزيد من المنتجات (صفحة {page + 1} من {totalPages})
+                </Button>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -1587,9 +1648,22 @@ export function AdminProducts() {
                             className="w-4 h-4 rounded-full border border-gray-300"
                             style={{ backgroundColor: color.hex }}
                           />
-                          <span className="text-sm font-medium">{color.name}</span>
+                          <Input
+                            aria-label={`اسم اللون ${color.name}`}
+                            defaultValue={color.name}
+                            onBlur={(e) => handleEditColor(color.name, { name: e.target.value })}
+                            className="h-7 w-24 text-sm"
+                          />
+                          <Input
+                            aria-label={`كود لون ${color.name}`}
+                            type="color"
+                            value={color.hex}
+                            onChange={(e) => handleEditColor(color.name, { hex: e.target.value })}
+                            className="h-7 w-9 p-0.5 cursor-pointer"
+                          />
                           <button
                             type="button"
+                            aria-label={`حذف لون ${color.name}`}
                             onClick={() => handleRemoveColor(color.name)}
                             className="w-5 h-5 rounded-full bg-red-100 text-red-600 flex items-center justify-center hover:bg-red-200"
                           >
@@ -1718,6 +1792,59 @@ export function AdminProducts() {
                   )}
                 </div>
               </TabsContent>
+
+              {/* Stock matrix: quantity per colour x size */}
+              {formTab === 'sizes' && formData.colors.length > 0 && formData.sizes.length > 0 && (
+                <div className="bg-muted rounded-lg p-4 overflow-x-auto">
+                  <h3 className="font-medium mb-1">كمية كل لون × مقاس</h3>
+                  <p className="text-xs text-muted-foreground mb-3">كل خلية كمية مستقلة، وإجمالي مخزون المنتج هو مجموع الخلايا.</p>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr>
+                        <th className="text-start p-2">اللون</th>
+                        {formData.sizes.map(size => <th key={size.name} className="p-2">{size.name}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {formData.colors.map(color => (
+                        <tr key={color.name}>
+                          <td className="p-2 font-medium whitespace-nowrap">
+                            <span className="inline-block w-3.5 h-3.5 rounded-full border border-gray-300 align-middle me-1.5" style={{ backgroundColor: color.hex }} />
+                            {color.name}
+                          </td>
+                          {formData.sizes.map(size => (
+                            <td key={size.name} className="p-1">
+                              <Input
+                                type="number" min="0"
+                                aria-label={`كمية ${color.name} مقاس ${size.name}`}
+                                value={formData.stock[`${color.name}|${size.name}`] ?? 0}
+                                onChange={(e) => handleStockChange(color.name, size.name, parseInt(e.target.value, 10) || 0)}
+                                className="w-20 h-8 mx-auto text-center"
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {formTab === 'sizes' && formData.colors.length > 0 && formData.sizes.length === 0 && (
+                <div className="bg-muted rounded-lg p-4">
+                  <h3 className="font-medium mb-3">كمية كل لون</h3>
+                  <div className="space-y-2">
+                    {formData.colors.map(color => (
+                      <div key={color.name} className="flex items-center justify-between gap-3">
+                        <span className="font-medium">{color.name}</span>
+                        <Input type="number" min="0" aria-label={`كمية ${color.name}`}
+                          value={formData.stock[`${color.name}|`] ?? 0}
+                          onChange={(e) => handleStockChange(color.name, '', parseInt(e.target.value, 10) || 0)}
+                          className="w-24 h-8 text-center" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Images Tab */}
               <TabsContent value="images" className="space-y-4 mt-0">
