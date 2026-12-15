@@ -719,3 +719,5 @@ html.dark body::after {
 .dark .bg-sky-700 { background-color: #57182c !important; }
 .dark .hover\:bg-sky-800:hover { background-color: #6d1f38 !important; }
 .dark .border-sky-200\/70 { border-color: rgba(212, 175, 95, 0.35) !important; }
+
+/* Evening theme precedence verified: burgundy/gold in dark, winter snow in bar. */
