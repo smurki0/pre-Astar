@@ -71,7 +71,7 @@ export function WinterBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 select-none overflow-hidden"
+      className="pointer-events-none absolute inset-0 select-none overflow-hidden dark:hidden"
     >
       {/* 1. Cool wash + aurora */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#BFD8DA]/25 via-transparent to-[#0F1B1A]/45 dark:from-[#8FB6B3]/20 dark:to-black/60" />

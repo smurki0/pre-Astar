@@ -87,8 +87,15 @@ export function Header() {
   // routes without a Suspense boundary (e.g. /product/[slug]); popstate
   // keeps it correct on browser back/forward, clicks update it immediately.
   React.useEffect(() => {
-    const syncView = () =>
-      setCurrentView(new URLSearchParams(window.location.search).get('view') || 'home')
+    const syncView = () => {
+      const view = new URLSearchParams(window.location.search).get('view')
+      // Product pages belong to the shop section for nav highlighting.
+      if (view === 'product' || window.location.pathname.startsWith('/product/')) {
+        setCurrentView('shop')
+      } else {
+        setCurrentView(view || 'home')
+      }
+    }
     syncView()
     window.addEventListener('popstate', syncView)
     return () => window.removeEventListener('popstate', syncView)
@@ -182,7 +189,7 @@ export function Header() {
                   isRTL
                     ? '[&>button]:left-4 [&>button]:right-auto'
                     : '[&>button]:right-4 [&>button]:left-auto',
-                  winter && 'bg-gradient-to-b from-sky-50 via-background to-background dark:from-sky-950/40',
+                  winter && 'bg-gradient-to-b from-sky-50 via-background to-background dark:from-[#2a0a12]',
                 )}
               >
                 <SheetHeader className="p-0 pe-2 text-start">

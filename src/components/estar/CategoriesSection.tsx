@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { SmartImage } from './SmartImage';
-import { ArrowRight, Package } from 'lucide-react';
+import { ArrowRight, Moon, Sparkle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -70,7 +70,7 @@ export function CategoriesSection({
 
   return (
     <section className="py-12 md:py-16 bg-muted/30">
-      <div className="container px-4 md:px-8">
+      <div className="container mx-auto px-4 md:px-8">
         {/* Section Header */}
         <div className="text-center mb-8 md:mb-12">
           <h2 className="text-2xl md:text-3xl font-bold text-foreground">
@@ -82,7 +82,16 @@ export function CategoriesSection({
         </div>
 
         {/* Categories Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+        <div
+          className={cn(
+            'grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6',
+            categories.length >= 6
+              ? 'lg:grid-cols-6'
+              : categories.length === 5
+                ? 'lg:grid-cols-5'
+                : 'lg:grid-cols-4'
+          )}
+        >
           {loading
             ? Array.from({ length: limit }).map((_, i) => (
                 <CategoryCardSkeleton key={i} />
@@ -116,8 +125,9 @@ interface CategoryCardProps {
 
 function CategoryCard({ category }: CategoryCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
-  const imageUrl = category.image || '/placeholder-category.png';
+  const showImage = Boolean(category.image) && !imageError;
 
   return (
     <a
@@ -129,9 +139,10 @@ function CategoryCard({ category }: CategoryCardProps) {
       <Card className="relative overflow-hidden border-0 shadow-sm hover:shadow-lg transition-all duration-300 bg-card">
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden">
-          {category.image ? (
+          {showImage ? (
             <SmartImage
-              src={imageUrl}
+              src={category.image as string}
+              onError={() => setImageError(true)}
               alt={category.nameEn}
               fill
               className={cn(
@@ -141,8 +152,24 @@ function CategoryCard({ category }: CategoryCardProps) {
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 17vw"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-primary/20 to-accent flex items-center justify-center">
-              <Package className="h-12 w-12 text-primary/50" />
+            <div
+              className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,#57182c_0%,#2a0a12_55%,#170a10_100%)] px-3 text-center"
+              style={{
+                backgroundImage:
+                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.14'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3C/g%3E%3C/svg%3E\"), linear-gradient(160deg,#57182c 0%,#2a0a12 55%,#170a10 100%)",
+              }}
+            >
+              <span className="flex items-center gap-2 text-[#d9b45c]" aria-hidden>
+                <Sparkle className="h-4 w-4" />
+                <Moon className="h-6 w-6" />
+                <Sparkle className="h-4 w-4" />
+              </span>
+              <span className="font-arabic text-lg font-semibold text-[#f3e9dc]" dir="rtl">
+                {category.nameAr}
+              </span>
+              <span className="text-xs uppercase tracking-[0.2em] text-[#e8c987]/80">
+                {category.nameEn}
+              </span>
             </div>
           )}
 
@@ -156,7 +183,7 @@ function CategoryCard({ category }: CategoryCardProps) {
         </div>
 
         {/* Content */}
-        <CardContent className="absolute bottom-0 left-0 right-0 p-4 text-white">
+        <CardContent className="absolute bottom-0 left-0 right-0 p-4 pe-14 text-white">
           <h3 className="font-semibold text-sm md:text-base line-clamp-1">
             {category.nameEn}
           </h3>
@@ -202,12 +229,21 @@ function CategoryCardSkeleton() {
 export function CategoriesSectionSkeleton({ count = 6 }: { count?: number }) {
   return (
     <section className="py-12 md:py-16 bg-muted/30">
-      <div className="container px-4 md:px-8">
+      <div className="container mx-auto px-4 md:px-8">
         <div className="text-center mb-8 md:mb-12">
           <Skeleton className="h-8 w-48 mx-auto" />
           <Skeleton className="h-6 w-32 mx-auto mt-2" />
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+        <div
+          className={cn(
+            'grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6',
+            count >= 6
+              ? 'lg:grid-cols-6'
+              : count === 5
+                ? 'lg:grid-cols-5'
+                : 'lg:grid-cols-4'
+          )}
+        >
           {Array.from({ length: count }).map((_, i) => (
             <CategoryCardSkeleton key={i} />
           ))}

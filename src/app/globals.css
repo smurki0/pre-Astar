@@ -422,7 +422,7 @@
    Applied only when the admin enables it (class `winter` on <html>).
    Palette works in both the light and the dark site theme.
    ============================================================ */
-html[data-winter='true'] {
+html[data-winter='true']:not(.dark) {
   --background: #f5f9f8 !important;
   --foreground: #26302e !important;
   --card: #ffffff !important;
@@ -448,29 +448,34 @@ html[data-winter='true'] {
 }
 
 html[data-winter='true'].dark {
-  --background: #0d1413 !important;
-  --foreground: #eaf2f0 !important;
-  --card: #16201e !important;
-  --card-foreground: #eaf2f0 !important;
-  --popover: #16201e !important;
-  --popover-foreground: #eaf2f0 !important;
-  --primary: #9fbdb6 !important;
-  --primary-foreground: #0d1413 !important;
-  --secondary: #1d2927 !important;
-  --secondary-foreground: #cfdedb !important;
-  --muted: #1b2725 !important;
-  --muted-foreground: #93a6a1 !important;
-  --accent: #22302d !important;
-  --accent-foreground: #cfe3de !important;
-  --border: #283734 !important;
-  --input: #283734 !important;
-  --ring: #9fbdb6 !important;
-  --sidebar: #0d1413 !important;
-  --sidebar-border: #283734 !important;
-  --sidebar-accent: #22302d !important;
-  --sidebar-accent-foreground: #cfe3de !important;
-  --sidebar-ring: #9fbdb6 !important;
-  --product-bg: #16201e !important;
+  /* Evening theme wins in dark mode even when the winter season is on:
+     deep burgundy + antique gold (snow stays in the announcement bar). */
+  --background: #170a10 !important;
+  --foreground: #f3e9dc !important;
+  --card: #251019 !important;
+  --card-foreground: #f3e9dc !important;
+  --popover: #2b1220 !important;
+  --popover-foreground: #f3e9dc !important;
+  --primary: #d4af5f !important;
+  --primary-foreground: #241203 !important;
+  --secondary: #331623 !important;
+  --secondary-foreground: #ecd9c4 !important;
+  --muted: #2b1420 !important;
+  --muted-foreground: #cdb49e !important;
+  --accent: #3d1a29 !important;
+  --accent-foreground: #e8c987 !important;
+  --border: #4a2436 !important;
+  --input: #4a2436 !important;
+  --ring: #d4af5f !important;
+  --sidebar: #1c0d14 !important;
+  --sidebar-foreground: #f3e9dc !important;
+  --sidebar-primary: #d4af5f !important;
+  --sidebar-primary-foreground: #241203 !important;
+  --sidebar-accent: #3d1a29 !important;
+  --sidebar-accent-foreground: #e8c987 !important;
+  --sidebar-border: #4a2436 !important;
+  --sidebar-ring: #d4af5f !important;
+  --product-bg: #251019 !important;
 }
 
 /* Ghost wordmark drift */
@@ -554,7 +559,7 @@ html[data-winter='true'] body {
   background-color: transparent;
 }
 
-html[data-winter='true'] body::before {
+html[data-winter='true']:not(.dark) body::before {
   content: '';
   position: fixed;
   inset: -12%;
@@ -583,7 +588,7 @@ html[data-winter='true'][data-winter-glow='strong'] {
 }
 
 /* Fine frost grain over the page: gives the flat background a material. */
-html[data-winter='true'] body::after {
+html[data-winter='true']:not(.dark) body::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -593,13 +598,6 @@ html[data-winter='true'] body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
   mix-blend-mode: overlay;
-}
-
-html[data-winter='true'].dark body::before {
-  background:
-    radial-gradient(38rem 30rem at 12% 6%, rgba(120, 170, 162, 0.22), transparent 62%),
-    radial-gradient(34rem 28rem at 88% 16%, rgba(120, 150, 180, 0.18), transparent 64%),
-    radial-gradient(32rem 26rem at 50% 104%, rgba(90, 130, 120, 0.16), transparent 66%);
 }
 
 @keyframes winter-glow {
@@ -612,26 +610,27 @@ html[data-winter='true'].dark body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-winter='true'] body::before {
+  html[data-winter='true']:not(.dark) body::before {
     animation: none !important;
   }
 }
 
 /* ============================================================
-   Evening theme backdrop (dark mode, winter theme off)
+   Evening theme backdrop (dark mode, winter on or off)
    Layered draped-fabric gradients + vignette + fine gold
-   diamond lattice, behind all content. Winter keeps its own
-   backdrop and hides the evening symbols.
+   diamond lattice, behind all content. In dark mode the evening
+   theme wins over the winter palette; winter snow stays in the
+   announcement bar only.
    ============================================================ */
-html.dark:not([data-winter='true']) {
+html.dark {
   background-color: var(--background);
 }
 
-html.dark:not([data-winter='true']) body {
+html.dark body {
   background-color: transparent;
 }
 
-html.dark:not([data-winter='true']) body::before {
+html.dark body::before {
   content: '';
   position: fixed;
   inset: -6%;
@@ -651,7 +650,7 @@ html.dark:not([data-winter='true']) body::before {
     linear-gradient(168deg, #2a0a12 0%, #170a10 46%, #10060b 100%);
 }
 
-html.dark:not([data-winter='true']) body::after {
+html.dark body::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -662,10 +661,6 @@ html.dark:not([data-winter='true']) body::after {
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse at center, transparent 30%, black 92%);
   -webkit-mask-image: radial-gradient(ellipse at center, transparent 30%, black 92%);
-}
-
-html[data-winter='true'] .evening-backdrop {
-  display: none !important;
 }
 
 /* Hardcoded light surfaces become burgundy cards in the evening theme. */
@@ -716,3 +711,11 @@ html[data-winter='true'] .evening-backdrop {
     animation: none !important;
   }
 }
+
+/* Winter sky-blue utilities harmonise with the evening theme in dark mode. */
+.dark .text-sky-200, .dark .text-sky-300, .dark .text-sky-500,
+.dark .text-sky-700, .dark .text-sky-800 { color: #e8c987 !important; }
+.dark .bg-sky-100, .dark .bg-sky-200\/70 { background-color: rgba(87, 24, 44, 0.55) !important; }
+.dark .bg-sky-700 { background-color: #57182c !important; }
+.dark .hover\:bg-sky-800:hover { background-color: #6d1f38 !important; }
+.dark .border-sky-200\/70 { border-color: rgba(212, 175, 95, 0.35) !important; }

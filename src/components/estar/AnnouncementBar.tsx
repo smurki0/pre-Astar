@@ -52,7 +52,7 @@ export function AnnouncementBar({ messages, intervalMs, isRTL, winter = false, w
       className={cn(
         'relative overflow-hidden text-white transition-colors duration-700',
         winter
-          ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-[#123a5f]'
+          ? 'bg-gradient-to-l from-[#123a5f] via-[#2e6ea6] to-[#123a5f] dark:from-[#1d0a14] dark:via-[#57182c] dark:to-[#1d0a14] dark:text-[#f3e9dc]'
           : 'bg-gradient-to-l from-[#8a5a5a] via-[#b98a8a] to-[#8a5a5a] dark:from-[#2a0a12] dark:via-[#57182c] dark:to-[#2a0a12] dark:text-[#f3e9dc]',
       )}
       onMouseEnter={() => setPaused(true)}
@@ -113,7 +113,7 @@ export function AnnouncementBar({ messages, intervalMs, isRTL, winter = false, w
             aria-live="off"
           >
             {winter ? (
-              <Snowflake className="hidden h-3.5 w-3.5 shrink-0 text-sky-100 sm:block" aria-hidden />
+              <Snowflake className="hidden h-3.5 w-3.5 shrink-0 text-sky-100 dark:text-[#e8c987] sm:block" aria-hidden />
             ) : (
               <Sparkles className="hidden h-3.5 w-3.5 shrink-0 opacity-80 sm:block" aria-hidden />
             )}
