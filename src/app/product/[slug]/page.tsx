@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSiteOrigin, getSeoSettings, buildStoreUrl } from "@/lib/seo";
+import { getSiteOrigin, getSeoSettings } from "@/lib/seo";
+import { productSeoTitle, productSeoDescription } from "@/lib/seo-content";
 import { ProductDetail } from "@/components/estar/ProductDetail";
 
 /**
@@ -90,22 +91,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!product) return { title: "المنتج غير موجود" };
 
-  const brand = settings.business_name || "Astar استآر";
   const name = product.nameAr || product.nameEn;
-  const description =
-    clean(product.descriptionAr || product.descriptionEn) ||
-    `تسوقي ${name} من ${brand}. الدفع عند الاستلام، توصيل داخل الإسكندرية 50 ج.م وشحن المحافظات عند تأكيد الطلب.`;
+  const title = productSeoTitle(name, product.category?.nameAr);
+  const description = productSeoDescription({
+    name,
+    price: product.price,
+    categoryNameAr: product.category?.nameAr,
+    description: product.descriptionAr || product.descriptionEn,
+  });
 
   const url = `${origin}/product/${product.slug}`;
   const image = absolute(origin, product.images[0]?.url);
 
   return {
-    title: name,
+    title,
     description,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
-      title: name,
+      title,
       description,
       url,
       ...(image
@@ -114,7 +118,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: name,
+      title,
       description,
       ...(image ? { images: [image] } : {}),
     },
@@ -138,10 +142,16 @@ export default async function ProductPage({ params }: Props) {
     .map((img) => absolute(origin, img.url))
     .filter((u): u is string => Boolean(u));
   const price = product.price.toFixed(2);
-  const availability =
-    product.quantity > 0
-      ? "https://schema.org/InStock"
-      : "https://schema.org/OutOfStock";
+  // Availability from real variant stock when variants exist, so a sold-out
+  // product never claims InStock from a stale top-level quantity.
+  const variantStock = product.variants.reduce(
+    (sum, v) => sum + (v.available ? Math.max(0, v.quantity) : 0),
+    0,
+  );
+  const inStock = product.variants.length > 0 ? variantStock > 0 : product.quantity > 0;
+  const availability = inStock
+    ? "https://schema.org/InStock"
+    : "https://schema.org/OutOfStock";
 
   const productSchema = {
     "@context": "https://schema.org",
@@ -152,7 +162,7 @@ export default async function ProductPage({ params }: Props) {
       : {}),
     sku: product.sku,
     ...(images.length ? { image: images } : {}),
-    category: "Apparel & Accessories > Clothing",
+    category: product.category?.nameAr || "ملابس محتشمة",
     brand: {
       "@type": "Brand",
       name: settings.business_name || "ASTAR | أبو أنس",

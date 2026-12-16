@@ -61,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: xmlLoc(`${origin}/product/${p.slug}`),
         lastModified: p.updatedAt,
         changeFrequency: 'weekly',
-        priority: 0.8,
+        priority: 0.9,
       })
     }
     for (const c of categories) {
@@ -69,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: xmlLoc(buildStoreUrl(origin, 'shop', { category: c.slug.toLowerCase() })),
         lastModified: c.updatedAt,
         changeFrequency: 'weekly',
-        priority: 0.7,
+        priority: 0.8,
       })
     }
   } catch {

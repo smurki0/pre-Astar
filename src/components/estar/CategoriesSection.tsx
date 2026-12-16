@@ -143,7 +143,7 @@ function CategoryCard({ category }: CategoryCardProps) {
             <SmartImage
               src={category.image as string}
               onError={() => setImageError(true)}
-              alt={category.nameEn}
+              alt={category.nameAr || category.nameEn}
               fill
               className={cn(
                 'object-cover transition-transform duration-500',

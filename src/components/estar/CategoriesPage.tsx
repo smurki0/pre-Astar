@@ -106,8 +106,8 @@ export function CategoriesPage() {
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
               {isAr
-                ? 'اختاري التصنيف اللي يعجبك وتصفحي منتجاته، والدفع عند الاستلام.'
-                : 'Pick a category and browse its pieces, with cash on delivery.'}
+                ? 'تصفحي تصنيفات العبايات والإدناء والنقاب والفساتين المحتشمة من ASTAR أبو أنس في الإسكندرية، والدفع عند الاستلام والتوصيل داخل الإسكندرية 50 جنيهًا.'
+                : 'Browse abayas, ednaa, niqab and modest dresses from ASTAR Abu Anas in Alexandria, with cash on delivery.'}
             </p>
           </motion.div>
         </div>

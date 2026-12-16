@@ -4,6 +4,15 @@ import { redirect } from "next/navigation";
 import Storefront from "./Storefront";
 import { db } from "@/lib/db";
 import { getSiteOrigin, getSeoSettings, buildStoreUrl } from "@/lib/seo";
+import {
+  HOME_TITLE,
+  HOME_DESCRIPTION,
+  ORDERING_FACTS,
+  categoryTitle,
+  categoryDescription,
+  productSeoTitle,
+  productSeoDescription,
+} from "@/lib/seo-content";
 
 /**
  * The storefront is one route ("/") that swaps pages via `?view=` query params.
@@ -62,10 +71,80 @@ const getCategory = cache(async (slug: string) => {
   try {
     return await db.category.findFirst({
       where: { slug: { equals: slug, mode: "insensitive" } },
-      select: { nameAr: true, nameEn: true, descriptionAr: true, descriptionEn: true },
+      select: {
+        slug: true,
+        nameAr: true,
+        nameEn: true,
+        descriptionAr: true,
+        descriptionEn: true,
+        image: true,
+        _count: { select: { products: { where: { active: true } } } },
+        products: {
+          where: { active: true },
+          select: { images: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 1 } },
+          orderBy: { updatedAt: "desc" },
+          take: 1,
+        },
+      },
     });
   } catch {
     return null;
+  }
+});
+
+/** First real product photo, used as the share image for listing pages. */
+const getShareImage = cache(async (categorySlug?: string) => {
+  try {
+    const product = await db.product.findFirst({
+      where: {
+        active: true,
+        images: { some: {} },
+        ...(categorySlug
+          ? { category: { slug: { equals: categorySlug, mode: "insensitive" as const } } }
+          : {}),
+      },
+      select: {
+        nameAr: true,
+        images: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
+      },
+      orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
+    });
+    const img = product?.images[0];
+    return img ? { url: img.url, alt: img.alt || product.nameAr } : null;
+  } catch {
+    return null;
+  }
+});
+
+/** Active products for ItemList structured data on listing pages. */
+const getListingProducts = cache(async (categorySlug?: string) => {
+  try {
+    return await db.product.findMany({
+      where: {
+        active: true,
+        ...(categorySlug
+          ? { category: { slug: { equals: categorySlug, mode: "insensitive" as const } } }
+          : {}),
+      },
+      select: { nameAr: true, nameEn: true, slug: true },
+      orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
+      take: 50,
+    });
+  } catch {
+    return [];
+  }
+});
+
+const getListingCategories = cache(async () => {
+  try {
+    return await db.category.findMany({
+      where: { active: true, products: { some: { active: true } } },
+      select: { nameAr: true, slug: true },
+      orderBy: [{ order: "asc" }, { nameEn: "asc" }],
+      take: 50,
+    });
+  } catch {
+    return [];
   }
 });
 
@@ -75,11 +154,32 @@ const absolute = (origin: string, url?: string | null) => {
   return `${origin}${url.startsWith("/") ? "" : "/"}${url}`;
 };
 
-const clean = (s?: string | null, max = 160) => {
-  const t = (s || "").replace(/\s+/g, " ").trim();
-  if (t.length <= max) return t;
-  return `${t.slice(0, max - 1).trimEnd()}…`;
-};
+/** OpenGraph + Twitter pair so every page shares with its own title/image. */
+function social(
+  origin: string,
+  title: string,
+  description: string,
+  url: string,
+  image?: { url: string; alt: string } | null,
+): Pick<Metadata, "openGraph" | "twitter"> {
+  const img = image ? absolute(origin, image.url) : undefined;
+  return {
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url,
+      locale: "ar_EG",
+      ...(img ? { images: [{ url: img, alt: image!.alt }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(img ? { images: [img] } : {}),
+    },
+  };
+}
 
 export async function generateMetadata({
   searchParams,
@@ -111,30 +211,24 @@ export async function generateMetadata({
     if (!product || !product.active) return { ...noIndexPage, title: "المنتج غير موجود" };
 
     const name = product.nameAr || product.nameEn;
-    const description =
-      clean(product.descriptionAr || product.descriptionEn) ||
-      `تسوقي ${name} من ${brand}. الدفع عند الاستلام، والتوصيل داخل الإسكندرية 50 جنيه.`;
+    const title = productSeoTitle(name, product.category?.nameAr);
+    const description = productSeoDescription({
+      name,
+      price: product.price,
+      categoryNameAr: product.category?.nameAr,
+      description: product.descriptionAr || product.descriptionEn,
+    });
     // Old query-param URL points search engines to the real /product/<slug> page.
     const url = `${origin}/product/${product.slug}`;
-    const image = absolute(origin, product.images[0]?.url);
+    const image = product.images[0]
+      ? { url: product.images[0].url, alt: product.images[0].alt || name }
+      : null;
 
     return {
-      title: name,
+      title,
       description,
       alternates: { canonical: url },
-      openGraph: {
-        type: "website",
-        title: name,
-        description,
-        url,
-        ...(image ? { images: [{ url: image, alt: product.images[0]?.alt || name }] } : {}),
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: name,
-        description,
-        ...(image ? { images: [image] } : {}),
-      },
+      ...social(origin, title, description, url, image),
       robots: { index: true, follow: true },
     };
   }
@@ -142,56 +236,65 @@ export async function generateMetadata({
   if (view === "shop") {
     const cat = category ? await getCategory(category) : null;
     const title = cat
-      ? `${cat.nameAr || cat.nameEn} | ${brand}`
-      : `متجر ${brand} - كل المنتجات`;
-    const description =
-      clean(cat?.descriptionAr || cat?.descriptionEn) ||
-      `تسوقي كل المنتجات في متجر ${brand}: عبايات، حجابات، فساتين وملابس محتشمة عصرية.`;
+      ? categoryTitle(cat.slug, cat.nameAr || cat.nameEn)
+      : "متجر عبايات وإدناء ونقاب وملابس محجبات";
+    const description = cat
+      ? categoryDescription(cat.slug, cat.nameAr || cat.nameEn, cat._count.products, cat.descriptionAr)
+      : `تسوقي كل منتجات ${brand}: عبايات وإدناء ونقاب وفساتين محتشمة في الإسكندرية. ${ORDERING_FACTS}`;
     const url = buildStoreUrl(origin, "shop", category ? { category: category.toLowerCase() } : undefined);
+    const image =
+      cat?.image
+        ? { url: cat.image, alt: cat.nameAr || cat.nameEn }
+        : cat?.products[0]?.images[0]
+          ? { url: cat.products[0].images[0].url, alt: cat.products[0].images[0].alt || (cat.nameAr || cat.nameEn) }
+          : await getShareImage(category || undefined);
     return {
       title,
       description,
       alternates: { canonical: url },
-      openGraph: { type: "website", title, description, url },
+      ...social(origin, title, description, url, image),
       robots: { index: true, follow: true },
     };
   }
 
   if (view === "categories") {
-    const title = `التصنيفات | ${brand}`;
-    const description = `تصفحي تصنيفات ${brand}: عبايات، حجابات، فساتين وملابس محتشمة، والدفع عند الاستلام.`;
+    const title = "تصنيفات عبايات وإدناء ونقاب وفساتين محتشمة";
+    const description = `تصفحي تصنيفات ${brand} في الإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة. ${ORDERING_FACTS}`;
     const url = buildStoreUrl(origin, "categories");
+    const image = await getShareImage();
     return {
       title,
       description,
       alternates: { canonical: url },
-      openGraph: { type: "website", title, description, url },
+      ...social(origin, title, description, url, image),
       robots: { index: true, follow: true },
     };
   }
 
   if (view === "about") {
-    const title = `من نحن | ${brand}`;
-    const description = `تعرّفي على ${brand}: قصة المتجر، وأزياء محتشمة عصرية بجودة عالية.`;
+    const title = `من نحن - ${brand} في الإسكندرية`;
+    const description = `تعرّفي على ${brand}: محل ملابس محجبات في المندرة قبلي بالإسكندرية يقدم عبايات وإدناء ونقاب وفساتين محتشمة، والدفع عند الاستلام.`;
     const url = buildStoreUrl(origin, "about");
+    const image = await getShareImage();
     return {
       title,
       description,
       alternates: { canonical: url },
-      openGraph: { type: "website", title, description, url },
+      ...social(origin, title, description, url, image),
       robots: { index: true, follow: true },
     };
   }
 
   if (view === "contact") {
-    const title = `اتصلي بنا | ${brand}`;
-    const description = `تواصلي مع فريق ${brand} للاستفسارات والمساعدة في الطلبات والشحن.`;
+    const title = `اتصلي بنا - ${brand}`;
+    const description = `تواصلي مع ${brand} في الإسكندرية للاستفسار عن العبايات والإدناء والنقاب والمقاسات والطلبات والتوصيل، والدفع عند الاستلام.`;
     const url = buildStoreUrl(origin, "contact");
+    const image = await getShareImage();
     return {
       title,
       description,
       alternates: { canonical: url },
-      openGraph: { type: "website", title, description, url },
+      ...social(origin, title, description, url, image),
       robots: { index: true, follow: true },
     };
   }
@@ -202,20 +305,43 @@ export async function generateMetadata({
     privacy: "سياسة الخصوصية",
     terms: "الشروط والأحكام",
   };
+  const policyDescriptions: Record<string, string> = {
+    shipping: `سياسة الشحن والتوصيل في ${brand}: التوصيل داخل الإسكندرية 50 جنيهًا، وشحن باقي المحافظات يُحدد عند تأكيد الطلب، والدفع عند الاستلام.`,
+    returns: `سياسة الاستبدال والاسترجاع في ${brand} لطلبات العبايات وملابس المحجبات، والدفع عند الاستلام.`,
+    privacy: `سياسة الخصوصية في متجر ${brand} وكيفية التعامل مع بيانات العملاء والطلبات.`,
+    terms: `الشروط والأحكام الخاصة بالطلب من متجر ${brand} للعبايات وملابس المحجبات في الإسكندرية.`,
+  };
   if (policyTitles[view]) {
-    const title = `${policyTitles[view]} | ${brand}`;
+    const title = policyTitles[view];
+    const description = policyDescriptions[view];
     const url = buildStoreUrl(origin, view);
+    const image = await getShareImage();
     return {
       title,
+      description,
       alternates: { canonical: url },
-      openGraph: { type: "website", title, url },
+      ...social(origin, title, description, url, image),
       robots: { index: true, follow: true },
     };
   }
 
-  // Home: keep the admin-managed SEO title/description from the layout, and
-  // make the canonical the bare origin so query strings do not split it.
-  return { alternates: { canonical: `${origin}/` }, robots: { index: true, follow: true } };
+  // Home gets explicit keyword-rich metadata: the admin-saved SEO text was
+  // generic (no عبايات/إدناء/نقاب/الإسكندرية/الدفع عند الاستلام), which kept
+  // the homepage invisible for the searches that matter. Canonical stays the
+  // bare origin so query strings do not split it.
+  const url = `${origin}/`;
+  const image = await getShareImage();
+  return {
+    title: { absolute: `${HOME_TITLE} | ${brand}` },
+    description: HOME_DESCRIPTION,
+    keywords: [
+      "عبايات", "عبايات الإسكندرية", "إدناء", "نقاب", "فساتين محتشمة",
+      "ملابس محجبات", "حجاب", "الدفع عند الاستلام", "أبو أنس", "ASTAR",
+    ],
+    alternates: { canonical: url },
+    ...social(origin, `${HOME_TITLE} | ${brand}`, HOME_DESCRIPTION, url, image),
+    robots: { index: true, follow: true },
+  };
 }
 
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
@@ -224,7 +350,63 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   if (first(sp.view) === "home" && Object.keys(sp).length === 1) redirect("/");
   const view = first(sp.view) || "home";
   const id = first(sp.id);
+  const categoryParam = first(sp.category);
   const product = view === "product" && id ? await getProduct(id) : null;
+
+  // CollectionPage + ItemList so Google understands the listing pages and
+  // their real product/category links (no ratings or prices are claimed here
+  // beyond what the linked product pages themselves declare).
+  let listingSchema: string | null = null;
+  if (view === "home" || view === "shop" || view === "categories") {
+    const origin = await getSiteOrigin();
+    if (view === "categories") {
+      const categories = await getListingCategories();
+      if (categories.length) {
+        listingSchema = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "تصنيفات عبايات وإدناء ونقاب وفساتين محتشمة",
+          url: buildStoreUrl(origin, "categories"),
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: categories.map((c, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: c.nameAr,
+              url: buildStoreUrl(origin, "shop", { category: c.slug.toLowerCase() }),
+            })),
+          },
+        });
+      }
+    } else {
+      const cat = view === "shop" && categoryParam ? await getCategory(categoryParam) : null;
+      const products = await getListingProducts(view === "shop" ? categoryParam : undefined);
+      if (products.length) {
+        listingSchema = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: cat
+            ? categoryTitle(cat.slug, cat.nameAr || cat.nameEn)
+            : view === "shop"
+              ? "متجر عبايات وإدناء ونقاب وملابس محجبات"
+              : HOME_TITLE,
+          url:
+            view === "shop"
+              ? buildStoreUrl(origin, "shop", categoryParam ? { category: categoryParam.toLowerCase() } : undefined)
+              : `${origin}/`,
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: products.map((prod, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: prod.nameAr || prod.nameEn,
+              url: `${origin}/product/${prod.slug}`,
+            })),
+          },
+        });
+      }
+    }
+  }
 
   let productSchema: string | null = null;
   if (product && product.active) {
@@ -242,7 +424,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         : {}),
       sku: product.sku,
       ...(images.length ? { image: images } : {}),
-      category: "Apparel & Accessories > Clothing",
+      category: product.category?.nameAr || "ملابس محتشمة",
       brand: { "@type": "Brand", name: "ASTAR | أبو أنس" },
       offers: {
         "@type": "Offer",
@@ -276,6 +458,12 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
 
   return (
     <>
+      {listingSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: listingSchema.replace(/</g, '\\u003c') }}
+        />
+      )}
       {productSchema && (
         <script
           type="application/ld+json"

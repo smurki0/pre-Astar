@@ -118,7 +118,7 @@ export function ProductCard({
         {/* Main Image */}
         <SmartImage
           src={mainImage}
-          alt={product.nameEn}
+          alt={product.nameAr || product.nameEn}
           fill
           loading={eager ? 'eager' : undefined}
           className={cn(
@@ -132,7 +132,7 @@ export function ProductCard({
         {product.images.length > 1 && hasHovered && (
           <SmartImage
             src={secondaryImage}
-            alt={product.nameEn}
+            alt={product.nameAr || product.nameEn}
             fill
             fade={false}
             fetchPriority="low"

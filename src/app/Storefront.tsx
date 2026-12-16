@@ -37,6 +37,7 @@ import { AdminWhatsApp } from '@/components/estar/AdminWhatsApp'
 import { CartDrawer } from '@/components/estar/CartDrawer'
 import { SmartImage } from '@/components/estar/SmartImage'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
+import { categoryIntro, categoryTitle } from '@/lib/seo-content'
 import { useCartStore, useWishlistStore } from '@/store'
 import { useSession } from '@/hooks/useSession'
 import { Button } from '@/components/ui/button'
@@ -307,7 +308,7 @@ function ShopPage({
   const router = useRouter()
   const { settings: siteSettings } = useSiteSettings()
   const announcementEnabled = siteSettings.announcement_enabled === 'true'
-  const [chipCategories, setChipCategories] = React.useState<{ slug: string; nameAr: string }[]>([])
+  const [chipCategories, setChipCategories] = React.useState<{ slug: string; nameAr: string; descriptionAr?: string | null }[]>([])
   // Filter sidebar is collapsible on mobile so it never pushes the
   // product grid off-screen; always visible on lg+.
   const [filtersOpen, setFiltersOpen] = React.useState(false)
@@ -321,7 +322,7 @@ function ShopPage({
         setChipCategories(
           data
             .filter((c: { _count?: { products?: number } }) => (c._count?.products ?? 0) > 0)
-            .map((c: { slug: string; nameAr: string }) => ({ slug: c.slug, nameAr: c.nameAr }))
+            .map((c: { slug: string; nameAr: string; descriptionAr?: string | null }) => ({ slug: c.slug, nameAr: c.nameAr, descriptionAr: c.descriptionAr }))
         )
       })
       .catch(() => {})
@@ -329,6 +330,7 @@ function ShopPage({
   }, [])
 
   const activeChip = filters.categories[0] ?? null
+  const activeCategory = chipCategories.find((c) => c.slug.toLowerCase() === activeChip?.toLowerCase()) ?? null
   const selectChip = (slug: string | null) => {
     setFilters((prev) => ({ ...prev, categories: slug ? [slug] : [] }))
     router.push(slug ? `/?view=shop&category=${slug}` : '/?view=shop', { scroll: false })
@@ -337,18 +339,52 @@ function ShopPage({
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
-        <button onClick={() => navigateTo('home')} className="hover:text-primary transition-colors">
+      <nav aria-label="مسار التنقل" className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
+        <a href="/" className="hover:text-primary transition-colors" aria-label="الرئيسية">
           <HomeIcon className="h-4 w-4" />
-        </button>
+        </a>
         <ChevronRight className="h-4 w-4" />
-        <span className="text-foreground font-medium">المتجر</span>
+        {activeCategory ? (
+          <>
+            <a href="/?view=shop" className="hover:text-primary transition-colors">المتجر</a>
+            <ChevronRight className="h-4 w-4" />
+            <span className="text-foreground font-medium">{activeCategory.nameAr}</span>
+          </>
+        ) : (
+          <span className="text-foreground font-medium">المتجر</span>
+        )}
       </nav>
 
-      {/* Page Header */}
+      {/* Page Header: category pages get their own heading + intro so each
+          category is a real landing page, not a filtered duplicate. */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">تسوقي مجموعتنا</h1>
-        <p className="text-muted-foreground">اكتشفي أحدث صيحات الموضة المحتشمة</p>
+        <h1 className="text-3xl font-bold text-foreground mb-2">
+          {activeCategory ? categoryTitle(activeCategory.slug, activeCategory.nameAr) : 'عبايات وإدناء ونقاب وملابس محجبات'}
+        </h1>
+        <p className="max-w-3xl leading-relaxed text-muted-foreground">
+          {activeCategory
+            ? (activeCategory.descriptionAr?.trim() && activeCategory.descriptionAr.trim().length >= 40
+                ? activeCategory.descriptionAr.trim()
+                : categoryIntro(activeCategory.slug, activeCategory.nameAr))
+            : 'تسوقي عبايات وإدناء ونقاب وفساتين محتشمة من ASTAR أبو أنس في الإسكندرية، والدفع عند الاستلام والتوصيل داخل الإسكندرية 50 جنيهًا.'}
+        </p>
+        {chipCategories.length > 0 && (
+          <nav aria-label="تصنيفات أخرى" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a href="/?view=shop" className="font-medium text-primary hover:underline">كل المنتجات</a>
+            {chipCategories
+              .filter((c) => c.slug.toLowerCase() !== activeChip?.toLowerCase())
+              .map((c) => (
+                <a
+                  key={c.slug}
+                  href={`/?view=shop&category=${c.slug}`}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {c.nameAr}
+                </a>
+              ))}
+            <a href="/?view=categories" className="font-medium text-primary hover:underline">كل التصنيفات</a>
+          </nav>
+        )}
       </div>
 
       {/* Search and View Toggle */}
