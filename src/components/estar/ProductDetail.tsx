@@ -281,7 +281,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                       title={colorSoldOut ? `${name} — نفدت الكمية` : name}
                       aria-label={colorSoldOut ? `لون ${name} نفدت الكمية` : name}
                       className={cn(
-                        'relative h-11 w-11 rounded-full shadow-sm', colorSoldOut && 'soldout-swatch',
+                        'color-swatch relative h-11 w-11 rounded-full shadow-sm', colorSoldOut && 'soldout-swatch',
                         selectedColor === name ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
                       )}
                       style={{

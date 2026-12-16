@@ -137,7 +137,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
                               {variantLabel}
                               {variant.color && (
                                 <span
-                                  className="inline-block w-3 h-3 rounded-full ml-1 align-middle border border-border"
+                                  className="color-swatch inline-block w-3 h-3 rounded-full ml-1 align-middle border border-border"
                                   style={{ backgroundColor: getProductColorHex(variant) }}
                                 />
                               )}

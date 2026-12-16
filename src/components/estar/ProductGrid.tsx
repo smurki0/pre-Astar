@@ -215,7 +215,7 @@ function ProductCard({
                 <span
                   key={idx}
                   className={cn(
-                    "relative w-4 h-4 rounded-full border-2 border-background shadow-sm ring-1 ring-black/10",
+                    "color-swatch relative w-4 h-4 rounded-full border border-black/15 shadow-sm ring-1 ring-black/10 dark:border-white/35 dark:ring-white/25",
                     hex === '#ffffff' && "ring-gray-200",
                     (colorStock.get(colorName) ?? 0) <= 0 && "soldout-swatch"
                   )}

@@ -850,8 +850,8 @@ html[data-winter='true'].dark body::after {
 .soldout-swatch {
   position: relative;
   isolation: isolate;
-  opacity: 0.58;
-  filter: saturate(0.25) contrast(0.92);
+  opacity: 0.78;
+  filter: saturate(0.45) contrast(0.96);
 }
 .soldout-swatch::before {
   content: '';
@@ -859,7 +859,7 @@ html[data-winter='true'].dark body::after {
   left: 50%;
   top: 50%;
   width: 138%;
-  height: 2.5px;
+  height: 2px;
   border-radius: 999px;
   transform: translate(-50%, -50%) rotate(-45deg);
   background: linear-gradient(90deg, #7c2233 0%, #d4af5f 50%, #7c2233 100%);
@@ -878,6 +878,38 @@ html[data-winter='true'].dark body::after {
 }
 html.dark .soldout-swatch::after {
   border-color: rgba(212, 175, 95, 0.55);
+}
+/* Small product-card chips: keep the distinctive slash, but thinner,
+   more transparent and offset below the letter so it stays legible. */
+.soldout-slash--card {
+  opacity: 0.9;
+  filter: saturate(0.55);
+}
+.soldout-slash--card::before {
+  height: 1px;
+  top: 64%;
+  background: linear-gradient(90deg, transparent 0%, rgba(124, 34, 51, 0.65) 18%, rgba(212, 175, 95, 0.8) 50%, rgba(124, 34, 51, 0.65) 82%, transparent 100%);
+  box-shadow: 0 0 3px rgba(212, 175, 95, 0.35);
+}
+.soldout-slash--card::after {
+  display: none;
+}
+/* Every storefront color swatch gets a theme-aware outline so black
+   swatches stay visible on the dark evening background and light
+   swatches stay visible on cream. Outline (not box-shadow) so the
+   selected-state Tailwind ring still renders on top. */
+.color-swatch {
+  outline: 1px solid rgba(90, 64, 42, 0.45);
+  outline-offset: 1px;
+}
+html.dark .color-swatch {
+  outline-color: rgba(238, 220, 180, 0.55);
+}
+html[data-winter='true'] .color-swatch {
+  outline-color: rgba(70, 110, 140, 0.5);
+}
+html[data-winter='true'].dark .color-swatch {
+  outline-color: rgba(186, 230, 253, 0.55);
 }
 /* Winter: icy slash so it harmonizes with the winter theme. */
 html[data-winter='true'] .soldout-slash::before {

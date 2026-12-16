@@ -265,7 +265,7 @@ function FilterContent({
                 type="button"
                 onClick={() => onColorClick(color.id)}
                 className={cn(
-                  'w-8 h-8 rounded-full border-2 transition-all relative',
+                  'color-swatch w-8 h-8 rounded-full border-2 transition-all relative',
                   filters.colors.includes(color.id)
                     ? 'border-primary ring-2 ring-primary/30'
                     : 'border-border hover:border-primary/50'

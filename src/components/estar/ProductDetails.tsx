@@ -675,7 +675,7 @@ export function ProductDetails({
                       onClick={() => handleColorChange(color)}
                       disabled={!isAvailable}
                       className={cn(
-                        'relative w-11 h-11 rounded-full transition-all shadow-sm',
+                        'color-swatch relative w-11 h-11 rounded-full transition-all shadow-sm',
                         isSelected
                           ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
                           : 'hover:scale-110',

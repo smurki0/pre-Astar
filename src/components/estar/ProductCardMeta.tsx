@@ -34,7 +34,7 @@ export function CardSizesRow({ variants }: { variants?: VariantLike[] }) {
             className={cn(
               'rounded border px-1.5 py-0.5 text-[11px] font-medium leading-none',
               soldOut
-                ? 'soldout-slash border-border bg-muted text-muted-foreground'
+                ? 'soldout-slash soldout-slash--card border-border bg-muted text-muted-foreground'
                 : 'border-border bg-secondary text-secondary-foreground'
             )}
           >

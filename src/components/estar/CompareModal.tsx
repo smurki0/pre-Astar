@@ -212,7 +212,7 @@ export function CompareModal({ open, onOpenChange }: CompareModalProps) {
                               <div
                                 key={name}
                                 className={cn(
-                                  "relative w-6 h-6 rounded-full border-2 border-background shadow-sm ring-1 ring-black/10",
+                                  "color-swatch relative w-6 h-6 rounded-full border border-black/15 shadow-sm ring-1 ring-black/10 dark:border-white/35 dark:ring-white/25",
                                   hex === '#ffffff' && "ring-gray-300",
                                   !(item.product.variants ?? []).some(v => v.color === name && (v.quantity ?? 0) > 0) && "soldout-swatch"
                                 )}
@@ -246,7 +246,7 @@ export function CompareModal({ open, onOpenChange }: CompareModalProps) {
                                 aria-label={(item.product.variants ?? []).some(v => v.size === size && (v.quantity ?? 0) > 0) ? `مقاس ${size}` : `مقاس ${size} نفدت الكمية`}
                                 className={cn(
                                   "text-xs px-2 py-1 bg-secondary rounded border border-border",
-                                  !(item.product.variants ?? []).some(v => v.size === size && (v.quantity ?? 0) > 0) && "soldout-slash bg-muted text-muted-foreground"
+                                  !(item.product.variants ?? []).some(v => v.size === size && (v.quantity ?? 0) > 0) && "soldout-slash soldout-slash--card bg-muted text-muted-foreground"
                                 )}
                               >
                                 {size}

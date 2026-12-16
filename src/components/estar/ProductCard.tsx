@@ -257,7 +257,7 @@ export function ProductCard({
               {colorsArray.slice(0, 5).map(([colorName, hex]) => (
                 <div
                   key={colorName}
-                  className={cn("relative w-4 h-4 rounded-full border shadow-sm ring-1", isLightColor(hex) ? "border-[#8a6d4f]/70 ring-[#8a6d4f]/50" : "border-white/80 ring-black/20 dark:ring-white/25", (colorStock.get(colorName) ?? 0) <= 0 && "soldout-swatch")}
+                  className={cn("color-swatch relative w-4 h-4 rounded-full border shadow-sm ring-1", isLightColor(hex) ? "border-[#8a6d4f]/70 ring-[#8a6d4f]/50" : "border-white/80 ring-black/20 dark:ring-white/25", (colorStock.get(colorName) ?? 0) <= 0 && "soldout-swatch")}
                   style={{ backgroundColor: hex }}
                   title={(colorStock.get(colorName) ?? 0) <= 0 ? `${colorName} — نفدت الكمية` : colorName}
                   aria-label={(colorStock.get(colorName) ?? 0) <= 0 ? `لون ${colorName} نفدت الكمية` : colorName}
