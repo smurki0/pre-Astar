@@ -356,13 +356,13 @@ function ShopPage({
     <div className="container mx-auto px-4 py-8">
       {/* Breadcrumb */}
       <nav aria-label="مسار التنقل" className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
-        <a href="/" className="hover:text-primary transition-colors" aria-label="الرئيسية">
+        <a href="/" className="transition-colors hover:text-[#7c3745] dark:hover:text-primary" aria-label="الرئيسية">
           <HomeIcon className="h-4 w-4" />
         </a>
         <ChevronRight className="h-4 w-4" />
         {activeCategory ? (
           <>
-            <a href="/?view=shop" className="hover:text-primary transition-colors">المتجر</a>
+            <a href="/?view=shop" className="transition-colors hover:text-[#7c3745] dark:hover:text-primary">المتجر</a>
             <ChevronRight className="h-4 w-4" />
             <span className="text-foreground font-medium">{activeCategory.nameAr}</span>
           </>
@@ -372,38 +372,78 @@ function ShopPage({
       </nav>
 
       {/* Page Header: category pages get their own heading + intro so each
-          category is a real landing page, not a filtered duplicate. */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground mb-2">
-          {headingCategory ? categoryTitle(headingCategory.slug, headingCategory.nameAr) : 'عبايات وإدناء ونقاب وملابس محجبات'}
-        </h1>
-        <p className="max-w-3xl leading-relaxed text-muted-foreground">
-          {headingCategory
-            ? (headingCategory.descriptionAr?.trim() && headingCategory.descriptionAr.trim().length >= 40
-                ? headingCategory.descriptionAr.trim()
-                : categoryIntro(headingCategory.slug, headingCategory.nameAr))
-            : 'تسوقي عبايات وإدناء ونقاب وفساتين محتشمة من ASTAR أبو أنس في الإسكندرية، والدفع عند الاستلام والتوصيل داخل الإسكندرية 50 جنيهًا.'}
-        </p>
-        {chipCategories.length > 0 && (
-          <nav aria-label="تصنيفات أخرى" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            {/* Deep burgundy in light mode: --primary defaults to a pale
-                pink (#C4A4A4) that is too faint for small links on cream.
-                In the evening theme --primary is gold and already clear. */}
-            <a href="/?view=shop" className="font-semibold text-[#7c3745] underline-offset-4 hover:underline dark:text-primary">كل المنتجات</a>
-            {chipCategories
-              .filter((c) => c.slug.toLowerCase() !== activeCategory?.slug.toLowerCase())
-              .map((c) => (
-                <a
-                  key={c.slug}
-                  href={`/?view=shop&category=${c.slug}`}
-                  className="font-semibold text-[#7c3745] underline-offset-4 hover:underline dark:text-primary"
-                >
-                  {c.nameAr}
-                </a>
-              ))}
-            <a href="/?view=categories" className="font-semibold text-[#7c3745] underline-offset-4 hover:underline dark:text-primary">كل التصنيفات</a>
-          </nav>
-        )}
+          category is a real landing page, not a filtered duplicate.
+          Styled as a premium intro card in the site's own language:
+          theme-variable surfaces (burgundy-gold evening, cream light, icy
+          winter all follow automatically), a fine accent divider, and
+          background-only crescent/sparkle ornaments behind the text —
+          never over products. Compact, so products stay close. */}
+      <div className="relative mb-8 overflow-hidden rounded-3xl border border-border bg-[linear-gradient(135deg,var(--card),var(--muted))] px-5 py-6 shadow-[0_18px_45px_-24px_rgba(60,20,35,0.45)] sm:px-8 sm:py-7 dark:shadow-[0_0_55px_-18px_rgba(212,175,95,0.35)]">
+        {/* Ornaments: background layer only, clipped by the card */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+          <svg viewBox="0 0 24 24" fill="currentColor" className="absolute -top-6 end-6 h-28 w-28 rotate-12 text-primary opacity-[0.07] dark:opacity-[0.13]">
+            <path d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4a.6.6 0 0 0-.8-.8 10.4 10.4 0 1 0 12.4 12.4.6.6 0 0 0-.8-.8Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" className="absolute bottom-4 end-32 h-4 w-4 text-primary opacity-25 dark:opacity-40">
+            <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z" />
+          </svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" className="absolute top-6 end-40 h-2.5 w-2.5 text-primary opacity-20 dark:opacity-35">
+            <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z" />
+          </svg>
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-primary/50 to-transparent" />
+        </div>
+
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/50 px-3 py-1 text-xs font-semibold tracking-wide text-[#7c3745] dark:text-primary">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            ASTAR | أبو أنس
+          </span>
+          <h1 className="mt-3 text-3xl font-bold leading-snug text-foreground sm:text-4xl">
+            {headingCategory ? categoryTitle(headingCategory.slug, headingCategory.nameAr) : 'عبايات وإدناء ونقاب وملابس محجبات'}
+          </h1>
+          {/* Fine accent divider with a small diamond */}
+          <div aria-hidden="true" className="mt-3 flex items-center gap-2">
+            <span className="h-px w-14 bg-gradient-to-l from-primary/80 to-primary/10" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-primary/80" />
+            <span className="h-px w-6 bg-primary/25" />
+          </div>
+          <p className="mt-3 max-w-3xl leading-loose text-muted-foreground">
+            {headingCategory
+              ? (headingCategory.descriptionAr?.trim() && headingCategory.descriptionAr.trim().length >= 40
+                  ? headingCategory.descriptionAr.trim()
+                  : categoryIntro(headingCategory.slug, headingCategory.nameAr))
+              : 'تسوقي عبايات وإدناء ونقاب وفساتين محتشمة من ASTAR أبو أنس في الإسكندرية، والدفع عند الاستلام والتوصيل داخل الإسكندرية 50 جنيهًا.'}
+          </p>
+          {chipCategories.length > 0 && (
+            <nav aria-label="تصنيفات أخرى" className="mt-5 flex flex-wrap gap-2 text-sm">
+              {/* Refined pills; deep burgundy text in light mode for
+                  contrast on cream, gold in the evening theme. */}
+              <a
+                href="/?view=shop"
+                className="inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
+              >
+                كل المنتجات
+              </a>
+              {chipCategories
+                .filter((c) => c.slug.toLowerCase() !== activeCategory?.slug.toLowerCase())
+                .map((c) => (
+                  <a
+                    key={c.slug}
+                    href={`/?view=shop&category=${c.slug}`}
+                    className="inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
+                  >
+                    {c.nameAr}
+                  </a>
+                ))}
+              <a
+                href="/?view=categories"
+                className="inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
+              >
+                كل التصنيفات
+              </a>
+            </nav>
+          )}
+        </div>
       </div>
 
       {/* Search and View Toggle */}
@@ -447,7 +487,7 @@ function ShopPage({
               : 'top-[4.0625rem]'
           )}
         >
-          <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-2 overflow-x-auto px-0.5 pb-1.5 pt-0.5 scroll-px-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => selectChip(null)}
@@ -477,6 +517,9 @@ function ShopPage({
                 {cat.nameAr}
               </button>
             ))}
+            {/* End spacer: scroll-container inline-end padding is ignored
+                in RTL, so the last chip needs real space to not clip. */}
+            <span aria-hidden="true" className="w-1 shrink-0" />
           </div>
         </div>
       )}
