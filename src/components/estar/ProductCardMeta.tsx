@@ -29,12 +29,12 @@ export function CardSizesRow({ variants }: { variants?: VariantLike[] }) {
         return (
           <span
             key={size}
-            title={soldOut ? `${size} غير متوفر` : size}
-            aria-label={soldOut ? `مقاس ${size} غير متوفر` : `مقاس ${size}`}
+            title={soldOut ? `${size} — نفدت الكمية` : size}
+            aria-label={soldOut ? `مقاس ${size} نفدت الكمية` : `مقاس ${size}`}
             className={cn(
               'rounded border px-1.5 py-0.5 text-[11px] font-medium leading-none',
               soldOut
-                ? 'border-border bg-muted text-muted-foreground line-through opacity-60'
+                ? 'soldout-slash border-border bg-muted text-muted-foreground'
                 : 'border-border bg-secondary text-secondary-foreground'
             )}
           >

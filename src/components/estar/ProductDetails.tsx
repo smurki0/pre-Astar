@@ -679,14 +679,14 @@ export function ProductDetails({
                         isSelected
                           ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
                           : 'hover:scale-110',
-                        !isAvailable && 'opacity-40 cursor-not-allowed saturate-0'
+                        colorSoldOut ? 'soldout-swatch cursor-not-allowed' : !isAvailable && 'opacity-40 cursor-not-allowed saturate-0'
                       )}
                       style={{ 
                         backgroundColor: colorHex,
                         border: isLight ? '2px solid rgba(122, 90, 62, 0.65)' : '2px solid rgba(0, 0, 0, 0.18)'
                       }}
-                      title={colorSoldOut ? `${color} — غير متوفر` : color}
-                      aria-label={colorSoldOut ? `لون ${color} غير متوفر` : `اختيار لون ${color}`}
+                      title={colorSoldOut ? `${color} — نفدت الكمية` : color}
+                      aria-label={colorSoldOut ? `لون ${color} نفدت الكمية` : `اختيار لون ${color}`}
                       aria-pressed={isSelected}
                     >
                       {isSelected && (
@@ -733,12 +733,14 @@ export function ProductDetails({
                       size="sm"
                       onClick={() => handleSizeChange(size)}
                       disabled={!isAvailable}
+                      title={!isAvailable ? `${size} — نفدت الكمية` : size}
+                      aria-label={!isAvailable ? `مقاس ${size} نفدت الكمية` : `مقاس ${size}`}
                       className={cn(
                         'min-w-14 h-11 font-medium transition-all',
                         isSelected
                           ? 'bg-primary hover:bg-primary/90 text-primary-foreground border-primary'
                           : 'border-border text-foreground hover:border-primary/50 hover:text-primary',
-                        !isAvailable && 'opacity-40 cursor-not-allowed line-through'
+                        !isAvailable && 'soldout-slash cursor-not-allowed'
                       )}
                     >
                       {size}

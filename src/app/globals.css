@@ -807,3 +807,90 @@ html[data-winter='true'].dark body::after {
   mask-image: none;
   -webkit-mask-image: none;
 }
+
+/* ============================================================
+   Sold-out slash (distinctive, premium): a diagonal burgundy-
+   gold double slash with a soft glow + desaturation, instead
+   of the traditional plain line-through. Sizes get a slanted
+   ribbon across the chip; colors get a slash + broken ring.
+   Works on light / evening / winter (winter turns icy).
+   ============================================================ */
+.soldout-slash {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  opacity: 0.72;
+  filter: saturate(0.35);
+  border-style: dashed !important;
+}
+.soldout-slash:disabled {
+  opacity: 0.72;
+}
+.soldout-slash::before,
+.soldout-slash::after {
+  content: '';
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  top: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+.soldout-slash::before {
+  height: 2px;
+  transform: translateY(-50%) rotate(-16deg);
+  background: linear-gradient(90deg, transparent 0%, #7c2233 16%, #d4af5f 50%, #7c2233 84%, transparent 100%);
+  box-shadow: 0 0 6px rgba(212, 175, 95, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.soldout-slash::after {
+  height: 1px;
+  transform: translateY(calc(-50% + 4px)) rotate(-16deg);
+  background: linear-gradient(90deg, transparent 6%, rgba(212, 175, 95, 0.75) 50%, transparent 94%);
+}
+.soldout-swatch {
+  position: relative;
+  isolation: isolate;
+  opacity: 0.58;
+  filter: saturate(0.25) contrast(0.92);
+}
+.soldout-swatch::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 138%;
+  height: 2.5px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  background: linear-gradient(90deg, #7c2233 0%, #d4af5f 50%, #7c2233 100%);
+  box-shadow: 0 0 7px rgba(212, 175, 95, 0.6), 0 1px 3px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+.soldout-swatch::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(160, 84, 96, 0.75);
+  pointer-events: none;
+  z-index: 1;
+}
+html.dark .soldout-swatch::after {
+  border-color: rgba(212, 175, 95, 0.55);
+}
+/* Winter: icy slash so it harmonizes with the winter theme. */
+html[data-winter='true'] .soldout-slash::before {
+  background: linear-gradient(90deg, transparent 0%, #2e6ea6 16%, #bae6fd 50%, #2e6ea6 84%, transparent 100%);
+  box-shadow: 0 0 6px rgba(125, 211, 252, 0.55), 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+html[data-winter='true'] .soldout-slash::after {
+  background: linear-gradient(90deg, transparent 6%, rgba(186, 230, 253, 0.8) 50%, transparent 94%);
+}
+html[data-winter='true'] .soldout-swatch::before {
+  background: linear-gradient(90deg, #2e6ea6 0%, #bae6fd 50%, #2e6ea6 100%);
+  box-shadow: 0 0 7px rgba(125, 211, 252, 0.6), 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+html[data-winter='true'] .soldout-swatch::after {
+  border-color: rgba(125, 211, 252, 0.65);
+}

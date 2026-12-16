@@ -198,9 +198,13 @@ function ProductCard({
         {product.variants && product.variants.length > 0 && (() => {
           // Get unique colors
           const uniqueColors = new Map<string, string>()
+          const colorStock = new Map<string, number>()
           product.variants.forEach(variant => {
-            if (variant.color && !uniqueColors.has(variant.color)) {
-              uniqueColors.set(variant.color, getProductColorHex(variant))
+            if (variant.color) {
+              if (!uniqueColors.has(variant.color)) {
+                uniqueColors.set(variant.color, getProductColorHex(variant))
+              }
+              colorStock.set(variant.color, (colorStock.get(variant.color) ?? 0) + (variant.quantity ?? 0))
             }
           })
           const colorsArray = Array.from(uniqueColors.entries())
@@ -211,11 +215,13 @@ function ProductCard({
                 <span
                   key={idx}
                   className={cn(
-                    "w-4 h-4 rounded-full border-2 border-background shadow-sm ring-1 ring-black/10",
-                    hex === '#ffffff' && "ring-gray-200"
+                    "relative w-4 h-4 rounded-full border-2 border-background shadow-sm ring-1 ring-black/10",
+                    hex === '#ffffff' && "ring-gray-200",
+                    (colorStock.get(colorName) ?? 0) <= 0 && "soldout-swatch"
                   )}
                   style={{ backgroundColor: hex }}
-                  title={colorName}
+                  title={(colorStock.get(colorName) ?? 0) <= 0 ? `${colorName} — نفدت الكمية` : colorName}
+                  aria-label={(colorStock.get(colorName) ?? 0) <= 0 ? `لون ${colorName} نفدت الكمية` : colorName}
                 />
               ))}
               {colorsArray.length > 5 && (

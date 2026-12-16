@@ -212,11 +212,13 @@ export function CompareModal({ open, onOpenChange }: CompareModalProps) {
                               <div
                                 key={name}
                                 className={cn(
-                                  "w-6 h-6 rounded-full border-2 border-background shadow-sm ring-1 ring-black/10",
-                                  hex === '#ffffff' && "ring-gray-300"
+                                  "relative w-6 h-6 rounded-full border-2 border-background shadow-sm ring-1 ring-black/10",
+                                  hex === '#ffffff' && "ring-gray-300",
+                                  !(item.product.variants ?? []).some(v => v.color === name && (v.quantity ?? 0) > 0) && "soldout-swatch"
                                 )}
                                 style={{ backgroundColor: hex }}
-                                title={name}
+                                title={(item.product.variants ?? []).some(v => v.color === name && (v.quantity ?? 0) > 0) ? name : `${name} — نفدت الكمية`}
+                                aria-label={(item.product.variants ?? []).some(v => v.color === name && (v.quantity ?? 0) > 0) ? name : `لون ${name} نفدت الكمية`}
                               />
                             ))}
                           </div>
@@ -240,7 +242,12 @@ export function CompareModal({ open, onOpenChange }: CompareModalProps) {
                             {sizes.map((size) => (
                               <span
                                 key={size}
-                                className="text-xs px-2 py-1 bg-secondary rounded border border-border"
+                                title={(item.product.variants ?? []).some(v => v.size === size && (v.quantity ?? 0) > 0) ? size : `${size} — نفدت الكمية`}
+                                aria-label={(item.product.variants ?? []).some(v => v.size === size && (v.quantity ?? 0) > 0) ? `مقاس ${size}` : `مقاس ${size} نفدت الكمية`}
+                                className={cn(
+                                  "text-xs px-2 py-1 bg-secondary rounded border border-border",
+                                  !(item.product.variants ?? []).some(v => v.size === size && (v.quantity ?? 0) > 0) && "soldout-slash bg-muted text-muted-foreground"
+                                )}
                               >
                                 {size}
                               </span>

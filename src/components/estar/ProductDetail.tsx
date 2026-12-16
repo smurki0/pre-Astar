@@ -278,10 +278,10 @@ export function ProductDetail({ product }: ProductDetailProps) {
                           if (first) setSelectedSize(first.size)
                         }
                       }}
-                      title={colorSoldOut ? `${name} - غير متوفر` : name}
-                      aria-label={colorSoldOut ? `${name} غير متوفر` : name}
+                      title={colorSoldOut ? `${name} — نفدت الكمية` : name}
+                      aria-label={colorSoldOut ? `لون ${name} نفدت الكمية` : name}
                       className={cn(
-                        'relative h-11 w-11 rounded-full shadow-sm', colorSoldOut && 'opacity-40 saturate-0 after:absolute after:inset-x-1 after:top-1/2 after:h-0.5 after:-rotate-45 after:bg-destructive',
+                        'relative h-11 w-11 rounded-full shadow-sm', colorSoldOut && 'soldout-swatch',
                         selectedColor === name ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
                       )}
                       style={{
@@ -315,7 +315,9 @@ export function ProductDetail({ product }: ProductDetailProps) {
                         variant={selectedSize === size ? 'default' : 'outline'}
                         disabled={soldOut}
                         onClick={() => setSelectedSize(size)}
-                        className={cn('h-11 min-w-14 font-medium', soldOut && 'line-through opacity-50')}
+                        title={soldOut ? `${size} — نفدت الكمية` : size}
+                        aria-label={soldOut ? `مقاس ${size} نفدت الكمية` : `مقاس ${size}`}
+                        className={cn('h-11 min-w-14 font-medium', soldOut && 'soldout-slash')}
                       >
                         {size}
                       </Button>
