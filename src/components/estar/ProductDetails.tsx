@@ -38,7 +38,7 @@ import { useRouter } from 'next/navigation'
 import { csrfFetch } from '@/lib/csrf-fetch'
 
 // Consistent Arabic (Egypt) number formatting for prices
-const egpFormatter = new Intl.NumberFormat('ar-EG')
+const egpFormatter = new Intl.NumberFormat('ar-EG-u-nu-latn')
 const formatPrice = (value: number): string => egpFormatter.format(value)
 
 // Type guard used to filter out null values while narrowing to a non-null type
@@ -632,7 +632,7 @@ export function ProductDetails({
           )}
 
           {/* Price */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-6">
+          <div className="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-2 mb-6">
             <span className="text-2xl sm:text-3xl font-bold text-primary">
               {formatPrice(currentPrice)} ج.م
             </span>
@@ -683,7 +683,7 @@ export function ProductDetails({
                       )}
                       style={{ 
                         backgroundColor: colorHex,
-                        border: isLight ? '2px solid var(--border)' : '2px solid transparent'
+                        border: isLight ? '2px solid rgba(122, 90, 62, 0.65)' : '2px solid rgba(0, 0, 0, 0.18)'
                       }}
                       title={colorSoldOut ? `${color} — غير متوفر` : color}
                       aria-label={colorSoldOut ? `لون ${color} غير متوفر` : `اختيار لون ${color}`}

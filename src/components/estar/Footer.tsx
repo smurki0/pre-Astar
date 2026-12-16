@@ -300,8 +300,11 @@ export function Footer() {
       <div className="border-t border-border">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>
-              © {new Date().getFullYear()} ASTAR | أبو أنس. {language === 'ar' ? 'جميع الحقوق محفوظة' : 'All rights reserved'}
+            <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center sm:justify-start">
+              <span dir="ltr">© {new Date().getFullYear()} ASTAR</span>
+              <span aria-hidden>|</span>
+              <span>أبو أنس.</span>
+              <span>{language === 'ar' ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}</span>
             </p>
             <div className="flex items-center gap-4">
               <Link href="/?view=privacy" className="hover:text-primary transition-colors">

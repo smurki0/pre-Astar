@@ -7,10 +7,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { getProductColorHex } from '@/lib/colors';
+import { getProductColorHex, isLightColor } from '@/lib/colors';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
-import { sortSizes } from '@/lib/sizes';
-import { CardWhatsAppButton } from './ProductCardMeta';
+import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta';
 
 export interface Product {
   id: string;
@@ -69,19 +68,12 @@ export function ProductCard({
 
   // Extract unique colors and sizes from variants
   const uniqueColors = new Map<string, string>();
-  const uniqueSizes = new Set<string>();
-  // Live remaining stock per size = sum of quantities across that size's variants
-  const sizeStock = new Map<string, number>();
   
   if (product.variants && product.variants.length > 0) {
     product.variants.forEach(variant => {
       if (variant.color) {
         // Single source of truth: prefers stored hex, falls back to name map.
         uniqueColors.set(variant.color, getProductColorHex(variant));
-      }
-      if (variant.size) {
-        uniqueSizes.add(variant.size);
-        sizeStock.set(variant.size, (sizeStock.get(variant.size) ?? 0) + (variant.available === false ? 0 : (variant.quantity ?? 0)));
       }
     });
   }
@@ -92,7 +84,6 @@ export function ProductCard({
   const soldOut = product.variants && product.variants.length > 0
     ? !product.variants.some(v => v.available !== false && v.quantity > 0)
     : product.quantity <= 0;
-  const sizesArray = sortSizes(Array.from(uniqueSizes));
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -266,7 +257,7 @@ export function ProductCard({
               {colorsArray.slice(0, 5).map(([colorName, hex]) => (
                 <div
                   key={colorName}
-                  className={cn("relative w-4 h-4 rounded-full border-2 border-white shadow-sm ring-1 ring-black/10", (colorStock.get(colorName) ?? 0) <= 0 && "opacity-40 saturate-0 after:absolute after:inset-x-0 after:top-1/2 after:h-px after:-rotate-45 after:bg-destructive")}
+                  className={cn("relative w-4 h-4 rounded-full border shadow-sm ring-1", isLightColor(hex) ? "border-[#8a6d4f]/70 ring-[#8a6d4f]/50" : "border-white/80 ring-black/20 dark:ring-white/25", (colorStock.get(colorName) ?? 0) <= 0 && "opacity-40 saturate-0 after:absolute after:inset-x-0 after:top-1/2 after:h-px after:-rotate-45 after:bg-destructive")}
                   style={{ backgroundColor: hex }}
                   title={(colorStock.get(colorName) ?? 0) <= 0 ? `${colorName} - غير متوفر` : colorName}
                   aria-label={(colorStock.get(colorName) ?? 0) <= 0 ? `${colorName} غير متوفر` : colorName}
@@ -279,41 +270,8 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Sizes with live remaining stock per size */}
-        {sizesArray.length > 0 && (
-          <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-            <span className="text-xs text-muted-foreground">Sizes:</span>
-            <div className="flex items-center gap-1 flex-wrap">
-              {sizesArray.slice(0, 4).map((size) => {
-                const remaining = sizeStock.get(size) ?? 0;
-                const soldOut = remaining <= 0;
-                const low = remaining > 0 && remaining <= 5;
-                return (
-                  <span
-                    key={size}
-                    title={soldOut ? 'Out of stock' : `${remaining} left`}
-                    className={cn(
-                      'inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded border font-medium transition-colors',
-                      soldOut
-                        ? 'bg-muted text-muted-foreground border-border opacity-60'
-                        : low
-                        ? 'bg-amber-50 text-amber-700 border-amber-200'
-                        : 'bg-secondary text-secondary-foreground border-border'
-                    )}
-                  >
-                    <span className={cn(soldOut && 'line-through')}>{size}</span>
-                    <span className="tabular-nums text-[10px] leading-none rounded-full px-1 py-0.5 bg-background/70">
-                      {soldOut ? '0' : remaining}
-                    </span>
-                  </span>
-                );
-              })}
-              {sizesArray.length > 4 && (
-                <span className="text-xs text-muted-foreground">+{sizesArray.length - 4}</span>
-              )}
-            </div>
-          </div>
-        )}
+        {/* Sizes: letters only, sold-out struck (shared with homepage/related) */}
+        <CardSizesRow variants={product.variants} />
         <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} soldOut={soldOut} />
       </CardContent>
     </Card>

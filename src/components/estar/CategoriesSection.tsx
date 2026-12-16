@@ -153,13 +153,9 @@ function CategoryCard({ category }: CategoryCardProps) {
             />
           ) : (
             <div
-              className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,#2a0d18_0%,#12060d_55%,#070205_100%)] px-3 text-center"
-              style={{
-                backgroundImage:
-                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23d9b45c' stroke-opacity='0.22'%3E%3Cpath d='M36 4 L68 36 L36 68 L4 36 Z'/%3E%3C/g%3E%3C/svg%3E\"), linear-gradient(160deg,#2a0d18 0%,#12060d 55%,#070205 100%)",
-              }}
+              className="relative flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(160deg,#f7e8e4_0%,#efd9d2_55%,#e7c9c2_100%)] px-3 text-center dark:bg-[linear-gradient(160deg,#2a0d18_0%,#12060d_55%,#070205_100%)]"
             >
-              <span className="flex items-center gap-2 text-[#d9b45c]" aria-hidden>
+              <span className="flex items-center gap-2 text-[#8a4b57] dark:text-[#d9b45c]" aria-hidden>
                 <Sparkle className="h-5 w-5" />
                 <Moon className="h-9 w-9" />
                 <Sparkle className="h-5 w-5" />
@@ -170,19 +166,20 @@ function CategoryCard({ category }: CategoryCardProps) {
           {/* Overlay */}
           <div
             className={cn(
-              'absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent transition-opacity duration-300',
+              'absolute inset-0 bg-gradient-to-t transition-opacity duration-300',
+              showImage ? 'from-black/60 via-transparent to-transparent' : 'from-[#f3ddd6]/90 via-transparent to-transparent dark:from-black/60',
               isHovered ? 'opacity-100' : 'opacity-80'
             )}
           />
         </div>
 
         {/* Content */}
-        <CardContent className="absolute bottom-0 left-0 right-0 p-4 pb-5 pe-14 text-white">
-          <h3 className="font-arabic text-base font-semibold leading-snug text-[#f3e9dc] line-clamp-1 md:text-lg" dir="rtl">
+        <CardContent className={cn("absolute bottom-0 left-0 right-0 p-4 pb-5 pe-14", showImage ? "text-white" : "text-[#4a2430] dark:text-white")}>
+          <h3 className={cn("font-arabic text-base font-semibold leading-snug line-clamp-1 md:text-lg", showImage ? "text-[#f3e9dc]" : "text-[#4a2430] dark:text-[#f3e9dc]")} dir="rtl">
             {category.nameAr}
           </h3>
           {category._count && (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-0.5 text-xs font-medium text-[#e8c987] ring-1 ring-[#d9b45c]/40 backdrop-blur-sm" dir="rtl">
+            <p className={cn("mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 backdrop-blur-sm", showImage ? "bg-black/45 text-[#e8c987] ring-[#d9b45c]/40" : "bg-white/60 text-[#7c4049] ring-[#8a4b57]/30 dark:bg-black/45 dark:text-[#e8c987] dark:ring-[#d9b45c]/40")} dir="rtl">
               {category._count.products} منتج
             </p>
           )}

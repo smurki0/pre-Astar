@@ -30,6 +30,7 @@ export function CardSizesRow({ variants }: { variants?: VariantLike[] }) {
           <span
             key={size}
             title={soldOut ? `${size} غير متوفر` : size}
+            aria-label={soldOut ? `مقاس ${size} غير متوفر` : `مقاس ${size}`}
             className={cn(
               'rounded border px-1.5 py-0.5 text-[11px] font-medium leading-none',
               soldOut

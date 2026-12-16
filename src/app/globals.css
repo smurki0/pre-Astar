@@ -60,7 +60,7 @@
   --popover-foreground: #3D3B3A;
 
   /* Primary - Dusty Rose / Mauve */
-  --primary: #C4A4A4;
+  --primary: #8A4B57;
   --primary-foreground: #FFFFFF;
 
   /* Secondary - Warm Beige */
@@ -69,18 +69,18 @@
 
   /* Muted - Soft Gray */
   --muted: #F8F5F3;
-  --muted-foreground: #8A8583;
+  --muted-foreground: #6F6865;
 
   /* Accent - Blush Pink */
   --accent: #FDE8E8;
-  --accent-foreground: #9B6B6B;
+  --accent-foreground: #7C4049;
 
   --destructive: #E57373;
 
   /* Borders - Soft Warm Gray */
   --border: #EBE5E0;
   --input: #EBE5E0;
-  --ring: #C4A4A4;
+  --ring: #8A4B57;
 
   /* Chart colors - Soft pastels */
   --chart-1: #C4A4A4;
@@ -92,10 +92,10 @@
   /* Sidebar */
   --sidebar: #FFFBF9;
   --sidebar-foreground: #3D3B3A;
-  --sidebar-primary: #C4A4A4;
+  --sidebar-primary: #8A4B57;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #FDE8E8;
-  --sidebar-accent-foreground: #9B6B6B;
+  --sidebar-accent-foreground: #7C4049;
   --sidebar-border: #EBE5E0;
   --sidebar-ring: #C4A4A4;
 

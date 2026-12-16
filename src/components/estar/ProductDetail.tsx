@@ -18,7 +18,7 @@ import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { whatsappOrderHref as buildWhatsAppOrderHref } from '@/lib/site-content'
 import { useSession } from '@/hooks/useSession'
 
-const egpFormatter = new Intl.NumberFormat('ar-EG')
+const egpFormatter = new Intl.NumberFormat('ar-EG-u-nu-latn')
 const formatPrice = (value: number): string => egpFormatter.format(value)
 
 export interface ProductDetailData {
@@ -236,7 +236,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
             <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{product.nameAr}</h1>
             <p className="mt-1 text-muted-foreground">{product.nameEn}</p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="relative z-10 mt-4 flex flex-wrap items-center gap-3">
               <span className="text-2xl font-bold text-primary">
                 {formatPrice(currentPrice)} ج.م
               </span>
@@ -286,7 +286,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                       )}
                       style={{
                         backgroundColor: hex,
-                        border: isLightColor(hex) ? '2px solid var(--border)' : '2px solid transparent',
+                        border: isLightColor(hex) ? '2px solid rgba(122, 90, 62, 0.65)' : '2px solid rgba(0, 0, 0, 0.18)',
                       }}
                     >
                       {selectedColor === name && (
