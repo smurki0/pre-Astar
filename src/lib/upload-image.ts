@@ -105,7 +105,27 @@ export async function uploadImage(file: File, folder: string): Promise<string> {
   const response = await csrfFetch('/api/upload', { method: 'POST', body: formData })
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
-    throw new Error(data?.error || data?.details || 'Failed to upload file')
+    throw new Error(data?.error || data?.details || 'فشل رفع الصورة')
   }
   return data.url as string
+}
+
+
+/**
+ * Best-effort cleanup of uploads abandoned before saving. The server only
+ * deletes public Blob files that nothing in the database references, so a
+ * saved image can never be removed through this path.
+ */
+export async function cleanupUploadedImages(urls: string[]): Promise<void> {
+  const targets = [...new Set(urls.filter(u => typeof u === 'string' && u.includes('.public.blob.vercel-storage.com/')))]
+  if (targets.length === 0) return
+  try {
+    await csrfFetch('/api/upload', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls: targets.slice(0, 50) }),
+    })
+  } catch {
+    // Orphan cleanup must never break the admin flow.
+  }
 }

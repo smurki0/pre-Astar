@@ -709,6 +709,7 @@ export function AdminProducts() {
       ...prev,
       colors: prev.colors.filter(c => c.name !== colorName),
       stock: Object.fromEntries(Object.entries(prev.stock).filter(([k]) => !k.startsWith(`${colorName}|`))),
+      variantMeta: Object.fromEntries(Object.entries(prev.variantMeta).filter(([k]) => !k.startsWith(`${colorName}|`))),
     }))
   }
 
@@ -731,6 +732,29 @@ export function AdminProducts() {
         ? Object.fromEntries(Object.entries(prev.variantMeta).map(([k, v]) => [k.startsWith(`${oldName}|`) ? `${newName}|${k.slice(oldName.length + 1)}` : k, v]))
         : prev.variantMeta,
     }))
+  }
+
+  // Per-colour price: applies to every size cell of that colour. Empty = base price.
+  const handleColorPriceChange = (colorName: string, raw: string) => {
+    const price = raw.trim() === '' ? null : Number(raw)
+    if (price !== null && (!Number.isFinite(price) || price < 0)) return
+    setFormData(prev => {
+      const variantMeta = { ...prev.variantMeta }
+      const sizeNames = prev.sizes.length > 0 ? prev.sizes.map(s => s.name) : ['']
+      sizeNames.forEach(sizeName => {
+        const key = `${colorName}|${sizeName}`
+        variantMeta[key] = { ...(variantMeta[key] || {}), price }
+      })
+      return { ...prev, variantMeta }
+    })
+  }
+
+  const colorPriceValue = (colorName: string): string => {
+    const prices = Object.entries(formData.variantMeta)
+      .filter(([k]) => k.startsWith(`${colorName}|`))
+      .map(([, v]) => v.price)
+      .filter((p): p is number => p != null)
+    return prices.length > 0 && prices.every(p => p === prices[0]) ? String(prices[0]) : ''
   }
 
   // Update the image collection for a specific colour (Feature: per-colour images)
@@ -1592,7 +1616,7 @@ export function AdminProducts() {
                         <Input
                           id="colorHex"
                           type="color"
-                          value={newColorHex}
+                          value={normalizeHex(newColorHex) || '#000000'}
                           onChange={(e) => setNewColorHex(e.target.value)}
                           className="w-12 h-10 p-1 cursor-pointer"
                         />
@@ -1620,6 +1644,7 @@ export function AdminProducts() {
                         key={color.hex}
                         type="button"
                         onClick={() => handleAddColor({ name: color.name, hex: color.hex })}
+                        aria-label={`إضافة لون ${color.name}`}
                         className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-border hover:border-primary bg-white transition-colors"
                       >
                         <span
@@ -1657,9 +1682,17 @@ export function AdminProducts() {
                           <Input
                             aria-label={`كود لون ${color.name}`}
                             type="color"
-                            value={color.hex}
+                            value={normalizeHex(color.hex) || '#000000'}
                             onChange={(e) => handleEditColor(color.name, { hex: e.target.value })}
                             className="h-7 w-9 p-0.5 cursor-pointer"
+                          />
+                          <Input
+                            aria-label={`سعر لون ${color.name} (اختياري)`}
+                            type="number" min="0" step="0.01"
+                            placeholder="سعر اللون"
+                            defaultValue={colorPriceValue(color.name)}
+                            onBlur={(e) => handleColorPriceChange(color.name, e.target.value)}
+                            className="h-7 w-24 text-sm"
                           />
                           <button
                             type="button"
@@ -1858,6 +1891,7 @@ export function AdminProducts() {
                     value={formData.images}
                     onChange={(images) => setFormData({ ...formData, images })}
                     folder="products"
+                    cleanupOnUnmount
                     maxImages={MAX_PRODUCT_IMAGES}
                   />
                   <p className="text-xs text-muted-foreground mt-2">
@@ -1887,13 +1921,13 @@ export function AdminProducts() {
                           value={color.images}
                           onChange={(images) => handleColorImagesChange(color.name, images)}
                           folder="products"
+                    cleanupOnUnmount
                           maxImages={MAX_PRODUCT_IMAGES}
                         />
                       </div>
                     ))}
                     <p className="text-xs text-muted-foreground">
-                      عند اختيار لون في صفحة المنتج، سيتم عرض صور هذا اللون. إذا لم تُضف صورًا للون،
-                      ستظهر الصور المشتركة.
+                      عند اختيار لون في صفحة المنتج، تُعرض صور هذا اللون مع الصور المشتركة.
                     </p>
                   </div>
                 )}

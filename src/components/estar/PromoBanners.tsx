@@ -28,7 +28,7 @@ const isValidImageUrl = (url: string | null | undefined): boolean => {
   if (!url || typeof url !== 'string') return false;
   const trimmed = url.trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith('/')) return true;
+  if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -95,7 +95,7 @@ export function PromoBanners({ position, className, title, titleAr }: PromoBanne
       router.push(raw.startsWith('/') ? raw : `/${raw}`);
       return;
     }
-    const knownViews = ['shop', 'about', 'contact', 'cart', 'checkout'];
+    const knownViews = ['home','shop','categories','product','about','contact','cart','checkout','account','wishlist','shipping','returns','privacy','terms'];
     if (raw.startsWith('/')) {
       const seg = raw.replace(/^\/+/, '').split(/[/?#]/)[0];
       router.push(knownViews.includes(seg) ? `/?view=${seg}` : raw);

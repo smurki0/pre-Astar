@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
 
     // Get all categories
     const categories = await db.category.findMany({
+      where: { active: true },
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' }
     })

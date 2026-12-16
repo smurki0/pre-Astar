@@ -27,7 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
-import { getProductColorHex, getColorHexSafe } from '@/lib/colors'
+import { getProductColorHex, getColorHexSafe, isLightColor } from '@/lib/colors'
 import { useCartStore, useWishlistStore, useUserStore } from '@/store'
 import { ReviewList } from './ReviewList'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
@@ -43,12 +43,6 @@ const formatPrice = (value: number): string => egpFormatter.format(value)
 
 // Type guard used to filter out null values while narrowing to a non-null type
 const notNull = <T,>(value: T | null): value is T => value !== null
-
-// Helper function to check if color is light
-const isLightColor = (hex: string): boolean => {
-  const lightColors = ['#FFFFFF', '#FFFDD0', '#F5F5DC', '#FFC0CB', '#93C572'];
-  return lightColors.includes(hex.toUpperCase());
-};
 
 interface ProductDetailsProps {
   productId: string
@@ -670,9 +664,10 @@ export function ProductDetails({
                   const colorHex = colorHexByName[color] ?? getColorHexSafe(color);
                   const isLight = isLightColor(colorHex);
                   const isSelected = selectedColor === color;
-                  const isAvailable = selectedSize 
+                  const colorSoldOut = !product.variants.some(v => v.color === color && v.available !== false && v.quantity > 0);
+                  const isAvailable = !colorSoldOut && (selectedSize
                     ? availableColorsForSize.includes(color)
-                    : true;
+                    : true);
                   
                   return (
                     <button
@@ -684,13 +679,15 @@ export function ProductDetails({
                         isSelected
                           ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
                           : 'hover:scale-110',
-                        !isAvailable && 'opacity-40 cursor-not-allowed'
+                        !isAvailable && 'opacity-40 cursor-not-allowed saturate-0'
                       )}
                       style={{ 
                         backgroundColor: colorHex,
                         border: isLight ? '2px solid var(--border)' : '2px solid transparent'
                       }}
-                      title={color}
+                      title={colorSoldOut ? `${color} — غير متوفر` : color}
+                      aria-label={colorSoldOut ? `لون ${color} غير متوفر` : `اختيار لون ${color}`}
+                      aria-pressed={isSelected}
                     >
                       {isSelected && (
                         <span className="absolute inset-0 flex items-center justify-center">

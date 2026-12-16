@@ -50,6 +50,7 @@ const queryProduct = async (slug: string) => {
           size: true,
           price: true,
           quantity: true,
+          available: true,
         },
       },
       category: {
@@ -216,7 +217,7 @@ export default async function ProductPage({ params }: Props) {
               "@type": "ListItem",
               position: 3,
               name: product.category.nameAr,
-              item: `${origin}/?view=shop&category=${product.category.slug.toLowerCase()}`,
+              item: `${origin}/?view=shop&category=${encodeURIComponent(product.category.slug.toLowerCase())}`,
             },
           ]
         : []),

@@ -42,7 +42,7 @@ const isValidImageUrl = (url: string | null | undefined): boolean => {
   if (!trimmed) return false;
 
   // Relative paths from the public folder / upload endpoint.
-  if (trimmed.startsWith('/')) return true;
+  if (trimmed.startsWith('/')) return !trimmed.startsWith('//');
 
   // Absolute URLs must be http(s).
   try {

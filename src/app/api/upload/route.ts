@@ -4,6 +4,8 @@ import { existsSync } from 'fs';
 import { randomUUID } from 'crypto';
 import path from 'path';
 import { requireAdmin } from '@/lib/auth';
+import { db } from '@/lib/db';
+import { deleteBlobUrls } from '@/lib/blob-cleanup';
 
 // Binary uploads must run on the Node.js runtime.
 export const runtime = 'nodejs';
@@ -25,6 +27,9 @@ const ALLOWED_FOLDERS = new Set(['general', 'products', 'logos', 'favicons', 'se
 // Vercel serverless functions reject request bodies larger than 4.5MB, so we
 // cap uploads a little below that to leave room for multipart overhead.
 const MAX_SIZE = 4 * 1024 * 1024; // 4MB
+const RASTER_ONLY_FOLDERS = new Set(['products', 'banners', 'categories']);
+const MAX_PIXELS = 40_000_000; // 40MP decompression-bomb guard
+const MAX_DIMENSION_PX = 12000;
 
 function safeFolder(f: unknown): string {
   return typeof f === 'string' && ALLOWED_FOLDERS.has(f) ? f : 'general';
@@ -83,20 +88,27 @@ export async function POST(request: NextRequest) {
     const folder = safeFolder(formData.get('folder'));
 
     if (!file) {
-      return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+      return NextResponse.json({ error: 'لم يتم اختيار ملف' }, { status: 400 });
+    }
+    const lowerName = (file.name || '').toLowerCase();
+    if (file.type === 'image/heic' || file.type === 'image/heif' || /\.(heic|heif)$/.test(lowerName)) {
+      return NextResponse.json({ error: 'صور HEIC/HEIF غير مدعومة. حوّلي الصورة إلى JPG أو PNG ثم ارفعيها.' }, { status: 400 });
+    }
+    if (RASTER_ONLY_FOLDERS.has(folder) && (file.type === 'image/svg+xml' || file.type.includes('icon') || /\.(svg|ico)$/.test(lowerName))) {
+      return NextResponse.json({ error: 'صور SVG وICO غير مدعومة هنا. استخدمي JPG أو PNG أو WEBP.' }, { status: 400 });
     }
 
     const extension = ALLOWED_TYPES[file.type];
     if (!extension) {
       return NextResponse.json(
-        { error: 'Invalid file type. Only images are allowed (JPEG, PNG, GIF, WEBP, SVG, ICO)' },
+        { error: 'نوع الملف غير صالح. الصور المسموحة: JPEG, PNG, GIF, WEBP' },
         { status: 400 }
       );
     }
 
     if (file.size > MAX_SIZE) {
       return NextResponse.json(
-        { error: 'File too large. Maximum size is 4MB' },
+        { error: 'حجم الصورة كبير جداً (الحد الأقصى 4 ميجابايت بعد الضغط)' },
         { status: 400 }
       );
     }
@@ -125,9 +137,36 @@ export async function POST(request: NextRequest) {
     })();
     if (!sniffOk) {
       return NextResponse.json(
-        { error: 'File content does not match its declared image type' },
+        { error: 'محتوى الملف لا يطابق نوع الصورة المعلن' },
         { status: 400 }
       );
+    }
+
+    // Dimension/pixel guard for raster formats whose headers expose size.
+    const dims = (() => {
+      const b = buffer;
+      try {
+        if (extension === 'png' && b.length >= 24) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+        if (extension === 'gif' && b.length >= 10) return { w: b.readUInt16LE(6), h: b.readUInt16LE(8) };
+        if (extension === 'webp' && b.length >= 30 && b.subarray(12, 16).toString('ascii') === 'VP8X') {
+          return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+        }
+        if (extension === 'jpg') {
+          let i = 2;
+          while (i + 9 < b.length) {
+            if (b[i] !== 0xff) { i++; continue; }
+            const marker = b[i + 1];
+            if (marker >= 0xc0 && marker <= 0xc3) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+            const len = b.readUInt16BE(i + 2);
+            if (len < 2) break;
+            i += 2 + len;
+          }
+        }
+      } catch { return null; }
+      return null;
+    })();
+    if (dims && (dims.w > MAX_DIMENSION_PX || dims.h > MAX_DIMENSION_PX || dims.w * dims.h > MAX_PIXELS)) {
+      return NextResponse.json({ error: 'أبعاد الصورة كبيرة جداً. صغّري الصورة ثم ارفعيها.' }, { status: 400 });
     }
 
     // --- Production: Vercel Blob (works with public OR private stores) ---
@@ -152,8 +191,7 @@ export async function POST(request: NextRequest) {
     if (process.env.VERCEL) {
       return NextResponse.json(
         {
-          error:
-            'Image storage is not configured. Add a Vercel Blob store and set BLOB_READ_WRITE_TOKEN in the project Environment Variables, then redeploy.',
+          error: 'تخزين الصور غير مُهيأ على الخادم. تواصلي مع المسؤول التقني.',
         },
         { status: 500 }
       );
@@ -175,8 +213,46 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error uploading file:', error);
     return NextResponse.json(
-      { error: 'Failed to upload file' },
+      { error: 'فشل رفع الصورة' },
       { status: 500 }
     );
+  }
+}
+
+
+// DELETE /api/upload - remove abandoned uploads (admin only). Only public
+// Blob URLs that nothing references (product images, banners, categories,
+// settings) are deleted, so saved content can never be removed here.
+export async function DELETE(request: NextRequest) {
+  const authResult = await requireAdmin(request);
+  if (authResult instanceof NextResponse) return authResult;
+  try {
+    const body = await request.json().catch(() => ({}));
+    const urls: string[] = Array.isArray(body?.urls)
+      ? [...new Set(body.urls.filter((u: unknown): u is string =>
+          typeof u === 'string' && /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//.test(u)))].slice(0, 50)
+      : [];
+    if (urls.length === 0) return NextResponse.json({ success: true, deleted: 0 });
+    const [images, banners, categories] = await Promise.all([
+      db.productImage.findMany({ where: { url: { in: urls } }, select: { url: true } }),
+      db.banner.findMany({ where: { image: { in: urls } }, select: { image: true } }),
+      db.category.findMany({ where: { image: { in: urls } }, select: { image: true } }),
+    ]);
+    const referenced = new Set<string>([
+      ...images.map(i => i.url),
+      ...banners.map(b => b.image),
+      ...categories.map(c => c.image).filter((u): u is string => !!u),
+    ]);
+    const candidates = urls.filter(u => !referenced.has(u));
+    const unreferenced: string[] = [];
+    for (const url of candidates) {
+      const setting = await db.setting.findFirst({ where: { value: { contains: url } }, select: { id: true } });
+      if (!setting) unreferenced.push(url);
+    }
+    await deleteBlobUrls(unreferenced);
+    return NextResponse.json({ success: true, deleted: unreferenced.length });
+  } catch (error) {
+    console.error('Error cleaning uploads:', error);
+    return NextResponse.json({ error: 'فشل تنظيف الصور غير المستخدمة' }, { status: 500 });
   }
 }

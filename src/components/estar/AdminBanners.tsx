@@ -561,6 +561,7 @@ export function AdminBanners() {
                 value={formData.image}
                 onChange={(url) => setFormData({ ...formData, image: url })}
                 folder="banners"
+                cleanupOnUnmount
                 placeholder="ارفع صورة البنر"
               />
               <div className="flex items-center gap-2">

@@ -414,6 +414,7 @@ export function AdminCategories() {
                 value={formData.image}
                 onChange={(url) => setFormData({ ...formData, image: url })}
                 folder="categories"
+                cleanupOnUnmount
                 placeholder="ارفع صورة الفئة"
               />
               <div className="flex items-center gap-2">

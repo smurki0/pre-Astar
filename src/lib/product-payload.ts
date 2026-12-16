@@ -80,6 +80,9 @@ export function normalizeImages(
     if (!img || typeof img.url !== 'string' || !img.url.trim()) {
       return { error: `رابط الصورة رقم ${index + 1} فارغ` }
     }
+    if (/\.(svg|ico)(\?|#|$)/i.test(img.url.trim())) {
+      return { error: `الصورة رقم ${index + 1} بصيغة SVG/ICO غير مدعومة للمنتجات، استخدم JPG أو PNG أو WEBP` }
+    }
     if (!isValidImageUrl(img.url)) {
       return { error: `رابط الصورة رقم ${index + 1} غير صالح، استخدم رابطًا يبدأ بـ https:// أو ارفع الصورة من الجهاز` }
     }
