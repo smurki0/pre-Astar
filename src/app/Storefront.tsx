@@ -520,7 +520,7 @@ function ShopPage({
             {/* End spacer: scroll-container inline-end padding is ignored
                 in RTL, so the last chip needs real space to not clip.
                 w-4 + the flex gap gives a full chip-edge margin at the
-                scrolled end in both themes. */}
+                scrolled end in light, evening and winter themes. */}
             <span aria-hidden="true" className="w-4 shrink-0" />
           </div>
         </div>
