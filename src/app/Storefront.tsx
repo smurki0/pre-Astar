@@ -308,7 +308,7 @@ function ShopPage({
   const router = useRouter()
   const { settings: siteSettings } = useSiteSettings()
   const announcementEnabled = siteSettings.announcement_enabled === 'true'
-  const [chipCategories, setChipCategories] = React.useState<{ slug: string; nameAr: string; descriptionAr?: string | null }[]>([])
+  const [chipCategories, setChipCategories] = React.useState<{ id: string; slug: string; nameAr: string; descriptionAr?: string | null }[]>([])
   // Filter sidebar is collapsible on mobile so it never pushes the
   // product grid off-screen; always visible on lg+.
   const [filtersOpen, setFiltersOpen] = React.useState(false)
@@ -322,7 +322,7 @@ function ShopPage({
         setChipCategories(
           data
             .filter((c: { _count?: { products?: number } }) => (c._count?.products ?? 0) > 0)
-            .map((c: { slug: string; nameAr: string; descriptionAr?: string | null }) => ({ slug: c.slug, nameAr: c.nameAr, descriptionAr: c.descriptionAr }))
+            .map((c: { id: string; slug: string; nameAr: string; descriptionAr?: string | null }) => ({ id: c.id, slug: c.slug, nameAr: c.nameAr, descriptionAr: c.descriptionAr }))
         )
       })
       .catch(() => {})
@@ -330,7 +330,23 @@ function ShopPage({
   }, [])
 
   const activeChip = filters.categories[0] ?? null
-  const activeCategory = chipCategories.find((c) => c.slug.toLowerCase() === activeChip?.toLowerCase()) ?? null
+  // The filter sidebar stores the category ID (it resolves the URL slug to
+  // an id on load), while chips and the URL carry the slug — match either,
+  // or the heading/intro and the active chip silently fall back to generic.
+  const activeCategory =
+    chipCategories.find(
+      (c) =>
+        c.id === activeChip ||
+        c.slug.toLowerCase() === activeChip?.toLowerCase() ||
+        (activeChip !== null && c.slug.toLowerCase() === categoryParam?.toLowerCase())
+    ) ?? null
+  // Before the categories request lands, a known category slug in the URL
+  // is enough for its own heading/intro (seo-content matches on slug).
+  const headingCategory =
+    activeCategory ??
+    (activeChip !== null && categoryParam && /(abaya|ednaa|niqab|dress|hijab)/i.test(categoryParam)
+      ? { slug: categoryParam, nameAr: '', descriptionAr: null }
+      : null)
   const selectChip = (slug: string | null) => {
     setFilters((prev) => ({ ...prev, categories: slug ? [slug] : [] }))
     router.push(slug ? `/?view=shop&category=${slug}` : '/?view=shop', { scroll: false })
@@ -359,30 +375,33 @@ function ShopPage({
           category is a real landing page, not a filtered duplicate. */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          {activeCategory ? categoryTitle(activeCategory.slug, activeCategory.nameAr) : 'عبايات وإدناء ونقاب وملابس محجبات'}
+          {headingCategory ? categoryTitle(headingCategory.slug, headingCategory.nameAr) : 'عبايات وإدناء ونقاب وملابس محجبات'}
         </h1>
         <p className="max-w-3xl leading-relaxed text-muted-foreground">
-          {activeCategory
-            ? (activeCategory.descriptionAr?.trim() && activeCategory.descriptionAr.trim().length >= 40
-                ? activeCategory.descriptionAr.trim()
-                : categoryIntro(activeCategory.slug, activeCategory.nameAr))
+          {headingCategory
+            ? (headingCategory.descriptionAr?.trim() && headingCategory.descriptionAr.trim().length >= 40
+                ? headingCategory.descriptionAr.trim()
+                : categoryIntro(headingCategory.slug, headingCategory.nameAr))
             : 'تسوقي عبايات وإدناء ونقاب وفساتين محتشمة من ASTAR أبو أنس في الإسكندرية، والدفع عند الاستلام والتوصيل داخل الإسكندرية 50 جنيهًا.'}
         </p>
         {chipCategories.length > 0 && (
           <nav aria-label="تصنيفات أخرى" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            <a href="/?view=shop" className="font-medium text-primary hover:underline">كل المنتجات</a>
+            {/* Deep burgundy in light mode: --primary defaults to a pale
+                pink (#C4A4A4) that is too faint for small links on cream.
+                In the evening theme --primary is gold and already clear. */}
+            <a href="/?view=shop" className="font-semibold text-[#7c3745] underline-offset-4 hover:underline dark:text-primary">كل المنتجات</a>
             {chipCategories
-              .filter((c) => c.slug.toLowerCase() !== activeChip?.toLowerCase())
+              .filter((c) => c.slug.toLowerCase() !== activeCategory?.slug.toLowerCase())
               .map((c) => (
                 <a
                   key={c.slug}
                   href={`/?view=shop&category=${c.slug}`}
-                  className="font-medium text-primary hover:underline"
+                  className="font-semibold text-[#7c3745] underline-offset-4 hover:underline dark:text-primary"
                 >
                   {c.nameAr}
                 </a>
               ))}
-            <a href="/?view=categories" className="font-medium text-primary hover:underline">كل التصنيفات</a>
+            <a href="/?view=categories" className="font-semibold text-[#7c3745] underline-offset-4 hover:underline dark:text-primary">كل التصنيفات</a>
           </nav>
         )}
       </div>
@@ -432,11 +451,12 @@ function ShopPage({
             <button
               type="button"
               onClick={() => selectChip(null)}
+              aria-pressed={!activeChip}
               className={cn(
                 'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
                 !activeChip
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-foreground hover:border-primary/50'
+                  ? 'border-[#7c3745] bg-[#7c3745] font-semibold text-white dark:border-[#d4af5f] dark:bg-[#d4af5f] dark:text-[#241203]'
+                  : 'border-border bg-background text-foreground hover:border-[#7c3745]/60 dark:hover:border-[#d4af5f]/60'
               )}
             >
               الكل
@@ -446,11 +466,12 @@ function ShopPage({
                 key={cat.slug}
                 type="button"
                 onClick={() => selectChip(cat.slug)}
+                aria-pressed={activeCategory?.slug === cat.slug}
                 className={cn(
                   'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
-                  activeChip === cat.slug
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-background text-foreground hover:border-primary/50'
+                  activeCategory?.slug === cat.slug
+                    ? 'border-[#7c3745] bg-[#7c3745] font-semibold text-white dark:border-[#d4af5f] dark:bg-[#d4af5f] dark:text-[#241203]'
+                    : 'border-border bg-background text-foreground hover:border-[#7c3745]/60 dark:hover:border-[#d4af5f]/60'
                 )}
               >
                 {cat.nameAr}
