@@ -237,7 +237,7 @@ export async function generateMetadata({
     const cat = category ? await getCategory(category) : null;
     const title = cat
       ? categoryTitle(cat.slug, cat.nameAr || cat.nameEn)
-      : "متجر عبايات وإدناء ونقاب وملابس محجبات";
+      : `متجر عبايات وإدناء ونقاب وملابس محجبات | ${brand}`;
     const description = cat
       ? categoryDescription(cat.slug, cat.nameAr || cat.nameEn, cat._count.products, cat.descriptionAr)
       : `تسوقي كل منتجات ${brand}: عبايات وإدناء ونقاب وفساتين محتشمة في الإسكندرية. ${ORDERING_FACTS}`;
@@ -258,7 +258,7 @@ export async function generateMetadata({
   }
 
   if (view === "categories") {
-    const title = "تصنيفات عبايات وإدناء ونقاب وفساتين محتشمة";
+    const title = `تصنيفات عبايات وإدناء ونقاب وفساتين محتشمة | ${brand}`;
     const description = `تصفحي تصنيفات ${brand} في الإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة. ${ORDERING_FACTS}`;
     const url = buildStoreUrl(origin, "categories");
     const image = await getShareImage();
@@ -312,7 +312,7 @@ export async function generateMetadata({
     terms: `الشروط والأحكام الخاصة بالطلب من متجر ${brand} للعبايات وملابس المحجبات في الإسكندرية.`,
   };
   if (policyTitles[view]) {
-    const title = policyTitles[view];
+    const title = `${policyTitles[view]} | ${brand}`;
     const description = policyDescriptions[view];
     const url = buildStoreUrl(origin, view);
     const image = await getShareImage();

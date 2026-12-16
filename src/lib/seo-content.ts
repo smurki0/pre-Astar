@@ -90,7 +90,7 @@ export function categoryIntro(slug: string, nameAr: string): string {
 }
 
 export function categoryTitle(slug: string, nameAr: string): string {
-  return `${categoryCopy(slug, nameAr).phrase} في الإسكندرية`;
+  return `${categoryCopy(slug, nameAr).phrase} في الإسكندرية | ${SEO_BRAND}`;
 }
 
 export function categoryDescription(
@@ -109,7 +109,7 @@ export function categoryDescription(
 }
 
 export function productSeoTitle(name: string, categoryNameAr?: string | null): string {
-  return categoryNameAr ? `${name} - ${categoryNameAr}` : name;
+  return categoryNameAr ? `${name} - ${categoryNameAr} | ${SEO_BRAND}` : `${name} | ${SEO_BRAND}`;
 }
 
 export function productSeoDescription(opts: {
