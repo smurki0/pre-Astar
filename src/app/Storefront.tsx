@@ -487,7 +487,7 @@ function ShopPage({
               : 'top-[4.0625rem]'
           )}
         >
-          <div className="flex gap-2 overflow-x-auto px-0.5 pb-1.5 pt-0.5 scroll-px-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-2 overflow-x-auto px-1 pb-1.5 pt-0.5 scroll-px-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => selectChip(null)}
@@ -518,8 +518,10 @@ function ShopPage({
               </button>
             ))}
             {/* End spacer: scroll-container inline-end padding is ignored
-                in RTL, so the last chip needs real space to not clip. */}
-            <span aria-hidden="true" className="w-1 shrink-0" />
+                in RTL, so the last chip needs real space to not clip.
+                w-4 + the flex gap gives a full chip-edge margin at the
+                scrolled end in both themes. */}
+            <span aria-hidden="true" className="w-4 shrink-0" />
           </div>
         </div>
       )}
