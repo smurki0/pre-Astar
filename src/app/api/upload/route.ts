@@ -228,10 +228,9 @@ export async function DELETE(request: NextRequest) {
   if (authResult instanceof NextResponse) return authResult;
   try {
     const body = await request.json().catch(() => ({}));
-    const urls: string[] = Array.isArray(body?.urls)
-      ? [...new Set(body.urls.filter((u: unknown): u is string =>
-          typeof u === 'string' && /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//.test(u)))].slice(0, 50)
-      : [];
+    const rawUrls: unknown[] = Array.isArray(body?.urls) ? body.urls : [];
+    const urls: string[] = [...new Set(rawUrls.filter((u): u is string =>
+      typeof u === 'string' && /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//.test(u)))].slice(0, 50);
     if (urls.length === 0) return NextResponse.json({ success: true, deleted: 0 });
     const [images, banners, categories] = await Promise.all([
       db.productImage.findMany({ where: { url: { in: urls } }, select: { url: true } }),
