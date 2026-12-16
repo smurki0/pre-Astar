@@ -541,31 +541,31 @@ function ShopPage({
         <ChevronDown className={cn('h-4 w-4 transition-transform', filtersOpen && 'rotate-180')} />
       </Button>
 
-      <div className="mb-6 lg:hidden">
-        <PromoBanners position="sidebar" />
-      </div>
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* Filters Sidebar */}
+        {/* Filters Sidebar — kept banner-free so filters stay fully
+            visible and products start immediately. */}
         <div className={cn('min-w-0 shrink-0 space-y-6 lg:block lg:w-64', filtersOpen ? 'block' : 'hidden')}>
-          <ProductFilters 
+          <ProductFilters
             onFilterChange={setFilters}
             initialCategory={categoryParam || undefined}
           />
-          <div className="hidden lg:block">
-            <PromoBanners position="sidebar" />
-          </div>
         </div>
 
         {/* Products Grid */}
         <div className="flex-1 min-w-0 relative">
-          <ProductGrid 
-            filters={filters} 
+          <ProductGrid
+            filters={filters}
             searchQuery={searchQuery}
             gridView={gridView}
             onProductClick={(slug) => router.push(`/product/${slug}`)}
           />
         </div>
       </div>
+
+      {/* Promo banner: slim elegant strip BELOW the product grid, so it
+          never obscures the filters or crowds the products. Same
+          admin-managed sidebar banners, content and links unchanged. */}
+      <PromoBanners position="sidebar" variant="strip" className="mt-10" />
     </div>
   )
 }

@@ -45,9 +45,14 @@ interface PromoBannersProps {
   /** Optional heading shown above footer banners. */
   title?: string;
   titleAr?: string;
+  /**
+   * 'strip' renders sidebar-position banners as a slim wide strip
+   * (used below the shop grid so filters/products stay unobstructed).
+   */
+  variant?: 'card' | 'strip';
 }
 
-export function PromoBanners({ position, className, title, titleAr }: PromoBannersProps) {
+export function PromoBanners({ position, className, title, titleAr, variant = 'card' }: PromoBannersProps) {
   const router = useRouter();
   const { language, isRTL } = useLanguage();
   const [banners, setBanners] = React.useState<Banner[]>([]);
@@ -112,7 +117,13 @@ export function PromoBanners({ position, className, title, titleAr }: PromoBanne
       return (
         <div className={cn('space-y-4', className)} aria-busy="true">
           {Array.from({ length: 1 }).map((_, i) => (
-            <div key={i} className="h-48 w-full rounded-2xl bg-muted animate-pulse" />
+            <div
+              key={i}
+              className={cn(
+                'w-full animate-pulse bg-muted',
+                variant === 'strip' ? 'h-36 rounded-3xl sm:h-44' : 'h-48 rounded-2xl'
+              )}
+            />
           ))}
         </div>
       );
@@ -129,6 +140,73 @@ export function PromoBanners({ position, className, title, titleAr }: PromoBanne
   // ---- Error / empty states: render nothing so the page layout never breaks ----
   if (errored || banners.length === 0) {
     return null;
+  }
+
+  // =================== STRIP (slim wide banner below the shop grid) ===================
+  if (position === 'sidebar' && variant === 'strip') {
+    return (
+      <aside
+        className={cn('grid gap-4', banners.length > 1 && 'sm:grid-cols-2', className)}
+        aria-label="Promotions"
+      >
+        {banners.map((banner) => {
+          const heading = t(banner.titleEn, banner.titleAr);
+          const sub = t(banner.subtitleEn, banner.subtitleAr);
+          const btn = t(banner.buttonTextEn, banner.buttonTextAr);
+          return (
+            <div
+              key={banner.id}
+              className="group relative h-36 overflow-hidden rounded-3xl border border-primary/25 bg-card shadow-[0_18px_45px_-24px_rgba(60,20,35,0.45)] transition-shadow duration-300 hover:shadow-lg dark:shadow-[0_0_45px_-18px_rgba(212,175,95,0.35)] sm:h-44"
+            >
+              {banner.image && (
+                <SmartImage
+                  src={banner.image}
+                  alt={heading || 'Promotion'}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1200px"
+                />
+              )}
+              {/* Burgundy veil from the text side; theme-safe in light,
+                  evening and winter since it sits over the photo only. */}
+              <div
+                className={cn(
+                  'absolute inset-0',
+                  isRTL
+                    ? 'bg-gradient-to-l from-black/75 via-black/35 to-transparent'
+                    : 'bg-gradient-to-r from-black/75 via-black/35 to-transparent'
+                )}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-primary/60 to-transparent"
+              />
+              <div
+                className={cn(
+                  'absolute inset-0 flex flex-col justify-center gap-1 p-5 text-white sm:p-7',
+                  isRTL ? 'items-start text-right' : 'items-start text-left'
+                )}
+              >
+                {heading && (
+                  <h3 className="max-w-md text-xl font-bold leading-snug drop-shadow-sm sm:text-2xl">
+                    {heading}
+                  </h3>
+                )}
+                {sub && <p className="max-w-md text-sm text-white/85 line-clamp-2">{sub}</p>}
+                <Button
+                  size="sm"
+                  className="mt-2 rounded-full bg-primary px-5 text-primary-foreground shadow-[0_0_18px_-6px_rgba(212,175,95,0.8)] hover:bg-primary/90"
+                  onClick={() => handleClick(banner.link)}
+                >
+                  {btn || (language === 'ar' ? 'تسوقي الآن' : 'Shop Now')}
+                  <ArrowRight className={cn('h-3.5 w-3.5', isRTL ? 'mr-1.5 rotate-180' : 'ml-1.5')} />
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </aside>
+    );
   }
 
   // =================== SIDEBAR ===================
