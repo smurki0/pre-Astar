@@ -57,6 +57,8 @@ interface Category {
   descriptionAr: string | null
   image: string | null
   parentId: string | null
+  order?: number
+  active?: boolean
   _count?: {
     products: number
   }
@@ -81,22 +83,23 @@ export function AdminCategories() {
     descriptionAr: '',
     image: '',
     parentId: '',
+    order: 0,
+    active: true,
   })
 
   // Fetch categories
   const fetchCategories = React.useCallback(async () => {
     try {
       setLoading(true)
-      const response = await csrfFetch('/api/categories')
-      if (response.ok) {
-        const data = await response.json()
-        setCategories(data.categories || data || [])
-      }
+      const response = await csrfFetch('/api/categories?admin=1')
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'فشل في تحميل الفئات')
+      setCategories(data.categories || data || [])
     } catch (error) {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في تحميل الفئات',
+        description: error instanceof Error ? error.message : 'فشل في تحميل الفئات',
         variant: 'destructive',
       })
     } finally {
@@ -118,6 +121,8 @@ export function AdminCategories() {
       descriptionAr: category.descriptionAr || '',
       image: category.image || '',
       parentId: category.parentId || '',
+      order: category.order ?? 0,
+      active: category.active !== false,
     })
     setEditDialog(category)
   }
@@ -132,14 +137,15 @@ export function AdminCategories() {
       descriptionAr: '',
       image: '',
       parentId: '',
+      order: categories.length,
+      active: true,
     })
     setAddDialog(true)
   }
 
   // Generate slug from English name
-  const generateSlug = (name: string) => {
-    return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-  }
+  const generateSlug = (name: string) =>
+    name.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '')
 
   // Handle form submit
   const handleFormSubmit = async (e: React.FormEvent, isEdit: boolean, categoryId?: string) => {
@@ -157,6 +163,8 @@ export function AdminCategories() {
         descriptionAr: formData.descriptionAr || null,
         image: formData.image || null,
         parentId: formData.parentId || null,
+        order: formData.order,
+        active: formData.active,
       }
 
       const url = isEdit ? `/api/categories/${categoryId}` : '/api/categories'
@@ -184,7 +192,7 @@ export function AdminCategories() {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في حفظ الفئة',
+        description: error instanceof Error ? error.message : 'فشل في حفظ الفئة',
         variant: 'destructive',
       })
     } finally {
@@ -340,7 +348,7 @@ export function AdminCategories() {
           setEditDialog(null)
         }
       }}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editDialog ? 'تعديل الفئة' : 'إضافة فئة جديدة'}</DialogTitle>
             <DialogDescription>
@@ -365,7 +373,9 @@ export function AdminCategories() {
                     setFormData({
                       ...formData,
                       nameEn: e.target.value,
-                      slug: formData.slug || generateSlug(e.target.value),
+                      slug: !formData.slug || formData.slug === generateSlug(formData.nameEn)
+                        ? generateSlug(e.target.value)
+                        : formData.slug,
                     })
                   }}
                   required
@@ -417,6 +427,37 @@ export function AdminCategories() {
                 placeholder="https://example.com/image.jpg"
                 dir="ltr"
               />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label>الفئة الأب</Label>
+                <select
+                  value={formData.parentId}
+                  onChange={(e) => setFormData({ ...formData, parentId: e.target.value })}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">بدون أب</option>
+                  {categories.filter(c => c.id !== editDialog?.id).map(c => (
+                    <option key={c.id} value={c.id}>{c.nameAr}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label>الترتيب</Label>
+                <Input type="number" min="0" value={formData.order}
+                  onChange={(e) => setFormData({ ...formData, order: Math.max(0, parseInt(e.target.value, 10) || 0) })} />
+              </div>
+              <div className="space-y-2">
+                <Label>الحالة</Label>
+                <select
+                  value={formData.active ? 'active' : 'hidden'}
+                  onChange={(e) => setFormData({ ...formData, active: e.target.value === 'active' })}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="active">ظاهرة</option>
+                  <option value="hidden">مخفية</option>
+                </select>
+              </div>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => {

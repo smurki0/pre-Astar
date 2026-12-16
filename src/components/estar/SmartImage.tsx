@@ -3,6 +3,7 @@
 import * as React from 'react'
 import Image, { type ImageProps } from 'next/image'
 import { cn } from '@/lib/utils'
+import { ImageOff } from 'lucide-react'
 
 /**
  * Shared storefront image: next/image (optimizer + srcset) with no pop-in.
@@ -61,6 +62,7 @@ export function SmartImage({
   // component, new src) fades the new file in instead of showing it half
   // loaded, while an already-cached src shows immediately.
   const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null)
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null)
   const srcKey = typeof normalisedSrc === 'string' ? normalisedSrc : null
   const loaded = srcKey !== null && loadedSrc === srcKey
 
@@ -83,8 +85,7 @@ export function SmartImage({
         if (srcKey) setLoadedSrc(srcKey)
       }}
       onError={(event) => {
-        // Never leave a failed image stuck at opacity-0.
-        if (srcKey) setLoadedSrc(srcKey)
+        if (srcKey) { setLoadedSrc(srcKey); setFailedSrc(srcKey) }
         onError?.(event)
       }}
       className={cn(
@@ -95,7 +96,14 @@ export function SmartImage({
     />
   )
 
-  if (!fill) return image
+  const invalidSrc = typeof normalisedSrc === 'string' && !/^(https?:\/\/|\/|data:)/i.test(normalisedSrc)
+  const failed = invalidSrc || (srcKey !== null && failedSrc === srcKey)
+  const fallback = (
+    <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2a0a12] via-[#170a10] to-black text-[#d4af5f]" aria-hidden="true">
+      <ImageOff className="h-8 w-8 opacity-70" />
+    </span>
+  )
+  if (!fill) return failed ? <span className="relative inline-flex min-h-24 min-w-24">{fallback}</span> : image
 
   return (
     <span
@@ -106,7 +114,7 @@ export function SmartImage({
         wrapperClassName,
       )}
     >
-      {image}
+      {failed ? fallback : image}
     </span>
   )
 }

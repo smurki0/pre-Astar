@@ -131,7 +131,7 @@ function CategoryCard({ category }: CategoryCardProps) {
 
   return (
     <a
-      href={`/?view=shop&category=${category.slug.toLowerCase()}`}
+      href={`/?view=shop&category=${encodeURIComponent(category.slug.toLowerCase())}`}
       className="group block"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

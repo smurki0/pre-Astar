@@ -1,90 +1,46 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { validateBanner, BANNER_POSITIONS } from '@/lib/banner-payload';
 
-// GET /api/admin/banners - List all banners
 export async function GET(request: NextRequest) {
   const authResult = await requireAdmin(request);
   if (authResult instanceof NextResponse) return authResult;
-
   try {
-    const { searchParams } = new URL(request.url);
-    const position = searchParams.get('position');
-    
-    const where: Record<string, unknown> = {};
-    if (position) {
-      where.position = position;
+    const position = new URL(request.url).searchParams.get('position');
+    if (position && !BANNER_POSITIONS.includes(position as never)) {
+      return NextResponse.json({ error: 'موضع البانر غير صالح' }, { status: 400 });
     }
-    
     const banners = await db.banner.findMany({
-      where,
-      orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
+      where: position ? { position } : {},
+      orderBy: [{ position: 'asc' }, { order: 'asc' }, { createdAt: 'asc' }],
     });
-    
     return NextResponse.json({ banners });
   } catch (error) {
     console.error('Error fetching banners:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch banners', details: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'فشل تحميل البنرات' }, { status: 500 });
   }
 }
 
-// POST /api/admin/banners - Create banner
 export async function POST(request: NextRequest) {
   const authResult = await requireAdmin(request);
   if (authResult instanceof NextResponse) return authResult;
-
   try {
     const body = await request.json();
-    const { 
-      titleEn, 
-      titleAr, 
-      subtitleEn, 
-      subtitleAr, 
-      buttonTextEn,
-      buttonTextAr,
-      image, 
-      link, 
-      position, 
-      order, 
-      startDate, 
-      endDate, 
-      active 
-    } = body;
-    
-    if (!image) {
-      return NextResponse.json(
-        { error: 'Image is required' },
-        { status: 400 }
-      );
+    const result = validateBanner(body);
+    if ('error' in result) return NextResponse.json({ error: result.error }, { status: 400 });
+    const values = result.values;
+    if (values.order === undefined) {
+      const last = await db.banner.findFirst({
+        where: { position: values.position as string },
+        orderBy: { order: 'desc' }, select: { order: true },
+      });
+      values.order = (last?.order ?? -1) + 1;
     }
-    
-    const banner = await db.banner.create({
-      data: {
-        titleEn: titleEn || null,
-        titleAr: titleAr || null,
-        subtitleEn: subtitleEn || null,
-        subtitleAr: subtitleAr || null,
-        buttonTextEn: buttonTextEn || null,
-        buttonTextAr: buttonTextAr || null,
-        image,
-        link: link || null,
-        position: position || 'hero',
-        order: order || 0,
-        startDate: startDate ? new Date(startDate) : null,
-        endDate: endDate ? new Date(endDate) : null,
-        active: active !== false,
-      },
-    });
-    
+    const banner = await db.banner.create({ data: values as never });
     return NextResponse.json(banner);
   } catch (error) {
     console.error('Error creating banner:', error);
-    return NextResponse.json(
-      { error: 'Failed to create banner', details: error instanceof Error ? error.message : 'Unknown error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'فشل إنشاء البانر، راجع البيانات وحاول مرة أخرى' }, { status: 500 });
   }
 }

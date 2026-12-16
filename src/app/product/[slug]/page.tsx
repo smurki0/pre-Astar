@@ -257,6 +257,7 @@ export default async function ProductPage({ params }: Props) {
       size: v.size,
       price: v.price,
       quantity: v.quantity,
+      available: v.available,
     })),
     category: product.category,
   };

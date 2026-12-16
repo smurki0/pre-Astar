@@ -1,84 +1,64 @@
 import { db } from '@/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
+import { validateCategory } from '@/lib/category-payload';
 
-// GET /api/categories - List all categories
-export async function GET() {
+async function listCategories(includeInactive: boolean) {
+  const categories = await db.category.findMany({
+    where: includeInactive ? {} : { active: true },
+    include: {
+      _count: { select: { products: { where: { active: true } } } },
+      children: { select: { id: true, _count: { select: { products: { where: { active: true } } } } } },
+    },
+    orderBy: [{ order: 'asc' }, { nameEn: 'asc' }],
+  });
+  // Parent counts include direct children so a parent with products only in
+  // subcategories is not shown as empty.
+  return categories.map((c) => ({
+    ...c,
+    _count: { products: c._count.products + c.children.reduce((sum, ch) => sum + ch._count.products, 0) },
+  }));
+}
+
+export async function GET(request: NextRequest) {
   try {
-    const categories = await db.category.findMany({
-      include: {
-        _count: {
-          select: { products: { where: { active: true } } },
-        },
-        children: true,
-      },
-      orderBy: { nameEn: 'asc' },
-    });
-    
-    return NextResponse.json(categories);
+    const admin = new URL(request.url).searchParams.get('admin') === '1';
+    if (admin) {
+      const authResult = await requireAdmin(request);
+      if (authResult instanceof NextResponse) return authResult;
+    }
+    return NextResponse.json(await listCategories(admin));
   } catch (error) {
     console.error('Error fetching categories:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch categories' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'فشل تحميل الفئات' }, { status: 500 });
   }
 }
 
-// POST /api/categories - Create category
 export async function POST(request: NextRequest) {
-  // Category writes are admin-only (the admin UI uses this route); they were
-  // previously reachable by anyone without a session.
   const authResult = await requireAdmin(request);
   if (authResult instanceof NextResponse) return authResult;
   try {
     const body = await request.json();
-    const { nameEn, nameAr, slug, descriptionEn, descriptionAr, image, parentId } = body;
-    
-    // Validation
-    if (!nameEn || !nameAr) {
-      return NextResponse.json(
-        { error: 'Missing required fields: nameEn, nameAr' },
-        { status: 400 }
-      );
+    const result = validateCategory(body);
+    if ('error' in result) return NextResponse.json({ error: result.error }, { status: 400 });
+    const values = result.values;
+    if (values.parentId) {
+      const parent = await db.category.findUnique({ where: { id: values.parentId as string }, select: { id: true } });
+      if (!parent) return NextResponse.json({ error: 'الفئة الأب غير موجودة' }, { status: 400 });
     }
-    
-    // Generate slug if not provided
-    const categorySlug = slug || nameEn.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-    
-    // Check if slug exists
-    const existing = await db.category.findUnique({
-      where: { slug: categorySlug },
-    });
-    
-    if (existing) {
-      return NextResponse.json(
-        { error: 'Category with this slug already exists' },
-        { status: 400 }
-      );
+    const existing = await db.category.findUnique({ where: { slug: values.slug as string } });
+    if (existing) return NextResponse.json({ error: `رابط الفئة "${values.slug}" مستخدم بالفعل` }, { status: 400 });
+    if (values.order === undefined) {
+      const last = await db.category.findFirst({ orderBy: { order: 'desc' }, select: { order: true } });
+      values.order = (last?.order ?? -1) + 1;
     }
-    
     const category = await db.category.create({
-      data: {
-        nameEn,
-        nameAr,
-        slug: categorySlug,
-        descriptionEn: descriptionEn || null,
-        descriptionAr: descriptionAr || null,
-        image: image || null,
-        parentId: parentId || null,
-      },
-      include: {
-        _count: { select: { products: true } },
-      },
+      data: values as never,
+      include: { _count: { select: { products: true } } },
     });
-    
     return NextResponse.json(category);
   } catch (error) {
     console.error('Error creating category:', error);
-    return NextResponse.json(
-      { error: 'Failed to create category' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'فشل إنشاء الفئة، راجع البيانات وحاول مرة أخرى' }, { status: 500 });
   }
 }

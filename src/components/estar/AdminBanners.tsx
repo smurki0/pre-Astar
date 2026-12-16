@@ -87,6 +87,7 @@ export function AdminBanners() {
   const [deleteDialog, setDeleteDialog] = React.useState<Banner | null>(null)
   const [saving, setSaving] = React.useState(false)
   const [positionFilter, setPositionFilter] = React.useState('all')
+  const [loadError, setLoadError] = React.useState<string | null>(null)
 
   // Form state
   const [formData, setFormData] = React.useState({
@@ -111,15 +112,15 @@ export function AdminBanners() {
       setLoading(true)
       const url = positionFilter !== 'all' ? `?position=${positionFilter}` : ''
       const response = await csrfFetch(`/api/admin/banners${url}`)
-      if (response.ok) {
-        const data = await response.json()
-        setBanners(data.banners || [])
-      }
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'فشل في تحميل البنرات')
+      setLoadError(null)
+      setBanners(data.banners || [])
     } catch (error) {
-      // Handle error silently
+      setLoadError(error instanceof Error ? error.message : 'فشل في تحميل البنرات')
       toast({
         title: 'خطأ',
-        description: 'فشل في تحميل البنرات',
+        description: error instanceof Error ? error.message : 'فشل في تحميل البنرات',
         variant: 'destructive',
       })
     } finally {
@@ -162,8 +163,8 @@ export function AdminBanners() {
       buttonTextAr: '',
       image: '',
       link: '',
-      position: 'hero',
-      order: banners.length,
+      position: positionFilter !== 'all' ? positionFilter : 'hero',
+      order: banners.filter(b => b.position === (positionFilter !== 'all' ? positionFilter : 'hero')).length,
       startDate: '',
       endDate: '',
       active: true,
@@ -185,6 +186,10 @@ export function AdminBanners() {
       return
     }
 
+    if (formData.startDate && formData.endDate && formData.startDate > formData.endDate) {
+      toast({ title: 'خطأ', description: 'تاريخ البداية يجب أن يكون قبل تاريخ النهاية', variant: 'destructive' })
+      return
+    }
     setSaving(true)
     
     try {
@@ -203,6 +208,7 @@ export function AdminBanners() {
         body: JSON.stringify(payload),
       })
       
+      const data = await response.json().catch(() => ({}))
       if (response.ok) {
         toast({
           title: isEdit ? 'تم التحديث' : 'تمت الإضافة',
@@ -212,13 +218,13 @@ export function AdminBanners() {
         setEditDialog(null)
         setAddDialog(false)
       } else {
-        throw new Error('Failed')
+        throw new Error(data.error || 'فشل في حفظ البنر')
       }
     } catch (error) {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في حفظ البنر',
+        description: error instanceof Error ? error.message : 'فشل في حفظ البنر',
         variant: 'destructive',
       })
     } finally {
@@ -235,6 +241,8 @@ export function AdminBanners() {
         body: JSON.stringify({ active: !banner.active }),
       })
       
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'فشل تحديث حالة البنر')
       if (response.ok) {
         setBanners(banners.map(b => b.id === banner.id ? { ...b, active: !b.active } : b))
         toast({
@@ -243,7 +251,7 @@ export function AdminBanners() {
         })
       }
     } catch (error) {
-      // Handle error silently
+      toast({ title: 'خطأ', description: error instanceof Error ? error.message : 'فشل تحديث حالة البنر', variant: 'destructive' })
     }
   }
 
@@ -254,6 +262,8 @@ export function AdminBanners() {
         method: 'DELETE',
       })
       
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.error || 'فشل في حذف البنر')
       if (response.ok) {
         setBanners(banners.filter(b => b.id !== banner.id))
         setDeleteDialog(null)
@@ -266,42 +276,41 @@ export function AdminBanners() {
       // Handle error silently
       toast({
         title: 'خطأ',
-        description: 'فشل في حذف البنر',
+        description: error instanceof Error ? error.message : 'فشل في حذف البنر',
         variant: 'destructive',
       })
     }
   }
 
-  // Move banner order
+  // Move banner order within its own position group, renumbering the whole
+  // group sequentially so duplicate/default orders can never scramble it.
   const handleMoveOrder = async (banner: Banner, direction: 'up' | 'down') => {
-    const currentIndex = banners.findIndex(b => b.id === banner.id)
-    const newIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1
-    
-    if (newIndex < 0 || newIndex >= banners.length) return
-    
-    const newBanners = [...banners]
-    const temp = newBanners[currentIndex]
-    newBanners[currentIndex] = newBanners[newIndex]
-    newBanners[newIndex] = temp
-    
-    // Update order in database
+    const group = banners.filter(b => b.position === banner.position)
+      .sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt))
+    const idx = group.findIndex(b => b.id === banner.id)
+    const swapIdx = direction === 'up' ? idx - 1 : idx + 1
+    if (swapIdx < 0 || swapIdx >= group.length) return
+    const reordered = [...group]
+    ;[reordered[idx], reordered[swapIdx]] = [reordered[swapIdx], reordered[idx]]
+    const previous = banners
+    setBanners(banners.map(b => {
+      const found = reordered.findIndex(r => r.id === b.id)
+      return found >= 0 ? { ...b, order: found } : b
+    }).sort((a, b) => a.position.localeCompare(b.position) || a.order - b.order))
     try {
-      await Promise.all([
-        csrfFetch(`/api/admin/banners/${newBanners[currentIndex].id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order: currentIndex }),
-        }),
-        csrfFetch(`/api/admin/banners/${newBanners[newIndex].id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order: newIndex }),
-        }),
-      ])
-      
-      setBanners(newBanners)
+      const results = await Promise.all(reordered.map((b, order) =>
+        csrfFetch(`/api/admin/banners/${b.id}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ order }),
+        })))
+      const failed = results.find(r => !r.ok)
+      if (failed) {
+        const data = await failed.json().catch(() => ({}))
+        throw new Error(data.error || 'فشل إعادة ترتيب البنرات')
+      }
     } catch (error) {
-      // Handle error silently
+      setBanners(previous)
+      toast({ title: 'خطأ', description: error instanceof Error ? error.message : 'فشل إعادة ترتيب البنرات', variant: 'destructive' })
     }
   }
 
@@ -361,7 +370,8 @@ export function AdminBanners() {
           ) : banners.length === 0 ? (
             <div className="p-12 text-center">
               <ImageIcon className="h-12 w-12 mx-auto text-gray-400" />
-              <p className="text-gray-500 mt-4">لا توجد بنرات</p>
+              <p className="text-gray-500 mt-4">{loadError ? `فشل التحميل: ${loadError}` : 'لا توجد بنرات'}</p>
+              {loadError && <Button type="button" variant="outline" className="mt-4" onClick={fetchBanners}>إعادة المحاولة</Button>}
             </div>
           ) : (
             <Table>
@@ -440,7 +450,7 @@ export function AdminBanners() {
                         {banner.active ? (
                           <>
                             <Eye className="h-3.5 w-3.5" />
-                            نشط
+                            {banner.startDate && new Date(banner.startDate) > new Date() ? 'مجدول' : banner.endDate && new Date(banner.endDate) < new Date() ? 'منتهي' : 'نشط'}
                           </>
                         ) : (
                           <>

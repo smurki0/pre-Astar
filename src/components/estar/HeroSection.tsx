@@ -120,7 +120,7 @@ export function HeroSection() {
       return;
     }
 
-    const knownViews = ['shop', 'about', 'contact', 'cart', 'checkout'];
+    const knownViews = ['home','shop','categories','product','about','contact','cart','checkout','account','wishlist','shipping','returns','privacy','terms'];
 
     // Internal absolute path ("/shop", "/products/123", ...).
     if (raw.startsWith('/')) {
@@ -294,13 +294,13 @@ export function HeroSection() {
 
                       {/* Title */}
                       <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
-                        {language === 'ar' ? banner.titleAr : banner.titleEn}
+                        {language === 'ar' ? (banner.titleAr || banner.titleEn || 'ASTAR') : (banner.titleEn || banner.titleAr || 'ASTAR')}
                       </h1>
 
                       {/* Subtitle */}
-                      {(language === 'ar' ? banner.subtitleAr : banner.subtitleEn) && (
+                      {(language === 'ar' ? (banner.subtitleAr || banner.subtitleEn) : (banner.subtitleEn || banner.subtitleAr)) && (
                         <p className="text-base md:text-lg text-white/90 max-w-md">
-                          {language === 'ar' ? banner.subtitleAr : banner.subtitleEn}
+                          {language === 'ar' ? (banner.subtitleAr || banner.subtitleEn) : (banner.subtitleEn || banner.subtitleAr)}
                         </p>
                       )}
 
@@ -331,7 +331,7 @@ export function HeroSection() {
             <Button
               variant="ghost"
               size="icon"
-              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white backdrop-blur-sm shadow-lg h-12 w-12 opacity-0 hover:opacity-100 transition-opacity"
+              className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white backdrop-blur-sm shadow-lg h-12 w-12 opacity-70 hover:opacity-100 focus-visible:opacity-100 transition-opacity"
               onClick={() => api?.scrollPrev()}
             >
               <ChevronLeft className="h-6 w-6 text-gray-800" />
@@ -339,7 +339,7 @@ export function HeroSection() {
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white backdrop-blur-sm shadow-lg h-12 w-12 opacity-0 hover:opacity-100 transition-opacity"
+              className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 rounded-full bg-white/80 hover:bg-white backdrop-blur-sm shadow-lg h-12 w-12 opacity-70 hover:opacity-100 focus-visible:opacity-100 transition-opacity"
               onClick={() => api?.scrollNext()}
             >
               <ChevronRight className="h-6 w-6 text-gray-800" />

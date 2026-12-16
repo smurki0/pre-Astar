@@ -9,6 +9,7 @@ import { whatsappOrderHref } from '@/lib/site-content'
 interface VariantLike {
   size?: string | null
   quantity: number
+  available?: boolean
 }
 
 /** Small size letters row for product cards; out-of-stock sizes muted + struck. */
@@ -16,7 +17,7 @@ export function CardSizesRow({ variants }: { variants?: VariantLike[] }) {
   if (!variants || variants.length === 0) return null
   const stock = new Map<string, number>()
   variants.forEach((v) => {
-    if (v.size) stock.set(v.size, (stock.get(v.size) ?? 0) + (v.quantity ?? 0))
+    if (v.size) stock.set(v.size, (stock.get(v.size) ?? 0) + (v.available === false ? 0 : (v.quantity ?? 0)))
   })
   const sizes = sortSizes(Array.from(stock.keys()))
   if (sizes.length === 0) return null
@@ -52,10 +53,12 @@ export function CardWhatsAppButton({
   productName,
   price,
   className,
+  soldOut = false,
 }: {
   productName: string
   price: number
   className?: string
+  soldOut?: boolean
 }) {
   const { settings } = useSiteSettings()
   const digits = (settings.site_whatsapp || '').replace(/\D/g, '')
@@ -68,18 +71,19 @@ export function CardWhatsAppButton({
   })
   return (
     <a
-      href={href}
+      href={soldOut ? undefined : href}
+      aria-disabled={soldOut}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => { e.stopPropagation(); if (soldOut) e.preventDefault() }}
       aria-label={`اطلبي ${productName} واتساب`}
       className={cn(
-        'mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-green-600/40 text-sm font-medium text-green-700 transition-colors hover:bg-green-50 hover:text-green-800',
+        'mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-green-600/40 text-sm font-medium text-green-700 transition-colors hover:bg-green-50 hover:text-green-800', soldOut && 'pointer-events-none opacity-50',
         className
       )}
     >
       <MessageCircle className="h-4 w-4" />
-      اطلبي واتساب
+      {soldOut ? 'غير متوفر' : 'اطلبي واتساب'}
     </a>
   )
 }

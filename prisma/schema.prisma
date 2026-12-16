@@ -74,6 +74,8 @@ model Category {
   descriptionAr String?
   image         String?
   parentId      String?
+  order         Int        @default(0)
+  active        Boolean    @default(true)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   parent        Category?  @relation("CategoryToCategory", fields: [parentId], references: [id])

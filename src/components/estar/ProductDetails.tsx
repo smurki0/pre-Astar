@@ -123,7 +123,10 @@ export function ProductDetails({
             typeof window !== 'undefined'
               ? new URLSearchParams(window.location.search).get('color')
               : null
+          const inStock = (v: { quantity: number; available?: boolean }) => v.available !== false && v.quantity > 0
           const initialVariant =
+            (urlColor && prod.variants.find((v: { color: string | null; quantity: number; available?: boolean }) => v.color === urlColor && inStock(v))) ||
+            prod.variants.find(inStock) ||
             (urlColor && prod.variants.find((v: { color: string | null }) => v.color === urlColor)) ||
             prod.variants[0]
           setSelectedVariant(initialVariant.id)
@@ -144,9 +147,8 @@ export function ProductDetails({
 
   const handleQuantityChange = (delta: number) => {
     const newQuantity = quantity + delta
-    const maxQuantity = selectedVariant 
-      ? product?.variants.find(v => v.id === selectedVariant)?.quantity || 10
-      : product?.quantity || 10
+    const variant = selectedVariant ? product?.variants.find(v => v.id === selectedVariant) : null
+    const maxQuantity = variant ? (variant.available === false ? 0 : variant.quantity) : (product?.quantity ?? 0)
     if (newQuantity >= 1 && newQuantity <= maxQuantity) {
       setQuantity(newQuantity)
     }
@@ -154,6 +156,9 @@ export function ProductDetails({
 
   const handleAddToCart = () => {
     if (!product) return
+    const variant = selectedVariant ? product.variants.find(v => v.id === selectedVariant) : null
+    if (product.variants.length > 0 && (!variant || variant.available === false || variant.quantity <= 0)) return
+    if (product.variants.length === 0 && product.quantity <= 0) return
     
     addToCart({
       id: product.id,
@@ -248,7 +253,7 @@ export function ProductDetails({
       setSelectedVariant(matchingVariant.id)
     } else {
       // Find first variant with this color
-      const firstColorVariant = product?.variants?.find(v => v.color === color)
+      const firstColorVariant = product?.variants?.find(v => v.color === color && v.available !== false && v.quantity > 0) || product?.variants?.find(v => v.color === color)
       if (firstColorVariant) {
         setSelectedVariant(firstColorVariant.id)
         setSelectedSize(firstColorVariant.size)
@@ -264,7 +269,7 @@ export function ProductDetails({
       setSelectedVariant(matchingVariant.id)
     } else {
       // Find first variant with this size
-      const firstSizeVariant = product?.variants?.find(v => v.size === size)
+      const firstSizeVariant = product?.variants?.find(v => v.size === size && v.available !== false && v.quantity > 0) || product?.variants?.find(v => v.size === size)
       if (firstSizeVariant) {
         setSelectedVariant(firstSizeVariant.id)
         setSelectedColor(firstSizeVariant.color)
@@ -317,7 +322,7 @@ export function ProductDetails({
   const availableSizesForColor = useMemo<string[]>(
     () => product?.variants
       ? [...new Set(product.variants
-          .filter(v => v.color === selectedColor)
+          .filter(v => v.color === selectedColor && v.available !== false && v.quantity > 0)
           .map(v => v.size)
           .filter(notNull))]
       : [],
@@ -328,7 +333,7 @@ export function ProductDetails({
   const availableColorsForSize = useMemo<string[]>(
     () => product?.variants
       ? [...new Set(product.variants
-          .filter(v => v.size === selectedSize)
+          .filter(v => v.size === selectedSize && v.available !== false && v.quantity > 0)
           .map(v => v.color)
           .filter(notNull))]
       : [],
@@ -353,9 +358,9 @@ export function ProductDetails({
     const all = product?.images ?? []
     if (!selectedColor) return all
     const colorImages = all.filter(img => img.color === selectedColor)
-    if (colorImages.length > 0) return colorImages
     const sharedImages = all.filter(img => !img.color)
-    return sharedImages.length > 0 ? sharedImages : all
+    const merged = [...colorImages, ...sharedImages]
+    return merged.length > 0 ? merged : all
   }, [product?.images, selectedColor])
 
   // Keep the selected thumbnail in range whenever the gallery (i.e. colour) changes
@@ -395,7 +400,13 @@ export function ProductDetails({
     { icon: ShieldCheck, title: 'الدفع عند الاستلام', desc: 'من غير دفع مقدم' },
   ]
 
-  const whatsappOrderHref = product
+  const selectedVariantObj = selectedVariant && product ? product.variants.find(v => v.id === selectedVariant) : null
+  const selectedSoldOut = product
+    ? (product.variants.length > 0
+        ? (!selectedVariantObj || selectedVariantObj.available === false || selectedVariantObj.quantity <= 0)
+        : product.quantity <= 0)
+    : true
+  const whatsappOrderHref = product && !selectedSoldOut
     ? buildWhatsAppOrderHref(settings.site_whatsapp, settings.whatsapp_order_message_ar, {
         product: product.nameAr || product.nameEn,
         price: currentPrice,
@@ -794,10 +805,10 @@ export function ProductDetails({
             <Button
               className="flex-1 min-w-0 basis-[60%] bg-primary hover:bg-primary/90 text-white h-12 text-base sm:text-lg"
               onClick={handleAddToCart}
-              disabled={product.quantity === 0}
+              disabled={selectedSoldOut}
             >
               <ShoppingCart className="h-5 w-5 ml-2 shrink-0" />
-              <span className="truncate">{product.quantity === 0 ? 'غير متوفر' : 'أضف للسلة'}</span>
+              <span className="truncate">{selectedSoldOut ? 'غير متوفر' : 'أضف للسلة'}</span>
             </Button>
             {wishlistEnabled && (
             <Button
@@ -827,7 +838,7 @@ export function ProductDetails({
             variant="outline"
             className="w-full h-12 mb-6 border-green-600/40 text-green-700 hover:bg-green-50 hover:text-green-800"
           >
-            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer" aria-disabled={selectedSoldOut} onClick={(e) => { if (selectedSoldOut) e.preventDefault() }} className={selectedSoldOut ? "pointer-events-none opacity-50" : undefined}>
               <MessageCircle className="h-5 w-5 ml-2" />
               اطلبي واتساب - الدفع عند الاستلام
             </a>
@@ -995,12 +1006,12 @@ export function ProductDetails({
             <div className="text-lg font-bold leading-tight text-primary">{formatPrice(currentPrice)} ج.م</div>
             <div className="text-[11px] leading-tight text-muted-foreground">الدفع عند الاستلام</div>
           </div>
-          <Button type="button" className="h-12 flex-1" onClick={handleAddToCart} disabled={product.quantity === 0}>
+          <Button type="button" className="h-12 flex-1" onClick={handleAddToCart} disabled={selectedSoldOut}>
             <ShoppingCart className="ml-2 h-4 w-4" />
-            {product.quantity === 0 ? 'غير متوفر' : 'أضيفي للسلة'}
+            {selectedSoldOut ? 'غير متوفر' : 'أضيفي للسلة'}
           </Button>
           <Button asChild variant="outline" className="h-12 shrink-0 border-green-600/40 px-4 text-green-700 hover:bg-green-50 hover:text-green-800">
-            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer" aria-label="اطلبي واتساب">
+            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer" aria-label="اطلبي واتساب" aria-disabled={selectedSoldOut} onClick={(e) => { if (selectedSoldOut) e.preventDefault() }} className={selectedSoldOut ? "pointer-events-none opacity-50" : undefined}>
               <MessageCircle className="h-5 w-5" />
               واتساب
             </a>

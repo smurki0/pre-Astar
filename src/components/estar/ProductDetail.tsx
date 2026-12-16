@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
-import { getColorHexSafe } from '@/lib/colors'
+import { getProductColorHex, isLightColor } from '@/lib/colors'
 import { useCartStore, useWishlistStore, type Product } from '@/store'
 import { Header } from './Header'
 import { Footer } from './Footer'
@@ -43,17 +43,13 @@ export interface ProductDetailData {
     size: string | null
     price: number | null
     quantity: number
+    available?: boolean
   }[]
   category: { id: string; nameEn: string; nameAr: string; slug: string } | null
 }
 
 interface ProductDetailProps {
   product: ProductDetailData
-}
-
-const isLightColor = (hex: string) => {
-  const light = ['#FFFFFF', '#FFFDD0', '#F5F5DC', '#FFC0CB', '#93C572']
-  return light.includes(hex.toUpperCase())
 }
 
 /**
@@ -70,12 +66,10 @@ export function ProductDetail({ product }: ProductDetailProps) {
   const { addItem: addToWishlist, removeItem: removeFromWishlist, isInWishlist } = useWishlistStore()
 
   const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedColor, setSelectedColor] = useState<string | null>(
-    product.variants.find((v) => v.color)?.color ?? null
-  )
-  const [selectedSize, setSelectedSize] = useState<string | null>(
-    product.variants.find((v) => v.color && v.size)?.size ?? null
-  )
+  const initialVariant =
+    product.variants.find((v) => v.available !== false && v.quantity > 0) ?? product.variants[0]
+  const [selectedColor, setSelectedColor] = useState<string | null>(initialVariant?.color ?? null)
+  const [selectedSize, setSelectedSize] = useState<string | null>(initialVariant?.size ?? null)
   const [quantity, setQuantity] = useState(1)
 
   // Images that belong to the selected colour. Fallback order: the colour's own
@@ -84,20 +78,17 @@ export function ProductDetail({ product }: ProductDetailProps) {
     const all = product.images
     if (!selectedColor) return all
     const own = all.filter((img) => img.color === selectedColor)
-    if (own.length > 0) return own
     const shared = all.filter((img) => !img.color)
-    return shared.length > 0 ? shared : all
+    const merged = [...own, ...shared]
+    return merged.length > 0 ? merged : all
   }, [product.images, selectedColor])
 
-  // Keep the thumbnail index inside the new gallery when the colour changes.
-  useEffect(() => {
-    setSelectedImage((prev) => (prev < gallery.length ? prev : 0))
-  }, [gallery])
+  const safeSelectedImage = selectedImage < gallery.length ? selectedImage : 0
 
   const colors = useMemo(() => {
     const map = new Map<string, string>()
     for (const v of product.variants) {
-      if (v.color) map.set(v.color, v.colorHex || getColorHexSafe(v.color))
+      if (v.color && !map.has(v.color)) map.set(v.color, getProductColorHex(v))
     }
     return Array.from(map.entries())
   }, [product.variants])
@@ -122,15 +113,16 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
   const variant = useMemo(
     () =>
+      // Exact colour x size match only — never silently sell another variant.
       product.variants.find(
-        (v) => (!selectedColor || v.color === selectedColor) && (!selectedSize || v.size === selectedSize)
-      ) ?? product.variants[0] ?? null,
+        (v) => (v.color ?? null) === selectedColor && (v.size ?? null) === selectedSize
+      ) ?? null,
     [product.variants, selectedColor, selectedSize]
   )
 
   const currentPrice = variant?.price ?? product.price
   const stock = variant ? variant.quantity : product.quantity
-  const inStock = stock > 0
+  const inStock = !!variant && variant.available !== false && stock > 0
   const wished = isInWishlist(product.id)
 
   const cartProduct: Product = {
@@ -206,10 +198,10 @@ export function ProductDetail({ product }: ProductDetailProps) {
           {/* Gallery */}
           <div>
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-secondary">
-              {gallery[selectedImage]?.url ? (
+              {gallery[safeSelectedImage]?.url ? (
                 <SmartImage
-                  src={gallery[selectedImage].url}
-                  alt={gallery[selectedImage].alt || product.nameAr}
+                  src={gallery[safeSelectedImage].url}
+                  alt={gallery[safeSelectedImage].alt || product.nameAr}
                   fill
                   priority
                   fetchPriority="high"
@@ -229,7 +221,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                     aria-label={`صورة ${i + 1}`}
                     className={cn(
                       'relative h-20 w-20 flex-none overflow-hidden rounded-lg border-2 bg-secondary',
-                      i === selectedImage ? 'border-primary' : 'border-transparent'
+                      i === safeSelectedImage ? 'border-primary' : 'border-transparent'
                     )}
                   >
                     <SmartImage src={img.url} alt={img.alt || product.nameAr} fill sizes="80px" quality={60} className="object-cover" />
@@ -270,18 +262,26 @@ export function ProductDetail({ product }: ProductDetailProps) {
               <div className="mb-5">
                 <h2 className="mb-2 font-medium">اللون{selectedColor ? `: ${selectedColor}` : ''}</h2>
                 <div className="flex flex-wrap gap-3">
-                  {colors.map(([name, hex]) => (
+                  {colors.map(([name, hex]) => {
+                    const colorSoldOut = !product.variants.some(v => v.color === name && v.available !== false && v.quantity > 0)
+                    return (
                     <button
                       key={name}
                       type="button"
                       onClick={() => {
                         setSelectedColor(name)
                         setSelectedImage(0)
+                        const exact = product.variants.find(v => v.color === name && v.size === selectedSize && v.available !== false && v.quantity > 0)
+                        if (!exact) {
+                          const first = product.variants.find(v => v.color === name && v.available !== false && v.quantity > 0)
+                            || product.variants.find(v => v.color === name)
+                          if (first) setSelectedSize(first.size)
+                        }
                       }}
-                      title={name}
-                      aria-label={name}
+                      title={colorSoldOut ? `${name} - غير متوفر` : name}
+                      aria-label={colorSoldOut ? `${name} غير متوفر` : name}
                       className={cn(
-                        'relative h-11 w-11 rounded-full shadow-sm',
+                        'relative h-11 w-11 rounded-full shadow-sm', colorSoldOut && 'opacity-40 saturate-0 after:absolute after:inset-x-1 after:top-1/2 after:h-0.5 after:-rotate-45 after:bg-destructive',
                         selectedColor === name ? 'ring-2 ring-primary ring-offset-2' : 'hover:scale-105'
                       )}
                       style={{
@@ -293,7 +293,8 @@ export function ProductDetail({ product }: ProductDetailProps) {
                         <Check className={cn('absolute inset-0 m-auto h-4 w-4', isLightColor(hex) ? 'text-foreground' : 'text-white')} />
                       )}
                     </button>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
             )}
@@ -304,7 +305,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 <div className="flex flex-wrap gap-2">
                   {sizes.map((size) => {
                     const sizeStock = product.variants
-                      .filter((v) => v.size === size && (!selectedColor || v.color === selectedColor))
+                      .filter((v) => v.size === size && (!selectedColor || v.color === selectedColor) && v.available !== false)
                       .reduce((sum, v) => sum + (v.quantity ?? 0), 0)
                     const soldOut = sizeStock <= 0
                     return (
@@ -374,7 +375,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
               variant="outline"
               className="mb-6 h-12 w-full border-green-600/40 text-green-700 hover:bg-green-50 hover:text-green-800"
             >
-              <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer">
+              <a href={inStock ? whatsappOrderHref : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!inStock} onClick={(e) => { if (!inStock) e.preventDefault() }} className={!inStock ? "pointer-events-none opacity-50" : undefined}>
                 <MessageCircle className="ml-2 h-5 w-5" />
                 اطلبي واتساب - الدفع عند الاستلام
               </a>
@@ -434,7 +435,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
             {inStock ? 'أضيفي للسلة' : 'غير متوفر'}
           </Button>
           <Button asChild variant="outline" className="h-12 shrink-0 border-green-600/40 px-4 text-green-700 hover:bg-green-50 hover:text-green-800">
-            <a href={whatsappOrderHref} target="_blank" rel="noopener noreferrer" aria-label="اطلبي واتساب">
+            <a href={inStock ? whatsappOrderHref : undefined} target="_blank" rel="noopener noreferrer" aria-label="اطلبي واتساب" aria-disabled={!inStock} onClick={(e) => { if (!inStock) e.preventDefault() }} className={!inStock ? "pointer-events-none opacity-50" : undefined}>
               <MessageCircle className="h-5 w-5" />
               واتساب
             </a>

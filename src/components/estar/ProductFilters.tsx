@@ -324,8 +324,20 @@ export function ProductFilters({ onFilterChange, initialCategory, className }: P
         const response = await csrfFetch('/api/categories')
         if (response.ok) {
           const data = await response.json()
+          const all = (Array.isArray(data) ? data : []) as Category[]
+          // URL carries the category slug; filters work on ids.
+          if (initialCategory) {
+            const match = all.find(c => c.slug === initialCategory || c.id === initialCategory)
+            if (match) {
+              setFilters(prev => {
+                const next = { ...prev, categories: [match.id] }
+                onFilterChange?.(next)
+                return next
+              })
+            }
+          }
           setCategories(
-            (Array.isArray(data) ? data : [])
+            all
               // Hide empty categories until they have products.
               .filter((cat: Category) => (cat._count?.products ?? 0) > 0)
               .map((cat: Category) => ({

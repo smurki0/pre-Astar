@@ -22,7 +22,7 @@ export interface Product {
   category?: { nameEn: string; nameAr: string };
   reviews?: { rating: number }[];
   quantity: number;
-  variants?: { color?: string | null; colorHex?: string | null; size?: string | null; quantity: number }[];
+  variants?: { color?: string | null; colorHex?: string | null; size?: string | null; quantity: number; available?: boolean }[];
 }
 
 interface ProductCardProps {
@@ -81,12 +81,17 @@ export function ProductCard({
       }
       if (variant.size) {
         uniqueSizes.add(variant.size);
-        sizeStock.set(variant.size, (sizeStock.get(variant.size) ?? 0) + (variant.quantity ?? 0));
+        sizeStock.set(variant.size, (sizeStock.get(variant.size) ?? 0) + (variant.available === false ? 0 : (variant.quantity ?? 0)));
       }
     });
   }
   
   const colorsArray = Array.from(uniqueColors.entries());
+  const colorStock = new Map<string, number>();
+  product.variants?.forEach(v => { if (v.color) colorStock.set(v.color, (colorStock.get(v.color) ?? 0) + (v.available === false ? 0 : (v.quantity ?? 0))) });
+  const soldOut = product.variants && product.variants.length > 0
+    ? !product.variants.some(v => v.available !== false && v.quantity > 0)
+    : product.quantity <= 0;
   const sizesArray = sortSizes(Array.from(uniqueSizes));
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
@@ -156,7 +161,7 @@ export function ProductCard({
         )}
 
         {/* Out of Stock Badge */}
-        {product.quantity === 0 && (
+        {soldOut && (
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
             <Badge variant="secondary" className="text-sm font-medium">
               Sold Out
@@ -194,10 +199,10 @@ export function ProductCard({
           <Button
             className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-lg"
             onClick={handleAddToCart}
-            disabled={product.quantity === 0}
+            disabled={soldOut}
           >
             <ShoppingCart className="h-4 w-4 mr-2" />
-            {product.quantity === 0 ? 'Out of Stock' : 'Add to Cart'}
+            {soldOut ? 'Out of Stock' : 'Add to Cart'}
           </Button>
         </div>
       </div>
@@ -261,9 +266,10 @@ export function ProductCard({
               {colorsArray.slice(0, 5).map(([colorName, hex]) => (
                 <div
                   key={colorName}
-                  className="w-4 h-4 rounded-full border-2 border-white shadow-sm ring-1 ring-black/10"
+                  className={cn("relative w-4 h-4 rounded-full border-2 border-white shadow-sm ring-1 ring-black/10", (colorStock.get(colorName) ?? 0) <= 0 && "opacity-40 saturate-0 after:absolute after:inset-x-0 after:top-1/2 after:h-px after:-rotate-45 after:bg-destructive")}
                   style={{ backgroundColor: hex }}
-                  title={colorName}
+                  title={(colorStock.get(colorName) ?? 0) <= 0 ? `${colorName} - غير متوفر` : colorName}
+                  aria-label={(colorStock.get(colorName) ?? 0) <= 0 ? `${colorName} غير متوفر` : colorName}
                 />
               ))}
               {colorsArray.length > 5 && (
@@ -308,7 +314,7 @@ export function ProductCard({
             </div>
           </div>
         )}
-        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} />
+        <CardWhatsAppButton productName={product.nameAr || product.nameEn} price={product.price} soldOut={soldOut} />
       </CardContent>
     </Card>
   );

@@ -439,6 +439,9 @@ function ShopPage({
         <ChevronDown className={cn('h-4 w-4 transition-transform', filtersOpen && 'rotate-180')} />
       </Button>
 
+      <div className="mb-6 lg:hidden">
+        <PromoBanners position="sidebar" />
+      </div>
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Filters Sidebar */}
         <div className={cn('min-w-0 shrink-0 space-y-6 lg:block lg:w-64', filtersOpen ? 'block' : 'hidden')}>
@@ -446,8 +449,9 @@ function ShopPage({
             onFilterChange={setFilters}
             initialCategory={categoryParam || undefined}
           />
-          {/* Admin-managed promotional banners (position: sidebar) */}
-          <PromoBanners position="sidebar" />
+          <div className="hidden lg:block">
+            <PromoBanners position="sidebar" />
+          </div>
         </div>
 
         {/* Products Grid */}
