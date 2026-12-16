@@ -129,3 +129,4 @@ export function productSeoDescription(opts: {
   const snippet = raw.length <= room ? raw : `${raw.slice(0, room - 1).trimEnd()}…`;
   return `${lead} ${snippet}`;
 }
+
