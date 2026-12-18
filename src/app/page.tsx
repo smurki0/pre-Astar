@@ -166,6 +166,7 @@ function social(
   return {
     openGraph: {
       type: "website",
+      siteName: "ASTAR | أبو أنس",
       title,
       description,
       url,
@@ -193,7 +194,9 @@ export async function generateMetadata({
   const search = first(sp.search);
 
   const [origin, settings] = await Promise.all([getSiteOrigin(), getSeoSettings()]);
-  const brand = settings.business_name || "ASTAR | أبو أنس";
+  const rawBrand = (settings.business_name || "").trim();
+  const brand =
+    rawBrand && !rawBrand.includes("استآر") ? rawBrand : "ASTAR | أبو أنس";
   const noIndexPage: Metadata = {
     robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
   };
