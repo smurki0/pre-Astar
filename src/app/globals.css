@@ -740,6 +740,7 @@ html[data-winter='true'].dark body::after {
   display: none;
 }
 /* Discount badges keep their winter/normal look, not evening gold. */
+html[data-winter='true'].dark .discount-badge,
 html[data-winter='true'].dark .bg-destructive {
   background-color: var(--destructive) !important;
   color: #fff !important;
@@ -1071,4 +1072,34 @@ html[data-winter='true'].dark [data-slot='card'] {
 }
 html[data-winter='true']:not(.dark) [data-slot='card'] {
   box-shadow: 0 10px 30px -18px rgba(13, 47, 79, 0.35);
+}
+
+/* Winter-dark remaining evening surfaces (2026-12-19 visual check):
+   .dark .glass painted every card body maroon-black over bg-card,
+   discount badges fell back to the evening dusty-pink --destructive,
+   and the shop hero pill kept burgundy text. Winter overrides all
+   three with the icy navy/sky identity; winter OFF untouched. */
+html[data-winter='true'].dark .glass {
+  background: rgba(10, 24, 40, 0.92) !important;
+}
+html[data-winter='true']:not(.dark) .glass {
+  background: rgba(247, 252, 254, 0.85) !important;
+}
+html[data-winter='true'].dark .bg-destructive {
+  background-color: #0369a1 !important;
+  color: #f0f9ff !important;
+  border-color: rgba(125, 211, 252, 0.6) !important;
+  box-shadow: 0 2px 10px rgba(3, 105, 161, 0.45) !important;
+}
+html[data-winter='true'] .shop-brand-pill {
+  color: #1d5c8a !important;
+  border-color: rgba(46, 110, 166, 0.4) !important;
+}
+html[data-winter='true'].dark .shop-brand-pill {
+  color: #bae6fd !important;
+  border-color: rgba(125, 211, 252, 0.45) !important;
+}
+html[data-winter='true'].dark .smartimage-fallback {
+  background-image: linear-gradient(135deg, #12314d, #0a1c30, #050d18) !important;
+  color: #7dd3fc !important;
 }

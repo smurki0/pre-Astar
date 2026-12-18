@@ -99,7 +99,7 @@ export function SmartImage({
   const invalidSrc = typeof normalisedSrc === 'string' && !/^(https?:\/\/|\/|data:)/i.test(normalisedSrc)
   const failed = invalidSrc || (srcKey !== null && failedSrc === srcKey)
   const fallback = (
-    <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2a0a12] via-[#170a10] to-black text-[#d4af5f]" aria-hidden="true">
+    <span className="absolute inset-0 flex items-center justify-center smartimage-fallback bg-gradient-to-br from-[#2a0a12] via-[#170a10] to-black text-[#d4af5f]" aria-hidden="true">
       <ImageOff className="h-8 w-8 opacity-70" />
     </span>
   )

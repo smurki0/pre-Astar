@@ -146,7 +146,7 @@ export function ProductCard({
 
         {/* Discount Badge */}
         {discountPercentage > 0 && (
-          <Badge className="absolute top-3 left-3 bg-destructive text-white border-0 rounded-full px-2.5 py-0.5 text-xs font-medium dark:bg-[#d4af5f] dark:text-[#241203] dark:border dark:border-[#f0d48a]/70 dark:shadow-[0_2px_10px_rgba(212,175,95,0.45)] dark:font-bold">
+          <Badge className="absolute top-3 left-3 bg-destructive text-white border-0 rounded-full px-2.5 py-0.5 text-xs font-medium discount-badge dark:bg-[#d4af5f] dark:text-[#241203] dark:border dark:border-[#f0d48a]/70 dark:shadow-[0_2px_10px_rgba(212,175,95,0.45)] dark:font-bold">
             -{discountPercentage}%
           </Badge>
         )}

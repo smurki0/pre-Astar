@@ -397,7 +397,7 @@ function ShopPage({
         </div>
 
         <div className="relative z-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/50 px-3 py-1 text-xs font-semibold tracking-wide text-[#7c3745] dark:text-primary">
+          <span className="shop-brand-pill inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/50 px-3 py-1 text-xs font-semibold tracking-wide text-[#7c3745] dark:text-primary">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             ASTAR | أبو أنس
           </span>
