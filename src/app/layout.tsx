@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getSiteOrigin, getSeoSettings, isLocalOrigin } from "@/lib/seo";
+import { BRAND_ALTERNATE_NAMES } from "@/lib/seo-content";
 import Script from "next/script";
 
 // Google Analytics (GA4). Rendered here in the root layout so EVERY visitor
@@ -42,8 +43,8 @@ const baseMetadata: Metadata = {
     default: "ASTAR | أبو أنس - عبايات وملابس محتشمة",
     template: "%s | ASTAR أبو أنس"
   },
-  description: "عبايات وإدناء ونقاب وملابس محجبات من محل أبو أنس في الإسكندرية. الدفع عند الاستلام، التوصيل داخل الإسكندرية 50 جنيه، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.",
-  keywords: ["عبايات", "عبايات الإسكندرية", "إدناء", "نقاب", "فساتين محتشمة", "ملابس محجبات", "حجاب", "الدفع عند الاستلام", "modest fashion", "hijab", "abayas", "أبو أنس", "ASTAR"],
+  description: "استار أبو أنس (استار حجاب) — أبو أنس لملابس المحجبات في الإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة. الدفع عند الاستلام، التوصيل داخل الإسكندرية 50 جنيه، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.",
+  keywords: ["عبايات", "عبايات الإسكندرية", "إدناء", "نقاب", "فساتين محتشمة", "ملابس محجبات", "حجاب", "الدفع عند الاستلام", "modest fashion", "hijab", "abayas", "أبو أنس", "ASTAR", "استار أبو أنس", "استار حجاب", "أبو أنس لملابس المحجبات", "ASTAR Hijab"],
   authors: [{ name: "ASTAR | Abu Anas" }],
   creator: "ASTAR | Abu Anas",
   publisher: "ASTAR | Abu Anas",
@@ -222,7 +223,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "ClothingStore",
               name: "ASTAR | أبو أنس",
-              alternateName: ["ASTAR", "استار", "أبو أنس"],
+              alternateName: BRAND_ALTERNATE_NAMES,
+              description: "استار أبو أنس (استار حجاب) — محل أبو أنس لملابس المحجبات في المندرة قبلي بالإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة، الدفع عند الاستلام والتوصيل داخل مصر.",
               logo: "https://astar-hijab.vercel.app/icon-512.png",
               email: "astaar.hijab@gmail.com",
               url: "https://astar-hijab.vercel.app",
@@ -234,6 +236,18 @@ export default function RootLayout({
                 addressCountry: "EG",
               },
               sameAs: ["https://www.instagram.com/storeaboanas"],
+              areaServed: [
+                { "@type": "City", name: "الإسكندرية" },
+                { "@type": "Country", name: "مصر" },
+              ],
+              contactPoint: {
+                "@type": "ContactPoint",
+                telephone: "+201223618815",
+                email: "astaar.hijab@gmail.com",
+                contactType: "customer service",
+                areaServed: "EG",
+                availableLanguage: ["Arabic", "English"],
+              },
               currenciesAccepted: "EGP",
               paymentAccepted: "Cash on delivery",
             }),
@@ -250,7 +264,7 @@ export default function RootLayout({
                 {
                   "@type": "WebSite",
                   name: "ASTAR | أبو أنس",
-                  alternateName: ["ASTAR", "استار", "Abu Anas"],
+                  alternateName: BRAND_ALTERNATE_NAMES,
                   url: "https://astar-hijab.vercel.app",
                   inLanguage: "ar-EG",
                   publisher: { "@id": "https://astar-hijab.vercel.app/#organization" },
@@ -259,7 +273,7 @@ export default function RootLayout({
                   "@type": "Organization",
                   "@id": "https://astar-hijab.vercel.app/#organization",
                   name: "ASTAR | أبو أنس",
-                  alternateName: ["ASTAR", "استار"],
+                  alternateName: BRAND_ALTERNATE_NAMES,
                   url: "https://astar-hijab.vercel.app",
                   logo: "https://astar-hijab.vercel.app/icon-512.png",
                   email: "astaar.hijab@gmail.com",

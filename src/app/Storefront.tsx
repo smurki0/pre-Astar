@@ -21,6 +21,7 @@ import { AboutPage } from '@/components/estar/AboutPage'
 import { ContactPage } from '@/components/estar/ContactPage'
 import { PolicyPage } from '@/components/estar/PolicyPage'
 import { TrustStrip } from '@/components/estar/TrustStrip'
+import { BrandServicesSection } from '@/components/estar/BrandServicesSection'
 import { AdminLayout } from '@/components/estar/AdminLayout'
 import { AdminStats } from '@/components/estar/AdminStats'
 import { AdminProducts } from '@/components/estar/AdminProducts'
@@ -278,6 +279,8 @@ function HomePage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
         limit={featuredProductsCount} 
       />
       <CategoriesSection title="Shop by Category" titleAr="تسوقي حسب الفئة" limit={6} />
+      {/* Brand + services: who ASTAR | أبو أنس is and how ordering works */}
+      <BrandServicesSection navigateTo={navigateTo} />
       {showTestimonials && (
         <TestimonialsSection title="What Our Customers Say" titleAr="ماذا يقول عملاؤنا" />
       )}

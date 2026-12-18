@@ -54,7 +54,7 @@ export function AboutPage() {
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
               {isAr
-                ? 'ASTAR | أبو أنس: محل ملابس محتشمة في الإسكندرية، بنوصل لعميلاتنا داخل مصر بالدفع عند الاستلام.'
+                ? 'استار أبو أنس (استار حجاب): محل أبو أنس لملابس المحجبات في الإسكندرية، عبايات وإدناء ونقاب وفساتين محتشمة بنوصلها لعميلاتنا داخل مصر بالدفع عند الاستلام.'
                 : 'ASTAR | Abu Anas: a modest clothing shop in Alexandria, delivering across Egypt with cash on delivery.'}
             </p>
           </motion.div>
@@ -68,7 +68,7 @@ export function AboutPage() {
           </h2>
           <p>
             {isAr
-              ? 'إحنا محل أبو أنس في المندرة قبلي بالإسكندرية، وASTAR هو اسم متجرنا الإلكتروني. نفس المحل ونفس المخزون، بس بنقرب لكِ القطع أونلاين عشان تختاري براحتك وتطلبي من البيت.'
+              ? 'إحنا محل أبو أنس لملابس المحجبات في المندرة قبلي بالإسكندرية، واستار أبو أنس (استار حجاب) هو اسم متجرنا الإلكتروني. نفس المحل ونفس المخزون، بس بنقرب لكِ القطع أونلاين عشان تختاري براحتك وتطلبي من البيت.'
               : 'We are the Abu Anas shop in Mandara Qibli, Alexandria, and ASTAR is our online store name. Same shop, same stock, brought online so you can choose comfortably and order from home.'}
           </p>
           <p>

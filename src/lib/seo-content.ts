@@ -15,8 +15,19 @@ export const ORDERING_FACTS =
 
 export const HOME_TITLE = "عبايات وإدناء ونقاب وملابس محجبات في الإسكندرية";
 export const HOME_DESCRIPTION =
-  "تسوقي عبايات وإدناء ونقاب وفساتين محتشمة من ASTAR أبو أنس في الإسكندرية. " +
+  "استار أبو أنس (استار حجاب) — أبو أنس لملابس المحجبات في الإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة. " +
   ORDERING_FACTS;
+
+/** Brand name variants people actually search for; used in schema alternateName. */
+export const BRAND_ALTERNATE_NAMES = [
+  "ASTAR",
+  "استار",
+  "استار أبو أنس",
+  "استار حجاب",
+  "أبو أنس لملابس المحجبات",
+  "ASTAR Hijab",
+  "Abu Anas",
+];
 
 export function formatPriceEgp(price: number): string {
   return `${price.toLocaleString("ar-EG-u-nu-latn")} جنيه`;

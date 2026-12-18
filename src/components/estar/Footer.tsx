@@ -150,7 +150,7 @@ export function Footer() {
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed mb-6">
               {language === 'ar'
-                ? (settings.footer_about_ar || 'ASTAR | أبو أنس - ملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.')
+                ? (settings.footer_about_ar || 'استار أبو أنس (استار حجاب) — أبو أنس لملابس المحجبات في الإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة، والدفع عند الاستلام.')
                 : (settings.footer_about_en || 'ASTAR | Abu Anas - modest clothing from our Alexandria shop, cash on delivery.')}
             </p>
             

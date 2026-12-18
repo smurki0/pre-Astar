@@ -276,7 +276,7 @@ export async function generateMetadata({
 
   if (view === "about") {
     const title = `من نحن - ${brand} في الإسكندرية`;
-    const description = `تعرّفي على ${brand}: محل ملابس محجبات في المندرة قبلي بالإسكندرية يقدم عبايات وإدناء ونقاب وفساتين محتشمة، والدفع عند الاستلام.`;
+    const description = `تعرّفي على استار أبو أنس (استار حجاب): محل أبو أنس لملابس المحجبات في المندرة قبلي بالإسكندرية، عبايات وإدناء ونقاب وفساتين محتشمة والدفع عند الاستلام.`;
     const url = buildStoreUrl(origin, "about");
     const image = await getShareImage();
     return {
@@ -290,7 +290,7 @@ export async function generateMetadata({
 
   if (view === "contact") {
     const title = `اتصلي بنا - ${brand}`;
-    const description = `تواصلي مع ${brand} في الإسكندرية للاستفسار عن العبايات والإدناء والنقاب والمقاسات والطلبات والتوصيل، والدفع عند الاستلام.`;
+    const description = `تواصلي مع استار أبو أنس في الإسكندرية واتساب أو إيميل للاستفسار عن العبايات والإدناء والنقاب والمقاسات والطلبات والتوصيل، والدفع عند الاستلام.`;
     const url = buildStoreUrl(origin, "contact");
     const image = await getShareImage();
     return {
@@ -339,7 +339,7 @@ export async function generateMetadata({
     description: HOME_DESCRIPTION,
     keywords: [
       "عبايات", "عبايات الإسكندرية", "إدناء", "نقاب", "فساتين محتشمة",
-      "ملابس محجبات", "حجاب", "الدفع عند الاستلام", "أبو أنس", "ASTAR",
+      "ملابس محجبات", "حجاب", "الدفع عند الاستلام", "أبو أنس", "ASTAR", "استار أبو أنس", "استار حجاب", "أبو أنس لملابس المحجبات", "ASTAR Hijab",
     ],
     alternates: { canonical: url },
     ...social(origin, `${HOME_TITLE} | ${brand}`, HOME_DESCRIPTION, url, image),

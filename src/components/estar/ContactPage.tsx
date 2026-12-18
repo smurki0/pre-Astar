@@ -57,6 +57,12 @@ const socialLinks = [
 
 const faqItems = [
   {
+    questionEn: 'What is ASTAR Abu Anas?',
+    questionAr: 'ما هو استار أبو أنس؟',
+    answerEn: 'ASTAR Abu Anas (ASTAR Hijab) is the online store of the Abu Anas modest-clothing shop in Mandara Qibli, Alexandria. We sell abayas, ednaa, niqab and modest dresses from our real shop stock, with cash on delivery across Egypt.',
+    answerAr: 'استار أبو أنس (استار حجاب) هو المتجر الإلكتروني لمحل أبو أنس لملابس المحجبات في المندرة قبلي بالإسكندرية. بنبيع عبايات وإدناء ونقاب وفساتين محتشمة من مخزون محلنا الحقيقي، بالدفع عند الاستلام والتوصيل داخل مصر.',
+  },
+  {
     questionEn: 'What are your shipping options?',
     questionAr: 'ما هي خيارات الشحن المتاحة؟',
     answerEn: 'Delivery inside Alexandria costs EGP 50. For other governorates there is no fixed price; we confirm the shipping cost with you before dispatch, and nothing ships before you approve the final total.',
