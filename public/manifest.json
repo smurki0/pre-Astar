@@ -1,16 +1,1 @@
-{
-  "name": "AstarVIP",
-  "short_name": "AstarVIP",
-  "description": "E-commerce store",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
-  "icons": [
-    {
-      "src": "/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
-  ]
-}
+{"background_color":"#fdf9f0","description":"عبايات وإدناء ونقاب وملابس محجبات من محل أبو أنس في الإسكندرية، الدفع عند الاستلام.","dir":"rtl","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"/icon-512.png","type":"image/png"},{"purpose":"any","sizes":"any","src":"/favicon.svg","type":"image/svg+xml"}],"lang":"ar","name":"ASTAR | أبو أنس","short_name":"ASTAR","start_url":"/","theme_color":"#3d1420"}

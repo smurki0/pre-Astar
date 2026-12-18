@@ -55,7 +55,9 @@ export function FaviconManager() {
     }
 
     upsert('astar-managed-favicon', 'icon')
-    upsert('astar-managed-apple-icon', 'apple-touch-icon')
+    // apple-touch-icon stays the bundled 180px ASTAR logo from layout
+    // metadata; the admin tab favicon can be tiny (32px) and would look
+    // blurred on an iOS home screen.
   }, [favicon])
 
   return null

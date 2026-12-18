@@ -156,7 +156,7 @@ export function PromoBanners({ position, className, title, titleAr, variant = 'c
           return (
             <div
               key={banner.id}
-              className="group relative h-36 overflow-hidden rounded-3xl border border-primary/25 bg-card shadow-[0_18px_45px_-24px_rgba(60,20,35,0.45)] transition-shadow duration-300 hover:shadow-lg dark:shadow-[0_0_45px_-18px_rgba(212,175,95,0.35)] sm:h-44"
+              className="promo-strip group relative h-36 overflow-hidden rounded-3xl border border-primary/25 bg-card shadow-[0_18px_45px_-24px_rgba(60,20,35,0.45)] transition-shadow duration-300 hover:shadow-lg dark:shadow-[0_0_45px_-18px_rgba(212,175,95,0.35)] sm:h-44"
             >
               {banner.image && (
                 <SmartImage

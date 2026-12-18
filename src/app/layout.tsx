@@ -169,9 +169,17 @@ export async function generateMetadata(): Promise<Metadata> {
         : undefined,
     },
     icons: {
-      icon: href,
-      shortcut: href,
-      apple: href,
+      // Tab icon: admin-managed favicon first, then the bundled ASTAR
+      // logo set so every surface (tab, shortcut, iOS home screen,
+      // Google favicon crawl of /favicon.ico) shows ASTAR — never a
+      // default framework/host icon.
+      icon: [
+        { url: href },
+        { url: "/favicon.svg", type: "image/svg+xml" },
+        { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
   };
 }

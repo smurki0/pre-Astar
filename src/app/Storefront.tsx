@@ -378,7 +378,7 @@ function ShopPage({
           winter all follow automatically), a fine accent divider, and
           background-only crescent/sparkle ornaments behind the text —
           never over products. Compact, so products stay close. */}
-      <div className="relative mb-8 overflow-hidden rounded-3xl border border-border bg-[linear-gradient(135deg,var(--card),var(--muted))] px-5 py-6 shadow-[0_18px_45px_-24px_rgba(60,20,35,0.45)] sm:px-8 sm:py-7 dark:shadow-[0_0_55px_-18px_rgba(212,175,95,0.35)]">
+      <div className="category-intro-card relative mb-8 overflow-hidden rounded-3xl border border-border bg-[linear-gradient(135deg,var(--card),var(--muted))] px-5 py-6 shadow-[0_18px_45px_-24px_rgba(60,20,35,0.45)] sm:px-8 sm:py-7 dark:shadow-[0_0_55px_-18px_rgba(212,175,95,0.35)]">
         {/* Ornaments: background layer only, clipped by the card */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
           <svg viewBox="0 0 24 24" fill="currentColor" className="absolute -top-6 end-6 h-28 w-28 rotate-12 text-primary opacity-[0.07] dark:opacity-[0.13]">
@@ -420,7 +420,7 @@ function ShopPage({
                   contrast on cream, gold in the evening theme. */}
               <a
                 href="/?view=shop"
-                className="inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
+                className="category-pill inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
               >
                 كل المنتجات
               </a>
@@ -430,14 +430,14 @@ function ShopPage({
                   <a
                     key={c.slug}
                     href={`/?view=shop&category=${c.slug}`}
-                    className="inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
+                    className="category-pill inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
                   >
                     {c.nameAr}
                   </a>
                 ))}
               <a
                 href="/?view=categories"
-                className="inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
+                className="category-pill inline-flex h-9 items-center rounded-full border border-[#7c3745]/35 bg-background/60 px-4 font-semibold text-[#7c3745] transition-colors hover:border-[#7c3745] hover:bg-[#7c3745] hover:text-white dark:border-primary/40 dark:text-primary dark:hover:bg-primary dark:hover:text-primary-foreground"
               >
                 كل التصنيفات
               </a>
@@ -495,7 +495,7 @@ function ShopPage({
               className={cn(
                 'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
                 !activeChip
-                  ? 'border-[#7c3745] bg-[#7c3745] font-semibold text-white dark:border-[#d4af5f] dark:bg-[#d4af5f] dark:text-[#241203]'
+                  ? 'chip-active border-[#7c3745] bg-[#7c3745] font-semibold text-white dark:border-[#d4af5f] dark:bg-[#d4af5f] dark:text-[#241203]'
                   : 'border-border bg-background text-foreground hover:border-[#7c3745]/60 dark:hover:border-[#d4af5f]/60'
               )}
             >
@@ -510,7 +510,7 @@ function ShopPage({
                 className={cn(
                   'h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
                   activeCategory?.slug === cat.slug
-                    ? 'border-[#7c3745] bg-[#7c3745] font-semibold text-white dark:border-[#d4af5f] dark:bg-[#d4af5f] dark:text-[#241203]'
+                    ? 'chip-active border-[#7c3745] bg-[#7c3745] font-semibold text-white dark:border-[#d4af5f] dark:bg-[#d4af5f] dark:text-[#241203]'
                     : 'border-border bg-background text-foreground hover:border-[#7c3745]/60 dark:hover:border-[#d4af5f]/60'
                 )}
               >

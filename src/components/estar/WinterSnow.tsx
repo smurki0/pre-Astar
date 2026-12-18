@@ -6,7 +6,9 @@ import { useSiteSettings } from '@/hooks/useSiteSettings'
 /**
  * Site-wide winter snow.
  *
- * A fixed, decorative layer that falls over every storefront page. It is
+ * A fixed, decorative background layer (z-[5], below the z-10 content
+ * wrapper) so snow shows in background gaps only — never over products,
+ * text or cards, matching the evening symbols rule. It is
  * pointer-events-none and aria-hidden, so it never blocks a click or a screen
  * reader. The admin dashboard is skipped.
  *
@@ -47,7 +49,7 @@ export function WinterSnow() {
   return (
     <div
       aria-hidden="true"
-      className="winter-snow-layer pointer-events-none fixed inset-0 z-30 select-none overflow-hidden"
+      className="winter-snow-layer pointer-events-none fixed inset-0 z-[5] select-none overflow-hidden"
     >
       {flakes.map((f, i) => (
         <span

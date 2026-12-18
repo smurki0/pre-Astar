@@ -926,3 +926,52 @@ html[data-winter='true'] .soldout-swatch::before {
 html[data-winter='true'] .soldout-swatch::after {
   border-color: rgba(125, 211, 252, 0.65);
 }
+
+/* ============================================================
+   Winter harmony for shop chrome (verified 2026-12-18):
+   category intro card, its pills, active filter chip and the
+   promo strip follow the icy winter identity instead of keeping
+   burgundy/gold evening colours when winter is on. Light and
+   dark winter both covered; winter OFF is untouched.
+   ============================================================ */
+html[data-winter='true'] .category-intro-card {
+  border-color: rgba(125, 211, 252, 0.35);
+  box-shadow: 0 18px 45px -24px rgba(13, 47, 79, 0.45);
+}
+html[data-winter='true'].dark .category-intro-card {
+  box-shadow: 0 0 55px -18px rgba(125, 211, 252, 0.35);
+}
+html[data-winter='true'] .category-pill {
+  border-color: rgba(46, 110, 166, 0.4) !important;
+  color: #1d5c8a !important;
+}
+html[data-winter='true'] .category-pill:hover {
+  border-color: #2e6ea6 !important;
+  background-color: #2e6ea6 !important;
+  color: #ffffff !important;
+}
+html[data-winter='true'].dark .category-pill {
+  border-color: rgba(125, 211, 252, 0.45) !important;
+  color: #bae6fd !important;
+}
+html[data-winter='true'].dark .category-pill:hover {
+  background-color: rgba(46, 110, 166, 0.55) !important;
+  color: #ffffff !important;
+}
+html[data-winter='true'] .chip-active {
+  border-color: #2e6ea6 !important;
+  background-color: #2e6ea6 !important;
+  color: #ffffff !important;
+}
+html[data-winter='true'].dark .chip-active {
+  border-color: #7dd3fc !important;
+  background-color: #7dd3fc !important;
+  color: #082f49 !important;
+}
+html[data-winter='true'] .promo-strip {
+  border-color: rgba(125, 211, 252, 0.35);
+  box-shadow: 0 18px 45px -24px rgba(13, 47, 79, 0.5);
+}
+html[data-winter='true'].dark .promo-strip {
+  box-shadow: 0 0 45px -18px rgba(125, 211, 252, 0.35);
+}
