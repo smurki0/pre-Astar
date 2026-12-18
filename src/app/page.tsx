@@ -482,3 +482,5 @@ function queryText(s: string, max: number) {
   const t = s.replace(/\s+/g, " ").trim();
   return t.length <= max ? t : `${t.slice(0, max - 1).trimEnd()}…`;
 }
+
+// Redeploy after Prisma advisory-lock build error (concurrent builds).
