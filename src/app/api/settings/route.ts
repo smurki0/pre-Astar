@@ -88,8 +88,8 @@ const defaultSettings: Record<string, { value: string; type: string }> = {
   tax_rate: { value: '15', type: 'number' },
   
   // SEO
-  seo_title: { value: 'Astar - استآر | أزياء محتشمة عصرية', type: 'text' },
-  seo_description: { value: 'اكتشفي أحدث تشكيلة من الملابس المحتشمة والحجابات العصرية.', type: 'text' },
+  seo_title: { value: 'ASTAR | أبو أنس - عبايات وملابس محتشمة في الإسكندرية', type: 'text' },
+  seo_description: { value: 'عبايات وإدناء ونقاب وملابس محجبات من محل أبو أنس في الإسكندرية. الدفع عند الاستلام، التوصيل داخل الإسكندرية 50 جنيه، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.', type: 'text' },
   seo_keywords: { value: 'عبايات، حجاب، ملابس محتشمة', type: 'text' },
   og_image: { value: '', type: 'text' },
   

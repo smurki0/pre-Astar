@@ -297,8 +297,8 @@ const defaultSettings: SiteSettings = {
   tax_rate: '15',
   
   // SEO
-  seo_title: 'Astar - استآر | أزياء محتشمة عصرية',
-  seo_description: 'اكتشفي أحدث تشكيلة من الملابس المحتشمة والحجابات العصرية.',
+  seo_title: 'ASTAR | أبو أنس - عبايات وملابس محتشمة في الإسكندرية',
+  seo_description: 'عبايات وإدناء ونقاب وملابس محجبات من محل أبو أنس في الإسكندرية. الدفع عند الاستلام، التوصيل داخل الإسكندرية 50 جنيه، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.',
   seo_keywords: 'عبايات، حجاب، ملابس محتشمة',
   og_image: '',
   
@@ -360,6 +360,14 @@ function normalizeSettings(input: SiteSettings): SiteSettings {
   }
   if (!s.social_twitter || /^https?:\/\/(www\.)?(twitter|x)\.com\/?$/.test(s.social_twitter) || s.social_twitter.includes('twitter.com/estar')) {
     s.social_twitter = ''
+  }
+  if (!s.site_name_ar || s.site_name_ar.trim() === 'استآر') s.site_name_ar = 'استار'
+  if (!s.site_name_en || s.site_name_en.trim() === 'Astar') s.site_name_en = 'ASTAR'
+  if (s.seo_title && s.seo_title.includes('أزياء محتشمة عصرية')) {
+    s.seo_title = 'ASTAR | أبو أنس - عبايات وملابس محتشمة في الإسكندرية'
+  }
+  if (s.seo_description && s.seo_description.includes('أحدث تشكيلة')) {
+    s.seo_description = 'عبايات وإدناء ونقاب وملابس محجبات من محل أبو أنس في الإسكندرية. الدفع عند الاستلام، التوصيل داخل الإسكندرية 50 جنيه، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.'
   }
   if (!s.site_email || s.site_email.includes('estar.com')) {
     s.site_email = 'astaar.hijab@gmail.com'

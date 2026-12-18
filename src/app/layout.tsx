@@ -59,11 +59,12 @@ const baseMetadata: Metadata = {
     },
   },
   manifest: "/manifest.json",
+  applicationName: "ASTAR | أبو أنس",
   openGraph: {
     title: "ASTAR | أبو أنس - عبايات وملابس محتشمة",
     description: "عبايات وملابس محتشمة من محلنا في الإسكندرية، والدفع عند الاستلام.",
     url: "https://astar-hijab.vercel.app",
-    siteName: "ASTAR | Abu Anas",
+    siteName: "ASTAR | أبو أنس",
     type: "website",
     locale: "ar_EG",
     alternateLocale: ["en_US"],
@@ -119,8 +120,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const pick = (v?: string) => (v && v.trim() ? v.trim() : undefined);
 
-  const title = pick(s.seo_title) || (baseMetadata.title as { default: string })?.default;
-  const description = pick(s.seo_description) || (baseMetadata.description as string);
+  // Old template SEO values still in the DB must never reach Google.
+  const rawTitle = pick(s.seo_title);
+  const rawDescription = pick(s.seo_description);
+  const title =
+    rawTitle && !rawTitle.includes("أزياء محتشمة عصرية")
+      ? rawTitle
+      : (baseMetadata.title as { default: string })?.default;
+  const description =
+    rawDescription && !rawDescription.includes("أحدث تشكيلة")
+      ? rawDescription
+      : (baseMetadata.description as string);
   const keywords = pick(s.seo_keywords)
     ? s.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean)
     : (baseMetadata.keywords as string[]);
@@ -137,7 +147,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...baseMetadata,
     metadataBase: new URL(origin),
-    title: pick(s.seo_title) ? s.seo_title : baseMetadata.title,
+    title: rawTitle && !rawTitle.includes("أزياء محتشمة عصرية") ? rawTitle : baseMetadata.title,
     description,
     keywords,
     robots: {
@@ -147,6 +157,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical },
     openGraph: {
       ...baseMetadata.openGraph,
+      siteName: "ASTAR | أبو أنس",
       title: pick(s.og_title) || title,
       description: pick(s.og_description) || description,
       url: canonical,
@@ -211,6 +222,9 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "ClothingStore",
               name: "ASTAR | أبو أنس",
+              alternateName: ["ASTAR", "استار", "أبو أنس"],
+              logo: "https://astar-hijab.vercel.app/icon-512.png",
+              email: "astaar.hijab@gmail.com",
               url: "https://astar-hijab.vercel.app",
               telephone: "+201223618815",
               address: {
@@ -222,6 +236,45 @@ export default function RootLayout({
               sameAs: ["https://www.instagram.com/storeaboanas"],
               currenciesAccepted: "EGP",
               paymentAccepted: "Cash on delivery",
+            }),
+          }}
+        />
+        {/* WebSite/Organization identity so Google shows the site name
+            as ASTAR | أبو أنس instead of the host name. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  name: "ASTAR | أبو أنس",
+                  alternateName: ["ASTAR", "استار", "Abu Anas"],
+                  url: "https://astar-hijab.vercel.app",
+                  inLanguage: "ar-EG",
+                  publisher: { "@id": "https://astar-hijab.vercel.app/#organization" },
+                },
+                {
+                  "@type": "Organization",
+                  "@id": "https://astar-hijab.vercel.app/#organization",
+                  name: "ASTAR | أبو أنس",
+                  alternateName: ["ASTAR", "استار"],
+                  url: "https://astar-hijab.vercel.app",
+                  logo: "https://astar-hijab.vercel.app/icon-512.png",
+                  email: "astaar.hijab@gmail.com",
+                  telephone: "+201223618815",
+                  sameAs: ["https://www.instagram.com/storeaboanas"],
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    telephone: "+201223618815",
+                    email: "astaar.hijab@gmail.com",
+                    contactType: "customer service",
+                    areaServed: "EG",
+                    availableLanguage: ["Arabic", "English"],
+                  },
+                },
+              ],
             }),
           }}
         />
