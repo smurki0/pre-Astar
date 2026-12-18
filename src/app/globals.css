@@ -423,60 +423,70 @@
    Palette works in both the light and the dark site theme.
    ============================================================ */
 html[data-winter='true']:not(.dark) {
-  --background: #f5f9f8 !important;
-  --foreground: #26302e !important;
-  --card: #ffffff !important;
-  --card-foreground: #26302e !important;
-  --popover: #ffffff !important;
-  --popover-foreground: #26302e !important;
-  --primary: #66857d !important;
+  /* Clearly icy page palette (was near-white sage, almost invisible). */
+  --background: #e8f2f7 !important;
+  --foreground: #1e3442 !important;
+  --card: #f7fcfe !important;
+  --card-foreground: #1e3442 !important;
+  --popover: #f7fcfe !important;
+  --popover-foreground: #1e3442 !important;
+  --primary: #2e6ea6 !important;
   --primary-foreground: #ffffff !important;
-  --secondary: #e9f1ef !important;
-  --secondary-foreground: #35514a !important;
-  --muted: #edf3f2 !important;
-  --muted-foreground: #6e7f7b !important;
-  --accent: #e3efec !important;
-  --accent-foreground: #35514a !important;
-  --border: #dde7e4 !important;
-  --input: #dde7e4 !important;
-  --ring: #66857d !important;
-  --sidebar: #f5f9f8 !important;
-  --sidebar-border: #dde7e4 !important;
-  --sidebar-accent: #e3efec !important;
-  --sidebar-accent-foreground: #35514a !important;
-  --sidebar-ring: #66857d !important;
+  --secondary: #d9eaf3 !important;
+  --secondary-foreground: #1d4e6e !important;
+  --muted: #ddebf3 !important;
+  --muted-foreground: #527184 !important;
+  --accent: #cfe6f2 !important;
+  --accent-foreground: #1d4e6e !important;
+  --border: #bcd6e5 !important;
+  --input: #bcd6e5 !important;
+  --ring: #2e6ea6 !important;
+  --gold: #2e6ea6 !important;
+  --gold-foreground: #ffffff !important;
+  --sidebar: #e8f2f7 !important;
+  --sidebar-foreground: #1e3442 !important;
+  --sidebar-primary: #2e6ea6 !important;
+  --sidebar-primary-foreground: #ffffff !important;
+  --sidebar-accent: #cfe6f2 !important;
+  --sidebar-accent-foreground: #1d4e6e !important;
+  --sidebar-border: #bcd6e5 !important;
+  --sidebar-ring: #2e6ea6 !important;
+  --product-bg: #eef6fa !important;
 }
 
 html[data-winter='true'].dark {
-  /* Dark base surfaces stay near-black burgundy even when winter is on,
-     so winter accents never recolor the whole site; winter's own icy
-     elements (snow, announcement, hero scene, sky accents) are untouched. */
-  --background: #070205 !important;
-  --foreground: #f3e9dc !important;
-  --card: #10060b !important;
-  --card-foreground: #f3e9dc !important;
-  --popover: #12070d !important;
-  --popover-foreground: #f3e9dc !important;
-  --primary: #d4af5f !important;
-  --primary-foreground: #241203 !important;
-  --secondary: #180b12 !important;
-  --secondary-foreground: #ecd9c4 !important;
-  --muted: #12070d !important;
-  --muted-foreground: #cdb49e !important;
-  --accent: #1c0d16 !important;
-  --accent-foreground: #e8c987 !important;
-  --border: #2c1822 !important;
-  --input: #2c1822 !important;
-  --ring: #d4af5f !important;
-  --sidebar: #090307 !important;
-  --sidebar-foreground: #f3e9dc !important;
-  --sidebar-primary: #d4af5f !important;
-  --sidebar-primary-foreground: #241203 !important;
-  --sidebar-accent: #1c0d16 !important;
-  --sidebar-accent-foreground: #e8c987 !important;
-  --sidebar-border: #2c1822 !important;
-  --sidebar-ring: #d4af5f !important;
-  --product-bg: #10060b !important;
+  /* Winter wins over the evening palette in dark mode too: deep icy
+     navy surfaces + sky accents, so enabling winter visibly transforms
+     the whole page, not just the announcement bar. Evening gold
+     ornaments still hide (rules below), so the themes never fight. */
+  --background: #050d18 !important;
+  --foreground: #e8f4fc !important;
+  --card: #0a1828 !important;
+  --card-foreground: #e8f4fc !important;
+  --popover: #0c1d30 !important;
+  --popover-foreground: #e8f4fc !important;
+  --primary: #7dd3fc !important;
+  --primary-foreground: #082f49 !important;
+  --secondary: #10263c !important;
+  --secondary-foreground: #cfe9f7 !important;
+  --muted: #0d2036 !important;
+  --muted-foreground: #a9c6da !important;
+  --accent: #12314d !important;
+  --accent-foreground: #bae6fd !important;
+  --border: #1d3d59 !important;
+  --input: #1d3d59 !important;
+  --ring: #7dd3fc !important;
+  --gold: #7dd3fc !important;
+  --gold-foreground: #082f49 !important;
+  --sidebar: #071423 !important;
+  --sidebar-foreground: #e8f4fc !important;
+  --sidebar-primary: #7dd3fc !important;
+  --sidebar-primary-foreground: #082f49 !important;
+  --sidebar-accent: #12314d !important;
+  --sidebar-accent-foreground: #bae6fd !important;
+  --sidebar-border: #1d3d59 !important;
+  --sidebar-ring: #7dd3fc !important;
+  --product-bg: #0a1828 !important;
 }
 
 /* Ghost wordmark drift */
@@ -567,10 +577,10 @@ html[data-winter='true']:not(.dark) body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(38rem 30rem at 12% 6%, rgba(156, 199, 193, 0.3), transparent 62%),
-    radial-gradient(34rem 28rem at 88% 16%, rgba(183, 207, 224, 0.26), transparent 64%),
-    radial-gradient(32rem 26rem at 50% 104%, rgba(120, 160, 150, 0.2), transparent 66%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.16), transparent 22%, transparent 78%, rgba(120, 160, 150, 0.14));
+    radial-gradient(38rem 30rem at 12% 6%, rgba(125, 190, 230, 0.42), transparent 62%),
+    radial-gradient(34rem 28rem at 88% 16%, rgba(147, 205, 240, 0.38), transparent 64%),
+    radial-gradient(32rem 26rem at 50% 104%, rgba(90, 160, 205, 0.3), transparent 66%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.16), transparent 22%, transparent 78%, rgba(90, 160, 205, 0.22));
   opacity: var(--winter-glow-opacity, 0.8);
   animation: winter-glow 34s ease-in-out infinite alternate;
 }
@@ -795,7 +805,7 @@ html[data-winter='true'].dark body::before {
     radial-gradient(44rem 32rem at 4% 22%, rgba(125, 211, 252, 0.13), transparent 64%),
     radial-gradient(48rem 34rem at 50% 112%, rgba(18, 58, 95, 0.28), transparent 66%),
     radial-gradient(120% 90% at 50% 42%, transparent 52%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(168deg, #0a060d 0%, #070205 48%, #030102 100%) !important;
+    linear-gradient(168deg, #081627 0%, #050d18 48%, #02070f 100%) !important;
   opacity: var(--winter-glow-opacity, 0.8);
 }
 /* Frost grain instead of the evening gold lattice when winter is on. */
@@ -974,4 +984,91 @@ html[data-winter='true'] .promo-strip {
 }
 html[data-winter='true'].dark .promo-strip {
   box-shadow: 0 0 45px -18px rgba(125, 211, 252, 0.35);
+}
+
+/* ============================================================
+   Winter visible everywhere (2026-12-19 fix): Mohammed enabled
+   winter but only the announcement bar showed it. Root causes:
+   dark winter reused the evening burgundy/gold palette verbatim,
+   light winter was near-white sage, snowflakes were white on a
+   near-white page, and a few surfaces hardcode warm colours.
+   Palettes above now carry the icy identity in both modes; the
+   rules below cover the hardcoded surfaces + visible snow.
+   Snow stays a background layer (z-[5] under z-10 content),
+   never over products or text.
+   ============================================================ */
+/* Visible flakes on the pale light page; white stays on dark. */
+html[data-winter='true']:not(.dark) .winter-flake {
+  background-color: #6fa8c9 !important;
+  box-shadow: 0 0 4px rgba(90, 160, 205, 0.55);
+}
+html[data-winter='true'].dark .winter-flake {
+  background-color: #eaf6ff !important;
+  box-shadow: 0 0 5px rgba(186, 230, 253, 0.65);
+}
+/* Hardcoded white surfaces follow the winter card colour. */
+html[data-winter='true'] .bg-white {
+  background-color: var(--card) !important;
+}
+html[data-winter='true']:not(.dark) .bg-white\/80,
+html[data-winter='true']:not(.dark) .bg-white\/90 {
+  background-color: rgba(247, 252, 254, 0.9) !important;
+}
+html[data-winter='true'].dark .bg-white\/80,
+html[data-winter='true'].dark .bg-white\/90 {
+  background-color: rgba(10, 24, 40, 0.92) !important;
+}
+html[data-winter='true'] .text-gray-800,
+html[data-winter='true'] .text-gray-700 {
+  color: var(--foreground) !important;
+}
+html[data-winter='true'] .text-gray-600,
+html[data-winter='true'] .text-gray-500 {
+  color: var(--muted-foreground) !important;
+}
+html[data-winter='true'] .bg-gray-100 {
+  background-color: var(--muted) !important;
+}
+/* Category placeholder cards: icy instead of warm pink / burgundy. */
+html[data-winter='true']:not(.dark) .category-placeholder {
+  background: linear-gradient(160deg, #dceef7 0%, #c3dfef 55%, #a9cfe6 100%) !important;
+}
+html[data-winter='true'].dark .category-placeholder {
+  background: linear-gradient(160deg, #12314d 0%, #0a1c30 55%, #050d18 100%) !important;
+}
+html[data-winter='true']:not(.dark) .category-placeholder__icon {
+  color: #2e6ea6 !important;
+}
+html[data-winter='true'].dark .category-placeholder__icon {
+  color: #7dd3fc !important;
+}
+html[data-winter='true']:not(.dark) .category-placeholder__overlay {
+  background-image: linear-gradient(to top, rgba(195, 223, 239, 0.92), transparent 60%) !important;
+}
+html[data-winter='true']:not(.dark) .category-placeholder__title {
+  color: #17394f !important;
+}
+html[data-winter='true'].dark .category-placeholder__title {
+  color: #e8f4fc !important;
+}
+html[data-winter='true']:not(.dark) .category-placeholder__count {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  color: #1d5c8a !important;
+  --tw-ring-color: rgba(46, 110, 166, 0.4) !important;
+}
+html[data-winter='true'].dark .category-placeholder__count {
+  background-color: rgba(5, 18, 32, 0.55) !important;
+  color: #bae6fd !important;
+  --tw-ring-color: rgba(125, 211, 252, 0.45) !important;
+}
+/* Hero base wash: icy navy in winter-dark instead of burgundy. */
+html[data-winter='true'].dark .hero-base-gradient {
+  background-image: linear-gradient(135deg, #0d2f4f 0%, #081a2e 55%, #040c16 100%) !important;
+}
+/* Card shadow follows winter, not evening gold. */
+html[data-winter='true'].dark [data-slot='card'] {
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(125, 211, 252, 0.1);
+}
+html[data-winter='true']:not(.dark) [data-slot='card'] {
+  box-shadow: 0 10px 30px -18px rgba(13, 47, 79, 0.35);
 }

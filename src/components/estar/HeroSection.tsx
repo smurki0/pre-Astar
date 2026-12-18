@@ -209,7 +209,7 @@ export function HeroSection() {
             <div aria-hidden className="evening-hero-overlay pointer-events-none absolute inset-0 hidden dark:block" />
           </div>
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/80 dark:from-[#2e0d1a] dark:via-[#160710] dark:to-[#0b0408]" />
+          <div className="absolute inset-0 hero-base-gradient bg-gradient-to-br from-primary to-primary/80 dark:from-[#2e0d1a] dark:via-[#160710] dark:to-[#0b0408]" />
         )}
         
         {!heroImage && <div className="absolute inset-0 bg-black/30" />}
@@ -272,7 +272,7 @@ export function HeroSection() {
                       sizes="100vw"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary to-primary/80 dark:from-[#2e0d1a] dark:via-[#160710] dark:to-[#0b0408]" />
+                    <div className="w-full h-full hero-base-gradient bg-gradient-to-br from-primary to-primary/80 dark:from-[#2e0d1a] dark:via-[#160710] dark:to-[#0b0408]" />
                   )}
                   {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />

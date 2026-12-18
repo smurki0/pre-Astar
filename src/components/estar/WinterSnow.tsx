@@ -55,7 +55,7 @@ export function WinterSnow() {
         <span
           key={i}
           className={[
-            'absolute top-[-4%] rounded-full bg-white motion-reduce:animate-none',
+            'winter-flake absolute top-[-4%] rounded-full bg-white motion-reduce:animate-none',
             f.small ? 'hidden sm:block' : '',
           ].join(' ')}
           style={{

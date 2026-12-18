@@ -493,9 +493,9 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
         accentStyle.id = ACCENT_STYLE_ID
         document.head.appendChild(accentStyle)
       }
-      // Light mode only: in dark mode the burgundy/gold evening palette
-      // must win over the admin winter accent colour.
-      accentStyle.textContent = `html[data-winter="true"]:not(.dark) {\n  --primary: ${accent} !important;\n  --ring: ${accent} !important;\n  --accent: ${accent} !important;\n  --sidebar-primary: ${accent} !important;\n  --sidebar-ring: ${accent} !important;\n}`
+      // Both modes: winter wins over the evening palette when enabled,
+      // so the admin winter accent colour applies light and dark.
+      accentStyle.textContent = `html[data-winter="true"] {\n  --primary: ${accent} !important;\n  --ring: ${accent} !important;\n  --sidebar-primary: ${accent} !important;\n  --sidebar-ring: ${accent} !important;\n}`
     } else if (accentStyle) {
       accentStyle.remove()
     }
