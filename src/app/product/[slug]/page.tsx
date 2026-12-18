@@ -109,6 +109,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: url },
     openGraph: {
       type: "website",
+      siteName: "ASTAR | أبو أنس",
+      locale: "ar_EG",
       title,
       description,
       url,
