@@ -123,21 +123,39 @@ export function productSeoTitle(name: string, categoryNameAr?: string | null): s
   return categoryNameAr ? `${name} - ${categoryNameAr} | ${SEO_BRAND}` : `${name} | ${SEO_BRAND}`;
 }
 
+/** Truncate at a word boundary so snippets never end mid-word. */
+function truncateAtWord(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
 export function productSeoDescription(opts: {
   name: string;
   price: number;
   categoryNameAr?: string | null;
   description?: string | null;
 }): string {
-  const category = opts.categoryNameAr ? ` من تصنيف ${opts.categoryNameAr}` : "";
-  const lead = `${opts.name}${category} بسعر ${formatPriceEgp(opts.price)} من ${SEO_BRAND}. ${ORDERING_FACTS}`;
+  // Short lead + short ordering tail, so the real product description
+  // excerpt actually fits the ~160-char snippet instead of being crowded
+  // out by generic shop copy (the old builder truncated mid-word and never
+  // included any of the product's own description).
+  const lead = `${opts.name} بسعر ${formatPriceEgp(opts.price)}.`;
+  const tail = "الدفع عند الاستلام، وتوصيل الإسكندرية 50 جنيهًا.";
   const raw = (opts.description || "").replace(/\s+/g, " ").trim();
-  if (!raw) return lead.length <= 160 ? lead : `${lead.slice(0, 159).trimEnd()}…`;
-  // Keep price + ordering facts (what shoppers search for) and fit as much of
-  // the real product description as the snippet allows.
-  const room = 160 - lead.length - 1;
-  if (room < 25) return lead.length <= 160 ? lead : `${lead.slice(0, 159).trimEnd()}…`;
-  const snippet = raw.length <= room ? raw : `${raw.slice(0, room - 1).trimEnd()}…`;
-  return `${lead} ${snippet}`;
+  const room = 160 - lead.length - tail.length - 2;
+  if (!raw || room < 30) return truncateAtWord(`${lead} ${tail}`, 160);
+  // Prefer whole sentences from the real description; fall back to a
+  // word-boundary excerpt when the first sentence alone is too long.
+  const sentences = raw.split(/(?<=[.!؟])\s+/).filter(Boolean);
+  let excerpt = "";
+  for (const sentence of sentences) {
+    const next = excerpt ? `${excerpt} ${sentence}` : sentence;
+    if (next.length > room) break;
+    excerpt = next;
+  }
+  if (!excerpt) excerpt = truncateAtWord(sentences[0] || raw, room);
+  return `${lead} ${excerpt} ${tail}`;
 }
 
