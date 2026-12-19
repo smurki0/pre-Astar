@@ -86,7 +86,7 @@ const baseMetadata: Metadata = {
 };
 
 // Mohammed (2026-12-19): the gold star (public/favicon.svg) is the ONLY
-// site favicon everywhere; ?v=star2 cache-busts the previous wreath icon.
+// site favicon everywhere; ?v=star3 cache-busts the previous wreath icon.
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +115,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const keywords = pick(s.seo_keywords)
     ? s.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean)
     : (baseMetadata.keywords as string[]);
-  const ogImage = pick(s.og_image) || pick(s.twitter_image) || "/icon-512.png?v=star2";
+  const ogImage = pick(s.og_image) || pick(s.twitter_image) || "/icon-512.png?v=star3";
   const canonicalSetting = pick(s.canonical_url);
   // Never publish a localhost canonical: it makes Google drop every page.
   const canonical =
@@ -166,11 +166,11 @@ export async function generateMetadata(): Promise<Metadata> {
       // Google favicon crawl of /favicon.ico) shows ASTAR — never a
       // default framework/host icon.
       icon: [
-        { url: "/favicon.svg?v=star2", type: "image/svg+xml" },
-        { url: "/favicon.ico?v=star2", sizes: "16x16 32x32 48x48" },
+        { url: "/favicon.svg?v=star3", type: "image/svg+xml" },
+        { url: "/favicon.ico?v=star3", sizes: "16x16 32x32 48x48" },
       ],
-      shortcut: "/favicon.ico?v=star2",
-      apple: [{ url: "/apple-touch-icon.png?v=star2", sizes: "180x180", type: "image/png" }],
+      shortcut: "/favicon.ico?v=star3",
+      apple: [{ url: "/apple-touch-icon.png?v=star3", sizes: "180x180", type: "image/png" }],
     },
   };
 }

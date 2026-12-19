@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 
 // Default favicon shipped with the app. Used when no favicon is set in admin.
-const DEFAULT_FAVICON = '/favicon.svg?v=star2'
+const DEFAULT_FAVICON = '/favicon.svg?v=star3'
 
 function mimeFromUrl(url: string): string {
   const clean = url.split('?')[0].toLowerCase()
