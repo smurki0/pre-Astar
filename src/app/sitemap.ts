@@ -19,22 +19,32 @@ export const revalidate = 3600
 // Search Console reported "Parsing error". Escape it here.
 const xmlLoc = (url: string) => url.replace(/&/g, '&amp;')
 
+/**
+ * Date of the last MATERIAL site-wide content change (brand/identity,
+ * homepage/shop/category copy, product meta descriptions, policies...).
+ * Bump this whenever such a change ships so sitemap lastmod stays honest:
+ * a fixed real date, never a regenerating "now" (which teaches Google to
+ * ignore lastmod) and never a future date.
+ * 2026-12-19: favicon/identity fix, brand/services section, winter theme,
+ * per-product meta descriptions.
+ */
+const SITE_CONTENT_UPDATED = new Date('2026-12-19T00:00:00.000Z')
+
+const maxDate = (a: Date, b: Date) => (a.getTime() >= b.getTime() ? a : b)
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await getSiteOrigin()
 
-  // No lastModified for static views: a regenerating "now" on every fetch
-  // teaches Google to ignore our lastmod entirely. Product/category entries
-  // below carry their real updatedAt.
   const entries: MetadataRoute.Sitemap = [
-    { url: xmlLoc(buildStoreUrl(origin)), changeFrequency: 'daily', priority: 1.0 },
-    { url: xmlLoc(buildStoreUrl(origin, 'shop')), changeFrequency: 'daily', priority: 0.9 },
-    { url: xmlLoc(buildStoreUrl(origin, 'categories')), changeFrequency: 'weekly', priority: 0.8 },
-    { url: xmlLoc(buildStoreUrl(origin, 'about')), changeFrequency: 'monthly', priority: 0.5 },
-    { url: xmlLoc(buildStoreUrl(origin, 'contact')), changeFrequency: 'monthly', priority: 0.5 },
-    { url: xmlLoc(buildStoreUrl(origin, 'shipping')), changeFrequency: 'monthly', priority: 0.4 },
-    { url: xmlLoc(buildStoreUrl(origin, 'returns')), changeFrequency: 'monthly', priority: 0.4 },
-    { url: xmlLoc(buildStoreUrl(origin, 'privacy')), changeFrequency: 'yearly', priority: 0.3 },
-    { url: xmlLoc(buildStoreUrl(origin, 'terms')), changeFrequency: 'yearly', priority: 0.3 },
+    { url: xmlLoc(buildStoreUrl(origin)), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'daily', priority: 1.0 },
+    { url: xmlLoc(buildStoreUrl(origin, 'shop')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'daily', priority: 0.9 },
+    { url: xmlLoc(buildStoreUrl(origin, 'categories')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'weekly', priority: 0.8 },
+    { url: xmlLoc(buildStoreUrl(origin, 'about')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'monthly', priority: 0.5 },
+    { url: xmlLoc(buildStoreUrl(origin, 'contact')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'monthly', priority: 0.5 },
+    { url: xmlLoc(buildStoreUrl(origin, 'shipping')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'monthly', priority: 0.4 },
+    { url: xmlLoc(buildStoreUrl(origin, 'returns')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'monthly', priority: 0.4 },
+    { url: xmlLoc(buildStoreUrl(origin, 'privacy')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'yearly', priority: 0.3 },
+    { url: xmlLoc(buildStoreUrl(origin, 'terms')), lastModified: SITE_CONTENT_UPDATED, changeFrequency: 'yearly', priority: 0.3 },
   ]
 
   try {
@@ -59,7 +69,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({
         // Real server-rendered product pages with slug in the path.
         url: xmlLoc(`${origin}/product/${p.slug}`),
-        lastModified: p.updatedAt,
+        // Meta descriptions changed site-wide on SITE_CONTENT_UPDATED, so a
+        // product row older than that still changed on that date.
+        lastModified: maxDate(p.updatedAt, SITE_CONTENT_UPDATED),
         changeFrequency: 'weekly',
         priority: 0.9,
       })
@@ -67,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const c of categories) {
       entries.push({
         url: xmlLoc(buildStoreUrl(origin, 'shop', { category: c.slug.toLowerCase() })),
-        lastModified: c.updatedAt,
+        lastModified: maxDate(c.updatedAt, SITE_CONTENT_UPDATED),
         changeFrequency: 'weekly',
         priority: 0.8,
       })
