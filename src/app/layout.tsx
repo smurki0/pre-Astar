@@ -85,33 +85,13 @@ const baseMetadata: Metadata = {
   classification: "E-Commerce - Modest Fashion",
 };
 
-// The favicon is managed from Admin > Settings and stored in the `site_favicon`
-// setting. Read it on the server so the <link rel="icon"> that Next.js renders
-// into <head> already points at the admin's favicon on first paint of EVERY
-// page (fixes "old favicon still shows after refresh"). The `?v=` token is the
-// setting's updatedAt timestamp: it changes ONLY when the favicon changes, so
-// the browser reloads the icon immediately after a save yet keeps caching it the
-// rest of the time (professional cache-busting, no perf hit).
-const DEFAULT_FAVICON = "/favicon.svg";
+// Mohammed (2026-12-19): the gold star (public/favicon.svg) is the ONLY
+// site favicon everywhere; ?v=star1 cache-busts the previous wreath icon.
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  let favicon = DEFAULT_FAVICON;
-  let version = "";
-
-  try {
-    const row = await db.setting.findUnique({ where: { key: "site_favicon" } });
-    if (row?.value?.trim()) {
-      favicon = row.value.trim();
-      version = String(row.updatedAt.getTime());
-    }
-  } catch {
-    // DB unavailable (e.g. build time) -> fall back to the bundled default.
-  }
-
-  const href =
-    favicon.includes("?") || !version ? favicon : `${favicon}?v=${version}`;
+  // Ignore any older admin-uploaded site_favicon value in the DB.
 
   // Pull the admin-managed SEO settings and the real site origin so everything
   // the admin edits in Settings -> SEO actually reaches crawlers/social cards.
@@ -135,7 +115,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const keywords = pick(s.seo_keywords)
     ? s.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean)
     : (baseMetadata.keywords as string[]);
-  const ogImage = pick(s.og_image) || pick(s.twitter_image) || pick(s.business_logo);
+  const ogImage = pick(s.og_image) || pick(s.twitter_image) || "/icon-512.png?v=star1";
   const canonicalSetting = pick(s.canonical_url);
   // Never publish a localhost canonical: it makes Google drop every page.
   const canonical =
@@ -186,12 +166,11 @@ export async function generateMetadata(): Promise<Metadata> {
       // Google favicon crawl of /favicon.ico) shows ASTAR — never a
       // default framework/host icon.
       icon: [
-        { url: href },
-        { url: "/favicon.svg", type: "image/svg+xml" },
-        { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+        { url: "/favicon.svg?v=star1", type: "image/svg+xml" },
+        { url: "/favicon.ico?v=star1", sizes: "16x16 32x32 48x48" },
       ],
-      shortcut: "/favicon.ico",
-      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+      shortcut: "/favicon.ico?v=star1",
+      apple: [{ url: "/apple-touch-icon.png?v=star1", sizes: "180x180", type: "image/png" }],
     },
   };
 }

@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 
 // Default favicon shipped with the app. Used when no favicon is set in admin.
-const DEFAULT_FAVICON = '/favicon.svg'
+const DEFAULT_FAVICON = '/favicon.svg?v=star1'
 
 function mimeFromUrl(url: string): string {
   const clean = url.split('?')[0].toLowerCase()
@@ -24,7 +24,9 @@ function mimeFromUrl(url: string): string {
  */
 export function FaviconManager() {
   const { settings } = useSiteSettings()
-  const favicon = settings.site_favicon?.trim() || DEFAULT_FAVICON
+  // Gold star only (Mohammed 2026-12-19): ignore older admin favicon values.
+  void settings
+  const favicon = DEFAULT_FAVICON
 
   React.useEffect(() => {
     if (typeof document === 'undefined') return

@@ -158,7 +158,7 @@ export async function GET() {
     const result: Record<string, string> = {};
     Object.entries(defaultSettings).forEach(([key, config]) => {
       if (/secret|password|api_key|_key$|token/i.test(key)) return;
-      result[key] = settingsMap[key] ?? config.value;
+      result[key] = key === 'site_favicon' ? '/favicon.svg?v=star1' : (settingsMap[key] ?? config.value);
     });
     
     return NextResponse.json({ settings: result });
