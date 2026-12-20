@@ -386,7 +386,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
             {/* Same corrected trust wording as ProductDetails (?view=product) */}
             <div className="space-y-2 rounded-xl bg-secondary/50 p-4 text-sm">
               <p className="flex items-center gap-2"><Truck className="h-4 w-4" /> توصيل الإسكندرية 50 ج.م، وشحن المحافظات عند تأكيد الطلب</p>
-              <p className="flex items-center gap-2"><RotateCcw className="h-4 w-4" /> استبدال المقاس: تواصلي معنا واتساب بعد الاستلام</p>
+              <p className="flex items-center gap-2"><RotateCcw className="h-4 w-4" /> إرجاع واستبدال خلال 14 يومًا من الشراء: تواصلي معنا واتساب</p>
               <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> الدفع عند الاستلام، من غير دفع مقدم</p>
             </div>
 

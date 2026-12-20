@@ -7,13 +7,13 @@
 export const DEFAULT_ANNOUNCEMENT_MESSAGES_AR = [
   'الدفع عند الاستلام | التوصيل داخل الإسكندرية 50 جنيه، وشحن المحافظات يُحدد عند تأكيد الطلب',
   'اطلبي واتساب بسرعة من صفحة المنتج',
-  'استبدال المقاس متاح عبر واتساب',
+  'إرجاع واستبدال خلال 14 يومًا من تاريخ الشراء عبر واتساب',
 ]
 
 export const DEFAULT_ANNOUNCEMENT_MESSAGES_EN = [
   'Cash on delivery | Alexandria delivery EGP 50, other governorates quoted on order confirmation',
   'Order quickly on WhatsApp from the product page',
-  'Size exchange available via WhatsApp',
+  'Returns & exchanges within 14 days of purchase via WhatsApp',
 ]
 
 export const DEFAULT_ANNOUNCEMENT_INTERVAL_SECONDS = '4'
@@ -94,7 +94,13 @@ export function resolveAnnouncementMessages(
   legacyText: string | undefined | null,
   defaults: string[],
 ): string[] {
-  const messages = parseStringList(messagesValue)
+  const messages = parseStringList(messagesValue).map((message) =>
+    message === 'استبدال المقاس متاح عبر واتساب'
+      ? 'إرجاع واستبدال خلال 14 يومًا من تاريخ الشراء عبر واتساب'
+      : message === 'Size exchange available via WhatsApp'
+        ? 'Returns & exchanges within 14 days of purchase via WhatsApp'
+        : message,
+  )
   if (messages.length > 0) return messages
   const legacy = (legacyText || '').trim()
   if (legacy) return [legacy]

@@ -390,7 +390,7 @@ export function ProductDetails({
 
   const features = [
     { icon: Truck, title: 'توصيل الإسكندرية 50 ج.م', desc: 'وشحن المحافظات عند تأكيد الطلب' },
-    { icon: RotateCcw, title: 'استبدال المقاس', desc: 'تواصلي معنا واتساب بعد الاستلام' },
+    { icon: RotateCcw, title: 'إرجاع واستبدال خلال 14 يومًا', desc: 'من تاريخ الشراء عبر واتساب' },
     { icon: ShieldCheck, title: 'الدفع عند الاستلام', desc: 'من غير دفع مقدم' },
   ]
 

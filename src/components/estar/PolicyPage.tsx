@@ -52,15 +52,27 @@ const POLICIES: Record<PolicyKind, PolicyContent> = {
     titleEn: 'Exchange & Returns Policy',
     sections: [
       {
-        headingAr: 'لو المقاس مش مناسب',
-        headingEn: 'If the size is not right',
+        headingAr: 'مدة الإرجاع والاستبدال',
+        headingEn: 'Return & exchange window',
         bodyAr: [
-          'تواصلي معنا على واتساب في أقرب وقت بعد الاستلام، وهنوضح لكِ إمكانية الاستبدال حسب حالة القطعة وتوفر المقاس البديل.',
-          'يُفضّل أن تكون القطعة بحالتها الأصلية ولم تُستخدم، مع الاحتفاظ بتغليفها.',
+          'يمكنكِ طلب إرجاع أو استبدال المنتج خلال 14 يومًا من تاريخ الشراء.',
+          'تواصلي معنا على واتساب لطلب الإرجاع أو الاستبدال، وهنوضح لكِ الخطوات وإمكانية الاستبدال حسب توفر المقاس أو اللون البديل.',
         ],
         bodyEn: [
-          'Message us on WhatsApp as soon as possible after delivery and we will explain the exchange options based on the item condition and alternative size availability.',
-          'The item should be in its original, unused condition with its packaging.',
+          'You may request a return or exchange within 14 days from the purchase date.',
+          'Message us on WhatsApp to request a return or exchange, and we will explain the steps and exchange options based on alternative size or colour availability.',
+        ],
+      },
+      {
+        headingAr: 'حالة المنتج',
+        headingEn: 'Item condition',
+        bodyAr: [
+          'يجب أن يكون المنتج في حالته الأصلية، غير مستخدم، ومعه التيكت والتغليف الأصلي إن وجد.',
+          'يتم فحص المنتج عند وصوله إلينا، ويتم ترتيب الاستبدال أو رد القيمة بعد التأكد من حالته.',
+        ],
+        bodyEn: [
+          'The item must be in its original, unused condition, with its tags and original packaging where applicable.',
+          'The item is inspected when it reaches us, and the exchange or refund is arranged after its condition is confirmed.',
         ],
       },
       {
@@ -72,8 +84,8 @@ const POLICIES: Record<PolicyKind, PolicyContent> = {
       {
         headingAr: 'ملحوظة',
         headingEn: 'Please note',
-        bodyAr: ['تفاصيل مدة الاستبدال ومن يتحمل تكلفة الشحن في كل حالة يتم تأكيدها معكِ عند التواصل، قبل إرسال أي قطعة.'],
-        bodyEn: ['The exchange window and who covers shipping in each case are confirmed with you when you contact us, before anything is sent back.'],
+        bodyAr: ['تفاصيل الشحن ومن يتحمل تكلفته في كل حالة يتم تأكيدها معكِ عند التواصل، قبل إرسال أي قطعة.'],
+        bodyEn: ['Shipping details and who covers the cost in each case are confirmed with you when you contact us, before anything is sent back.'],
       },
     ],
   },

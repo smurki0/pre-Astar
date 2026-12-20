@@ -310,7 +310,7 @@ export async function generateMetadata({
   };
   const policyDescriptions: Record<string, string> = {
     shipping: `سياسة الشحن والتوصيل في ${brand}: التوصيل داخل الإسكندرية 50 جنيهًا، وشحن باقي المحافظات يُحدد عند تأكيد الطلب، والدفع عند الاستلام.`,
-    returns: `سياسة الاستبدال والاسترجاع في ${brand} لطلبات العبايات وملابس المحجبات، والدفع عند الاستلام.`,
+    returns: `سياسة الاستبدال والاسترجاع في ${brand}: إرجاع واستبدال خلال 14 يومًا من تاريخ الشراء بحالة المنتج الأصلية، والدفع عند الاستلام.`,
     privacy: `سياسة الخصوصية في متجر ${brand} وكيفية التعامل مع بيانات العملاء والطلبات.`,
     terms: `الشروط والأحكام الخاصة بالطلب من متجر ${brand} للعبايات وملابس المحجبات في الإسكندرية.`,
   };
@@ -453,7 +453,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         hasMerchantReturnPolicy: {
           "@type": "MerchantReturnPolicy",
           applicableCountry: "EG",
-          returnPolicyCategory: "https://schema.org/MerchantReturnUnspecified",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 14,
         },
       },
     });

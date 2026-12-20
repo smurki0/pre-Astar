@@ -46,10 +46,10 @@ export const AUTH_BENEFITS: AuthBenefit[] = [
   },
   {
     icon: RefreshCcw,
-    titleAr: 'استبدال المقاس',
-    descAr: 'بسهولة عبر واتساب',
-    titleEn: 'Size exchange',
-    descEn: 'Easily via WhatsApp',
+    titleAr: 'إرجاع واستبدال خلال 14 يومًا',
+    descAr: 'من تاريخ الشراء عبر واتساب',
+    titleEn: '14-day returns & exchanges',
+    descEn: 'From purchase date via WhatsApp',
   },
 ]
 

@@ -71,8 +71,8 @@ const faqItems = [
   {
     questionEn: 'What is your return policy?',
     questionAr: 'ما هي سياسة الإرجاع؟',
-    answerEn: 'If the size is not right, or you receive a wrong or defective item, message us on WhatsApp as soon as possible after delivery. We will explain the exchange options based on the item condition and availability, and confirm any shipping cost before anything is sent back.',
-    answerAr: 'لو المقاس مش مناسب أو وصلكِ منتج غلط أو فيه عيب، كلمينا واتساب في أقرب وقت بعد الاستلام. هنوضح لكِ إمكانية الاستبدال حسب حالة القطعة وتوفر البديل، ونؤكد أي تكلفة شحن قبل إرسال أي قطعة.',
+    answerEn: 'You may request a return or exchange within 14 days from the purchase date, as long as the item is in its original, unused condition with its tags and packaging where applicable. Message us on WhatsApp to arrange it; the exchange or refund is arranged after inspection, and any shipping cost is confirmed before anything is sent back.',
+    answerAr: 'يمكنكِ طلب الإرجاع أو الاستبدال خلال 14 يومًا من تاريخ الشراء، بشرط أن يكون المنتج في حالته الأصلية غير مستخدم ومعه التيكت والتغليف إن وجد. كلمينا واتساب للترتيب، ويتم الاستبدال أو رد القيمة بعد فحص المنتج، ونؤكد أي تكلفة شحن قبل إرسال أي قطعة.',
   },
   {
     questionEn: 'How do I track my order?',

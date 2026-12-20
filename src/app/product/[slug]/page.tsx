@@ -201,7 +201,8 @@ export default async function ProductPage({ params }: Props) {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "EG",
         returnPolicyCategory:
-          "https://schema.org/MerchantReturnUnspecified",
+          "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 14,
       },
     },
   };
