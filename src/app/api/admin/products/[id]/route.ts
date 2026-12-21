@@ -131,9 +131,23 @@ export async function PUT(
         const existingById = new Map(existingProduct.variants.map((v) => [v.id, v]));
         const existingBySku = new Map(existingProduct.variants.map((v) => [v.sku.toUpperCase(), v]));
         const keptIds = new Set<string>();
-        for (const row of variantRows) {
+        // Phase 1: park matched variants on temporary SKUs so a payload that
+        // swaps SKUs between existing variants (e.g. colour order changed in
+        // the form) cannot hit the unique sku constraint mid-transaction.
+        const matches = variantRows.map((row) => (row.id && existingById.get(row.id)) || existingBySku.get(row.sku) || null);
+        for (const [i, match] of matches.entries()) {
+          if (match && match.sku !== variantRows[i].sku) {
+            await tx.productVariant.update({ where: { id: match.id }, data: { sku: `__tmp__${match.id}` } });
+          }
+        }
+        const removedEarly = existingProduct.variants.filter((v) => !matches.some((m) => m?.id === v.id));
+        if (removedEarly.length > 0) {
+          await tx.cartItem.deleteMany({ where: { variantId: { in: removedEarly.map((v) => v.id) } } });
+          await tx.productVariant.deleteMany({ where: { id: { in: removedEarly.map((v) => v.id) } } });
+        }
+        for (const [i, row] of variantRows.entries()) {
           const { id: rowId, ...data } = row;
-          const match = (rowId && existingById.get(rowId)) || existingBySku.get(row.sku);
+          const match = matches[i];
           if (match) {
             keptIds.add(match.id);
             await tx.productVariant.update({ where: { id: match.id }, data });

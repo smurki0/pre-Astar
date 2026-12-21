@@ -220,7 +220,7 @@ export function AdminProducts() {
     // Quantity per colour x size cell, key `${color}|${size}` ('' = none).
     stock: {} as Record<string, number>,
     // Preserved variant identity/price/availability per cell.
-    variantMeta: {} as Record<string, { id?: string; price?: number | null; available?: boolean }>,
+    variantMeta: {} as Record<string, { id?: string; sku?: string; price?: number | null; available?: boolean }>,
     expectedUpdatedAt: '',
   })
 
@@ -618,7 +618,7 @@ export function AdminProducts() {
     const uniqueColors = new Map<string, { id: string; name: string; hex: string; images: { url: string; alt?: string }[] }>()
     const uniqueSizes = new Map<string, { name: string; quantity: number; available: boolean }>()
     const stock: Record<string, number> = {}
-    const variantMeta: Record<string, { id?: string; price?: number | null; available?: boolean }> = {}
+    const variantMeta: Record<string, { id?: string; sku?: string; price?: number | null; available?: boolean }> = {}
     product.variants?.forEach(variant => {
       if (variant.color && !uniqueColors.has(variant.color)) {
         uniqueColors.set(variant.color, { id: `color-${uniqueColors.size}-${variant.color}`, name: variant.color, hex: getProductColorHex(variant), images: [] })
@@ -628,7 +628,7 @@ export function AdminProducts() {
       }
       const key = `${variant.color ?? ''}|${variant.size ?? ''}`
       stock[key] = variant.quantity || 0
-      variantMeta[key] = { id: variant.id, price: variant.price ?? null, available: variant.available !== false }
+      variantMeta[key] = { id: variant.id, sku: variant.sku, price: variant.price ?? null, available: variant.available !== false }
       if (variant.size) {
         const size = uniqueSizes.get(variant.size)!
         size.quantity += variant.quantity || 0
@@ -859,7 +859,7 @@ export function AdminProducts() {
             variants.push({
               id: meta.id,
               name: `${color.name} - ${size.name}`,
-              sku: `${formData.sku.trim().toUpperCase()}-C${colorIndex + 1}-${size.name}`,
+              sku: meta.sku || `${formData.sku.trim().toUpperCase()}-C${colorIndex + 1}-${size.name}`,
               color: color.name, colorHex: color.hex, size: size.name,
               quantity: cellQty(color.name, size.name, 0),
               price: meta.price ?? null,
@@ -872,7 +872,7 @@ export function AdminProducts() {
           const meta = cellMeta(color.name, '')
           variants.push({
             id: meta.id, name: color.name,
-            sku: `${formData.sku.trim().toUpperCase()}-C${colorIndex + 1}`,
+            sku: meta.sku || `${formData.sku.trim().toUpperCase()}-C${colorIndex + 1}`,
             color: color.name, colorHex: color.hex,
             quantity: cellQty(color.name, '', 0),
             price: meta.price ?? null, available: meta.available ?? true,
@@ -883,7 +883,7 @@ export function AdminProducts() {
           const meta = cellMeta('', size.name)
           variants.push({
             id: meta.id, name: size.name,
-            sku: `${formData.sku.trim().toUpperCase()}-${size.name}`,
+            sku: meta.sku || `${formData.sku.trim().toUpperCase()}-${size.name}`,
             size: size.name,
             quantity: cellQty('', size.name, size.quantity),
             price: meta.price ?? null,
