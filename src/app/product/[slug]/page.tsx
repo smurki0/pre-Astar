@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSiteOrigin, getSeoSettings } from "@/lib/seo";
-import { productSeoTitle, productSeoDescription } from "@/lib/seo-content";
+import { productSeoTitle, productSeoDescription, productKeywords } from "@/lib/seo-content";
 import { ProductDetail } from "@/components/estar/ProductDetail";
 
 /**
@@ -106,6 +106,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    keywords: productKeywords(name, product.slug),
     alternates: { canonical: url },
     openGraph: {
       type: "website",

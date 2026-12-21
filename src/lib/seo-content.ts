@@ -159,3 +159,17 @@ export function productSeoDescription(opts: {
   return `${lead} ${excerpt} ${tail}`;
 }
 
+
+/** Search terms buyers actually use, per product type; generic across colours. */
+export function productKeywords(name: string, slug?: string | null): string[] {
+  const base = [name, "ملابس محجبات", "ملابس محتشمة", "الإسكندرية", "الدفع عند الاستلام", "استار أبو أنس", "أبو أنس لملابس المحجبات"];
+  const hay = `${name} ${slug || ""}`.toLowerCase();
+  if (hay.includes("بالطو") || hay.includes("coat") || hay.includes("كوت")) {
+    return ["بالطو شتوي طويل", "بالطو شتوي للمحجبات", "كوت طويل محجبات", "جاكيت شتوي طويل للمحجبات", "بالطو حريمي طويل", "ملابس محجبات شتوية", "بالطو بكابيشو", ...base];
+  }
+  if (hay.includes("عباي") || hay.includes("abaya")) return ["عبايات محتشمة", "عباية للمحجبات", ...base];
+  if (hay.includes("إدناء") || hay.includes("ednaa")) return ["إدناء محتشم", "إدناء طبقتين", ...base];
+  if (hay.includes("نقاب") || hay.includes("niqab")) return ["نقاب محتشم", "نقاب أسود", ...base];
+  if (hay.includes("فستان") || hay.includes("dress")) return ["فساتين محتشمة", "فستان محجبات", ...base];
+  return base;
+}
