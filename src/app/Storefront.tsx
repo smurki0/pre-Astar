@@ -3,6 +3,8 @@
 import * as React from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Header } from '@/components/estar/Header'
+import { useLanguage } from '@/lib/i18n'
+import { productNames } from '@/lib/product-name'
 import { Footer } from '@/components/estar/Footer'
 import { HeroSection } from '@/components/estar/HeroSection'
 import { FeaturedProducts } from '@/components/estar/FeaturedProducts'
@@ -584,6 +586,7 @@ function ProductPage({ productId, navigateTo }: { productId: string; navigateTo:
 
 // Cart Page Component
 function CartPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record<string, string>) => void }) {
+  const { language } = useLanguage()
   const { items, removeItem, updateQuantity, getTotal, clearCart } = useCartStore()
 
   if (items.length === 0) {
@@ -641,8 +644,8 @@ function CartPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
                     )}
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-medium text-foreground">{item.product.nameAr}</h3>
-                    <p className="text-sm text-muted-foreground">{item.product.nameEn}</p>
+                    <h3 className="font-medium text-foreground">{productNames(item.product, language).primary}</h3>
+                    {productNames(item.product, language).secondary && <p className="text-sm text-muted-foreground" dir={language === 'ar' ? 'ltr' : 'rtl'}>{productNames(item.product, language).secondary}</p>}
                     {item.variantId && (
                       <p className="text-sm text-muted-foreground mt-1">
                         المقاس: {item.product.variants.find(v => v.id === item.variantId)?.size || '-'}
@@ -786,6 +789,7 @@ function CheckoutPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Re
 
 // Wishlist Page Component
 function WishlistPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record<string, string>) => void }) {
+  const { language } = useLanguage()
   const { items, removeItem } = useWishlistStore()
 
   if (items.length === 0) {
@@ -853,9 +857,9 @@ function WishlistPage({ navigateTo }: { navigateTo: (view: ViewType, params?: Re
               </div>
               <div className="p-4">
                 <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2">
-                  {item.product.nameAr}
+                  {productNames(item.product, language).primary}
                 </h3>
-                <p className="text-xs text-muted-foreground mb-2">{item.product.nameEn}</p>
+                {productNames(item.product, language).secondary && <p className="text-xs text-muted-foreground mb-2" dir={language === 'ar' ? 'ltr' : 'rtl'}>{productNames(item.product, language).secondary}</p>}
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-primary">
                     {item.product.price.toLocaleString()} ج.م

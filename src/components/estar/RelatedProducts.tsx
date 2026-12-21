@@ -14,6 +14,8 @@ import { useRouter } from 'next/navigation'
 import { csrfFetch } from '@/lib/csrf-fetch'
 import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta'
 import { SmartImage } from './SmartImage'
+import { useLanguage } from '@/lib/i18n'
+import { productNames } from '@/lib/product-name'
 
 interface RelatedProductsProps {
   categoryId?: string
@@ -49,6 +51,8 @@ function ProductCardSimple({
   isInWishlist?: boolean
   wishlistEnabled?: boolean
 }) {
+  const { language } = useLanguage()
+  const names = productNames(product, language)
   const discount = product.comparePrice 
     ? Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100)
     : 0
@@ -131,13 +135,13 @@ function ProductCardSimple({
       <CardContent className="p-3 sm:p-4">
         <h3 className="font-medium text-foreground text-sm mb-1 line-clamp-2 min-h-[2.5rem]">
           <a href={`/product/${product.slug}`} onClick={(e) => e.stopPropagation()} className="hover:text-primary">
-            {product.nameAr}
+            {names.primary}
           </a>
         </h3>
-        <p className="text-xs text-muted-foreground mb-2 line-clamp-1">{product.nameEn}</p>
+        {names.secondary && <p className="text-xs text-muted-foreground mb-2 line-clamp-1" dir={language === 'ar' ? 'ltr' : 'rtl'}>{names.secondary}</p>}
 
         {product.category && (
-          <p className="text-xs text-primary mb-2">{product.category.nameAr}</p>
+          <p className="text-xs text-primary mb-2">{language === 'ar' ? product.category.nameAr || product.category.nameEn : product.category.nameEn || product.category.nameAr}</p>
         )}
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

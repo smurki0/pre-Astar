@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { SmartImage } from './SmartImage'
+import { useLanguage } from '@/lib/i18n'
+import { productNames } from '@/lib/product-name'
 import Script from 'next/script'
 import {
   Heart,
@@ -70,6 +72,7 @@ export function ProductDetails({
   className,
 }: ProductDetailsProps) {
   const router = useRouter()
+  const { language } = useLanguage()
 
   const [product, setProduct] = useState<ProductData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -283,6 +286,7 @@ export function ProductDetails({
   }
 
   // Calculate average rating
+  const names = productNames(product ?? {}, language)
   const avgRating = product?.reviews && product.reviews.length > 0
     ? product.reviews.reduce((acc, r) => acc + r.rating, 0) / product.reviews.length
     : 0
@@ -605,9 +609,9 @@ export function ProductDetails({
 
           {/* Name */}
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-2 break-words">
-            {product.nameAr}
+            {names.primary}
           </h1>
-          <p className="text-muted-foreground mb-4">{product.nameEn}</p>
+          {names.secondary && <p className="text-muted-foreground mb-4" dir={language === 'ar' ? 'ltr' : 'rtl'}>{names.secondary}</p>}
 
           {/* Rating */}
           {avgRating > 0 && (

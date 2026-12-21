@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { SmartImage } from './SmartImage'
+import { useLanguage } from '@/lib/i18n'
+import { productNames } from '@/lib/product-name'
 import Link from 'next/link'
 import { Check, ChevronLeft, Heart, MessageCircle, Minus, Plus, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -59,6 +61,8 @@ interface ProductDetailProps {
  */
 export function ProductDetail({ product }: ProductDetailProps) {
   const { settings } = useSiteSettings()
+  const { language } = useLanguage()
+  const names = productNames(product, language)
   const { user } = useSession()
   const reviewsEnabled = settings.enable_reviews !== 'false'
   const wishlistEnabled = settings.enable_wishlist !== 'false'
@@ -191,7 +195,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
             </>
           )}
           <ChevronLeft className="h-3 w-3" />
-          <span className="text-foreground">{product.nameAr}</span>
+          <span className="text-foreground">{names.primary}</span>
         </nav>
 
         <div className="grid gap-8 lg:grid-cols-2">
@@ -233,8 +237,8 @@ export function ProductDetail({ product }: ProductDetailProps) {
 
           {/* Info */}
           <div>
-            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{product.nameAr}</h1>
-            <p className="mt-1 text-muted-foreground">{product.nameEn}</p>
+            <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{names.primary}</h1>
+            {names.secondary && <p className="mt-1 text-muted-foreground" dir={language === 'ar' ? 'ltr' : 'rtl'}>{names.secondary}</p>}
 
             <div className="relative z-10 mt-4 flex flex-wrap items-center gap-3">
               <span className="text-2xl font-bold text-primary">

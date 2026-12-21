@@ -9,6 +9,8 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { useCompareStore, type Product } from '@/store'
 import { cn } from '@/lib/utils'
 import { getProductColorHex } from '@/lib/colors'
+import { useLanguage } from '@/lib/i18n'
+import { productNames } from '@/lib/product-name'
 
 interface CompareModalProps {
   open: boolean
@@ -16,6 +18,7 @@ interface CompareModalProps {
 }
 
 export function CompareModal({ open, onOpenChange }: CompareModalProps) {
+  const { language } = useLanguage()
   const { items, removeItem, clearCompare } = useCompareStore()
 
   // Get unique colors from variants
@@ -154,8 +157,8 @@ export function CompareModal({ open, onOpenChange }: CompareModalProps) {
                   <td className="p-3 bg-muted/50 font-medium sticky left-0 z-10">اسم المنتج</td>
                   {items.map((item) => (
                     <td key={item.productId} className="p-3 text-center">
-                      <p className="font-medium text-foreground">{item.product.nameAr}</p>
-                      <p className="text-sm text-muted-foreground">{item.product.nameEn}</p>
+                      <p className="font-medium text-foreground">{productNames(item.product, language).primary}</p>
+                      {productNames(item.product, language).secondary && <p className="text-sm text-muted-foreground" dir={language === 'ar' ? 'ltr' : 'rtl'}>{productNames(item.product, language).secondary}</p>}
                     </td>
                   ))}
                 </tr>

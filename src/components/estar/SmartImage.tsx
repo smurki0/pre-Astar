@@ -37,7 +37,7 @@ function normaliseSrc(src: ImageProps['src']): ImageProps['src'] {
 }
 
 export interface SmartImageProps
-  extends Omit<ImageProps, 'placeholder' | 'blurDataURL' | 'onLoad'> {
+  extends Omit<ImageProps, 'placeholder' | 'blurDataURL'> {
   /**
    * Fade in on load (default). Turn off when the caller drives opacity
    * itself, e.g. the hover-swap second image on a product card.
@@ -55,6 +55,7 @@ export function SmartImage({
   alt,
   fill,
   onError,
+  onLoad,
   ...props
 }: SmartImageProps) {
   const normalisedSrc = normaliseSrc(src)
@@ -81,8 +82,9 @@ export function SmartImage({
           setLoadedSrc((prev) => (prev === srcKey ? prev : srcKey))
         }
       }}
-      onLoad={() => {
+      onLoad={(event) => {
         if (srcKey) setLoadedSrc(srcKey)
+        onLoad?.(event)
       }}
       onError={(event) => {
         if (srcKey) { setLoadedSrc(srcKey); setFailedSrc(srcKey) }

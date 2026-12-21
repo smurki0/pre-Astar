@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { getProductColorHex, isLightColor } from '@/lib/colors';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { useLanguage } from '@/lib/i18n';
+import { productNames } from '@/lib/product-name';
 import { CardSizesRow, CardWhatsAppButton } from './ProductCardMeta';
 
 export interface Product {
@@ -46,11 +48,17 @@ export function ProductCard({
   eager = false,
 }: ProductCardProps) {
   const { settings } = useSiteSettings();
+  const { language } = useLanguage();
+  const names = productNames(product, language);
   const wishlistEnabled = settings.enable_wishlist !== 'false';
   const [isHovered, setIsHovered] = useState(false);
   // The hover-swap second image is only fetched after the first real hover/
   // focus, so mobile shoppers (who never hover) don't download it at all.
   const [hasHovered, setHasHovered] = useState(false);
+  // Second image is revealed only once it has really loaded; until then
+  // (or if it fails) the main image stays visible, never a blank card.
+  const [secondaryReady, setSecondaryReady] = useState(false);
+  const [secondaryFailed, setSecondaryFailed] = useState(false);
   const [isWishlistedLocal, setIsWishlistedLocal] = useState(isWishlistProp);
 
   const mainImage = product.images[0]?.url || '/placeholder-product.png';
@@ -129,17 +137,20 @@ export function ProductCard({
         />
 
         {/* Secondary Image on Hover */}
-        {product.images.length > 1 && hasHovered && (
+        {product.images.length > 1 && hasHovered && !secondaryFailed && (
           <SmartImage
             src={secondaryImage}
             alt={product.nameAr || product.nameEn}
             fill
             fade={false}
             fetchPriority="low"
-            className={cn(
-              'object-cover transition-opacity duration-300',
-              isHovered ? 'opacity-100' : 'opacity-0'
+            onLoad={() => setSecondaryReady(true)}
+            onError={() => setSecondaryFailed(true)}
+            wrapperClassName={cn(
+              'bg-transparent pointer-events-none transition-opacity duration-300',
+              isHovered && secondaryReady ? 'opacity-100' : 'opacity-0'
             )}
+            className="object-cover"
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
         )}
@@ -203,17 +214,19 @@ export function ProductCard({
         {/* Category */}
         {product.category && (
           <p className="text-xs text-muted-foreground mb-1">
-            {product.category.nameEn}
+            {language === 'ar' ? product.category.nameAr || product.category.nameEn : product.category.nameEn || product.category.nameAr}
           </p>
         )}
 
         {/* Product Name */}
         <h3 className="font-medium text-foreground line-clamp-1 mb-1 group-hover:text-primary transition-colors">
-          {product.nameEn}
+          {names.primary}
         </h3>
-        <p className="text-sm text-muted-foreground line-clamp-1 mb-2 font-arabic" dir="rtl">
-          {product.nameAr}
-        </p>
+        {names.secondary && (
+          <p className="text-sm text-muted-foreground line-clamp-1 mb-2" dir={language === 'ar' ? 'ltr' : 'rtl'}>
+            {names.secondary}
+          </p>
+        )}
 
         {/* Rating */}
         {avgRating > 0 && (
