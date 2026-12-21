@@ -10,3 +10,4 @@ export function productNames(
     ? { primary: ar || en, secondary: ar && en ? en : '' }
     : { primary: en || ar, secondary: ar && en ? ar : '' };
 }
+
