@@ -13,7 +13,7 @@ export const SEO_BRAND = "ASTAR | أبو أنس";
 export const ORDERING_FACTS =
   "الدفع عند الاستلام، والتوصيل داخل الإسكندرية 50 جنيهًا، وشحن باقي المحافظات يُحدد عند تأكيد الطلب.";
 
-export const HOME_TITLE = "عبايات وإدناء ونقاب وملابس محجبات في الإسكندرية";
+export const HOME_TITLE = "استار | أبو أنس لملابس المحجبات";
 export const HOME_DESCRIPTION =
   "استار أبو أنس (استار حجاب) — أبو أنس لملابس المحجبات في الإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة. " +
   ORDERING_FACTS;

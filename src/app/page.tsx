@@ -335,14 +335,14 @@ export async function generateMetadata({
   const url = `${origin}/`;
   const image = await getShareImage();
   return {
-    title: { absolute: `${HOME_TITLE} | ${brand}` },
+    title: { absolute: HOME_TITLE },
     description: HOME_DESCRIPTION,
     keywords: [
       "عبايات", "عبايات الإسكندرية", "إدناء", "نقاب", "فساتين محتشمة",
       "ملابس محجبات", "حجاب", "الدفع عند الاستلام", "أبو أنس", "ASTAR", "استار أبو أنس", "استار حجاب", "أبو أنس لملابس المحجبات", "ASTAR Hijab",
     ],
     alternates: { canonical: url },
-    ...social(origin, `${HOME_TITLE} | ${brand}`, HOME_DESCRIPTION, url, image),
+    ...social(origin, HOME_TITLE, HOME_DESCRIPTION, url, image),
     robots: { index: true, follow: true },
   };
 }
