@@ -203,6 +203,8 @@ interface MultiImageUploaderProps {
   folder?: string
   maxImages?: number
   cleanupOnUnmount?: boolean
+  /** Reports upload start/end so the form can block saving mid-upload. */
+  onUploadingChange?: (uploading: boolean) => void
 }
 
 export function MultiImageUploader({
@@ -211,6 +213,7 @@ export function MultiImageUploader({
   folder = 'products',
   maxImages = MAX_PRODUCT_IMAGES,
   cleanupOnUnmount = false,
+  onUploadingChange,
 }: MultiImageUploaderProps) {
   const { toast } = useToast()
   const [uploading, setUploading] = React.useState(false)
@@ -253,24 +256,28 @@ export function MultiImageUploader({
     const selected = files.slice(0, room)
     const skipped = files.length - selected.length
     setUploading(true)
-    const uploaded: string[] = []
+    onUploadingChange?.(true)
+    let added = 0
     const failures: string[] = []
     let animated = false
     // Sequential: preserves selection order and avoids state races.
+    // Each image is appended to form state as soon as ITS upload finishes,
+    // not after the whole batch — a save/tab-switch mid-batch can no longer
+    // silently drop the images that already uploaded.
     for (const file of selected) {
       const invalid = validateImageFile(file, folder)
       if (invalid) { failures.push(`${file.name}: ${invalid}`); continue }
       try {
         const url = await uploadImage(file, folder)
         sessionUploads.current.push(url)
-        uploaded.push(url)
+        added += appendImages([url])
         if (isAnimated(file)) animated = true
       } catch (err) {
         failures.push(`${file.name}: ${err instanceof Error ? err.message : 'فشل الرفع'}`)
       }
     }
-    const added = appendImages(uploaded)
     setUploading(false)
+    onUploadingChange?.(false)
     if (added > 0) {
       toast({
         title: 'تم الرفع',

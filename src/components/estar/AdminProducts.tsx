@@ -189,6 +189,12 @@ export function AdminProducts() {
   const [editDialog, setEditDialog] = React.useState<Product | null>(null)
   const [addDialog, setAddDialog] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
+  // Count of image uploaders currently uploading; saving is blocked until
+  // every upload lands in form state, so no image is silently dropped.
+  const [pendingUploads, setPendingUploads] = React.useState(0)
+  const handleUploadingChange = React.useCallback((uploading: boolean) => {
+    setPendingUploads(prev => Math.max(0, prev + (uploading ? 1 : -1)))
+  }, [])
   const [operationLoading, setOperationLoading] = React.useState<string | null>(null)
   const [page, setPage] = React.useState(1)
   const [totalPages, setTotalPages] = React.useState(1)
@@ -209,7 +215,7 @@ export function AdminProducts() {
     // Shared images shown for every colour (and for products with no colours)
     images: [] as { url: string; alt?: string }[],
     // Each colour keeps its own hex AND its own image collection
-    colors: [] as { name: string; hex: string; images: { url: string; alt?: string }[] }[],
+    colors: [] as { id: string; name: string; hex: string; images: { url: string; alt?: string }[] }[],
     sizes: [] as { name: string; quantity: number; available: boolean }[],
     // Quantity per colour x size cell, key `${color}|${size}` ('' = none).
     stock: {} as Record<string, number>,
@@ -609,13 +615,13 @@ export function AdminProducts() {
       toast({ title: 'خطأ', description: err instanceof Error ? err.message : 'فشل تحميل أحدث بيانات المنتج', variant: 'destructive' })
       return
     }
-    const uniqueColors = new Map<string, { name: string; hex: string; images: { url: string; alt?: string }[] }>()
+    const uniqueColors = new Map<string, { id: string; name: string; hex: string; images: { url: string; alt?: string }[] }>()
     const uniqueSizes = new Map<string, { name: string; quantity: number; available: boolean }>()
     const stock: Record<string, number> = {}
     const variantMeta: Record<string, { id?: string; price?: number | null; available?: boolean }> = {}
     product.variants?.forEach(variant => {
       if (variant.color && !uniqueColors.has(variant.color)) {
-        uniqueColors.set(variant.color, { name: variant.color, hex: getProductColorHex(variant), images: [] })
+        uniqueColors.set(variant.color, { id: `color-${uniqueColors.size}-${variant.color}`, name: variant.color, hex: getProductColorHex(variant), images: [] })
       }
       if (variant.size && !uniqueSizes.has(variant.size)) {
         uniqueSizes.set(variant.size, { name: variant.size, quantity: 0, available: variant.available !== false })
@@ -696,7 +702,7 @@ export function AdminProducts() {
       return
     }
     // Normalise to uppercase hex and start with an empty image collection
-    setFormData({ ...formData, colors: [...formData.colors, { name, hex: normalizeHex(hex) || hex.toUpperCase(), images: [] }] })
+    setFormData(prev => ({ ...prev, colors: [...prev.colors, { id: `color-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name, hex: normalizeHex(hex) || hex.toUpperCase(), images: [] }] }))
     setNewColorName('')
     setNewColorHex('#000000')
   }
@@ -758,10 +764,12 @@ export function AdminProducts() {
   }
 
   // Update the image collection for a specific colour (Feature: per-colour images)
-  const handleColorImagesChange = (colorName: string, images: { url: string; alt?: string }[]) => {
+  // Keyed by the colour's stable client id, never its name: renaming a
+  // colour while its images upload can no longer orphan/misassign them.
+  const handleColorImagesChange = (colorId: string, images: { url: string; alt?: string }[]) => {
     setFormData(prev => ({
       ...prev,
-      colors: prev.colors.map(c => (c.name === colorName ? { ...c, images } : c)),
+      colors: prev.colors.map(c => (c.id === colorId ? { ...c, images } : c)),
     }))
   }
 
@@ -816,6 +824,10 @@ export function AdminProducts() {
   // Handle form submit
   const handleFormSubmit = async (e: React.FormEvent, isEdit: boolean, productId?: string) => {
     e.preventDefault()
+    if (pendingUploads > 0) {
+      toast({ title: 'استنى اكتمال رفع الصور', description: 'في صور لسه بتترفع، الحفظ هيفتح أول ما تخلص عشان مفيش صورة تضيع.', variant: 'destructive' })
+      return
+    }
 
     if (!validateForm()) {
       toast({
@@ -1889,10 +1901,11 @@ export function AdminProducts() {
                   </p>
                   <MultiImageUploader
                     value={formData.images}
-                    onChange={(images) => setFormData({ ...formData, images })}
+                    onChange={(images) => setFormData(prev => ({ ...prev, images }))}
                     folder="products"
                     cleanupOnUnmount
                     maxImages={MAX_PRODUCT_IMAGES}
+                    onUploadingChange={handleUploadingChange}
                   />
                   <p className="text-xs text-muted-foreground mt-2">
                     الحد الأقصى {MAX_PRODUCT_IMAGES} صور مستقلة للصور المشتركة.
@@ -1909,7 +1922,7 @@ export function AdminProducts() {
                       </span>
                     </div>
                     {formData.colors.map((color) => (
-                      <div key={color.name} className="rounded-lg border border-border bg-background p-3">
+                      <div key={color.id} className="rounded-lg border border-border bg-background p-3">
                         <div className="flex items-center gap-2 mb-3">
                           <span
                             className="w-4 h-4 rounded-full border border-gray-300"
@@ -1918,11 +1931,13 @@ export function AdminProducts() {
                           <span className="text-sm font-medium">{color.name}</span>
                         </div>
                         <MultiImageUploader
+                          key={color.id}
                           value={color.images}
-                          onChange={(images) => handleColorImagesChange(color.name, images)}
+                          onChange={(images) => handleColorImagesChange(color.id, images)}
                           folder="products"
                     cleanupOnUnmount
                           maxImages={MAX_PRODUCT_IMAGES}
+                          onUploadingChange={handleUploadingChange}
                         />
                       </div>
                     ))}
@@ -1940,7 +1955,7 @@ export function AdminProducts() {
               </Button>
               <Button
                 type="submit"
-                disabled={saving}
+                disabled={saving || pendingUploads > 0}
                 className="bg-primary hover:bg-primary/90 min-w-[120px]"
               >
                 {saving ? (
@@ -1948,6 +1963,8 @@ export function AdminProducts() {
                     <Loader2 className="h-4 w-4 ml-2 animate-spin" />
                     جاري الحفظ...
                   </>
+                ) : pendingUploads > 0 ? (
+                  'جاري رفع الصور...'
                 ) : editDialog ? (
                   'حفظ التغييرات'
                 ) : (

@@ -76,6 +76,7 @@ export function normalizeImages(
   if (images === undefined || images === null) return { rows: [] }
   if (!Array.isArray(images)) return { error: 'صور المنتج غير صالحة' }
   const rows: NormalizedImage[] = []
+  const seenUrls = new Set<string>()
   for (const [index, img] of (images as IncomingImage[]).entries()) {
     if (!img || typeof img.url !== 'string' || !img.url.trim()) {
       return { error: `رابط الصورة رقم ${index + 1} فارغ` }
@@ -86,9 +87,14 @@ export function normalizeImages(
     if (!isValidImageUrl(img.url)) {
       return { error: `رابط الصورة رقم ${index + 1} غير صالح، استخدم رابطًا يبدأ بـ https:// أو ارفع الصورة من الجهاز` }
     }
+    // Same URL twice (shared + a colour, or two colours) is one photo:
+    // keep the first assignment only so it never duplicates/misassigns.
+    const url = img.url.trim()
+    if (seenUrls.has(url)) continue
+    seenUrls.add(url)
     rows.push({
       ...(typeof img.id === 'string' && img.id ? { id: img.id } : {}),
-      url: img.url.trim(),
+      url,
       alt: typeof img.alt === 'string' ? img.alt : '',
       color: typeof img.color === 'string' && img.color.trim() ? img.color.trim() : null,
       position: index,
