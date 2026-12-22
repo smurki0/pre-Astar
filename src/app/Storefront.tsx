@@ -60,7 +60,6 @@ import {
   ChevronRight,
   Home as HomeIcon,
   User,
-  Shield,
   SlidersHorizontal,
   ChevronDown,
   Mail,

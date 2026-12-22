@@ -78,6 +78,15 @@ function categoryCopy(slug: string, nameAr: string): CategoryCopy {
         ORDERING_FACTS,
     };
   }
+  if (s.includes("new") || nameAr.includes("وصل حديث")) {
+    return {
+      phrase: `${nameAr || "وصل حديثاً"} لملابس المحجبات`,
+      intro:
+        `تصفحي منتجات ${nameAr} من ASTAR أبو أنس في الإسكندرية، مع المقاسات والألوان ` +
+        "المتاحة موضحة في صفحة كل منتج. " +
+        ORDERING_FACTS,
+    };
+  }
   if (s.includes("hijab") || nameAr.includes("حجاب")) {
     return {
       phrase: "حجاب وملابس محجبات",
