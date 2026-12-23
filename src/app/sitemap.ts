@@ -28,7 +28,7 @@ const xmlLoc = (url: string) => url.replace(/&/g, '&amp;')
  * 2026-12-19: favicon/identity fix, brand/services section, winter theme,
  * per-product meta descriptions.
  */
-const SITE_CONTENT_UPDATED = new Date('2026-12-22T00:00:00.000Z')
+const SITE_CONTENT_UPDATED = new Date('2026-12-23T00:00:00.000Z')
 
 const maxDate = (a: Date, b: Date) => (a.getTime() >= b.getTime() ? a : b)
 

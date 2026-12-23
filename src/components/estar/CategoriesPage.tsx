@@ -102,11 +102,11 @@ export function CategoriesPage() {
               {winter ? <Snowflake className="h-7 w-7" /> : <LayoutGrid className="h-7 w-7" />}
             </span>
             <h1 className="text-3xl font-serif font-bold text-foreground sm:text-4xl">
-              {isAr ? 'التصنيفات' : 'Categories'}
+              {isAr ? 'تصنيفات ملابس المحجبات' : 'Categories'}
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
               {isAr
-                ? 'تصفحي تصنيفات العبايات والإدناء والنقاب والفساتين المحتشمة من ASTAR أبو أنس في الإسكندرية، والدفع عند الاستلام والتوصيل داخل الإسكندرية 50 جنيهًا.'
+                ? 'تصفحي العبايات والإدناء والنقاب والبالطو الشتوي من استار أبو أنس في الإسكندرية، والدفع عند الاستلام والتوصيل داخل الإسكندرية 50 جنيهًا.'
                 : 'Browse abayas, ednaa, niqab and modest dresses from ASTAR Abu Anas in Alexandria, with cash on delivery.'}
             </p>
           </motion.div>

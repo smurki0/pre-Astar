@@ -261,8 +261,8 @@ export async function generateMetadata({
   }
 
   if (view === "categories") {
-    const title = `تصنيفات عبايات وإدناء ونقاب وفساتين محتشمة | ${brand}`;
-    const description = `تصفحي تصنيفات ${brand} في الإسكندرية: عبايات وإدناء ونقاب وفساتين محتشمة. ${ORDERING_FACTS}`;
+    const title = `عبايات وإدناء ونقاب للمحجبات في الإسكندرية | ${brand}`;
+    const description = `تصفحي تصنيفات ملابس المحجبات من ${brand} في الإسكندرية: عبايات وإدناء ونقاب وبالطو شتوي طويل. ${ORDERING_FACTS}`;
     const url = buildStoreUrl(origin, "categories");
     const image = await getShareImage();
     return {
@@ -368,7 +368,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
         listingSchema = JSON.stringify({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "تصنيفات عبايات وإدناء ونقاب وفساتين محتشمة",
+          name: "عبايات وإدناء ونقاب للمحجبات في الإسكندرية",
           url: buildStoreUrl(origin, "categories"),
           mainEntity: {
             "@type": "ItemList",
