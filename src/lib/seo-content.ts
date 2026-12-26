@@ -119,15 +119,11 @@ export function categoryDescription(
   productCount?: number,
   adminDescription?: string | null,
 ): string {
-  // Niqab: the stored admin description is broken (starts «جموعة» and lacks
-  // brand/COD/delivery), so the approved wording wins over the stored value.
-  if (slug.toLowerCase().includes("niqab") || nameAr.includes("نقاب")) {
-    const count = productCount && productCount > 0 ? productCount : 1;
-    return `تسوقي نقاب للمحجبات (${count} منتج متاح) من ASTAR | أبو أنس في الإسكندرية. مجموعة نقابات بخامات مريحة وتصاميم عملية تجمع بين الاحتشام والأناقة. الدفع عند الاستلام، والتوصيل داخل الإسكندرية 50 جنيهًا.`;
-  }
   const admin = (adminDescription || "").replace(/\s+/g, " ").trim();
   // A real admin-written description wins; the template only fills the gap.
-  if (admin.length >= 40) return admin.length <= 160 ? admin : `${admin.slice(0, 159).trimEnd()}…`;
+  // Admin text is allowed up to 200 chars so a complete approved description
+  // (brand + ordering facts) is not truncated mid-sentence.
+  if (admin.length >= 40) return admin.length <= 200 ? admin : `${admin.slice(0, 199).trimEnd()}…`;
   const count =
     productCount && productCount > 0 ? ` (${productCount} منتج متاح)` : "";
   const text = `تسوقي ${categoryCopy(slug, nameAr).phrase}${count} من ${SEO_BRAND} في الإسكندرية. ${ORDERING_FACTS}`;
