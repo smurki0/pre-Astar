@@ -338,8 +338,6 @@ export function ProductFilters({ onFilterChange, initialCategory, className }: P
           }
           setCategories(
             all
-              // Hide empty categories until they have products.
-              .filter((cat: Category) => (cat._count?.products ?? 0) > 0)
               .map((cat: Category) => ({
                 id: cat.id,
                 nameEn: cat.nameEn,

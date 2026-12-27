@@ -33,7 +33,7 @@ interface CategoriesSectionProps {
 export function CategoriesSection({
   title = 'Shop by Category',
   titleAr = 'تسوقي حسب الفئة',
-  limit = 6,
+  limit = 24,
 }: CategoriesSectionProps) {
   const { language } = useLanguage();
   const isAr = language === 'ar';
@@ -54,10 +54,10 @@ export function CategoriesSection({
         const response = await csrfFetch('/api/categories');
         if (!response.ok) throw new Error('Failed to fetch categories');
         const data = await response.json();
-        const stocked = (Array.isArray(data) ? data : []).filter(
-          (c: Category) => (c._count?.products ?? 0) > 0
-        );
-        if (!cancelled) setCategories(stocked.slice(0, limit));
+        // Active categories show even before products are added, so a
+        // category created in admin appears immediately (count 0 shown).
+        const visible = Array.isArray(data) ? data : [];
+        if (!cancelled) setCategories(visible.slice(0, limit));
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'An error occurred');
       } finally {

@@ -279,7 +279,7 @@ function HomePage({ navigateTo }: { navigateTo: (view: ViewType, params?: Record
         titleAr="منتجات مميزة" 
         limit={featuredProductsCount} 
       />
-      <CategoriesSection title="Shop by Category" titleAr="تسوقي حسب الفئة" limit={6} />
+      <CategoriesSection title="Shop by Category" titleAr="تسوقي حسب الفئة" limit={24} />
       {/* Brand + services: who ASTAR | أبو أنس is and how ordering works */}
       <BrandServicesSection navigateTo={navigateTo} />
       {showTestimonials && (
@@ -325,7 +325,6 @@ function ShopPage({
         if (cancelled || !Array.isArray(data)) return
         setChipCategories(
           data
-            .filter((c: { _count?: { products?: number } }) => (c._count?.products ?? 0) > 0)
             .map((c: { id: string; slug: string; nameAr: string; descriptionAr?: string | null }) => ({ id: c.id, slug: c.slug, nameAr: c.nameAr, descriptionAr: c.descriptionAr }))
         )
       })

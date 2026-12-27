@@ -47,11 +47,8 @@ export function CategoriesPage() {
         if (!response.ok) throw new Error('Failed to fetch categories')
         const data = await response.json()
         if (cancelled) return
-        // Only categories that actually have products are worth browsing.
-        const stocked = (Array.isArray(data) ? data : []).filter(
-          (c: Category) => (c._count?.products ?? 0) > 0,
-        )
-        setCategories(stocked)
+        // Active categories show even with 0 products yet.
+        setCategories(Array.isArray(data) ? data : [])
       } catch {
         if (!cancelled) setError(true)
       } finally {
