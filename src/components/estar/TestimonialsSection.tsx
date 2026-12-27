@@ -134,8 +134,8 @@ export function TestimonialsSection({
     return () => clearInterval(interval);
   }, [api, testimonials.length]);
 
-  // No real reviews yet: hide the section instead of advertising that.
-  if (!loading && testimonials.length === 0) {
+  // Render nothing until real approved reviews exist: no heading/skeleton flash.
+  if (loading || testimonials.length === 0) {
     return null;
   }
 
@@ -152,35 +152,6 @@ export function TestimonialsSection({
           </p>
         </div>
 
-        {/* Loading State */}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 max-w-5xl mx-auto">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Card key={i} className="border-0 shadow-sm">
-                <CardContent className="p-6">
-                  <div className="h-8 w-8 bg-muted animate-pulse rounded mb-4" />
-                  <div className="flex gap-0.5 mb-4">
-                    {Array.from({ length: 5 }).map((_, j) => (
-                      <div key={j} className="h-4 w-4 bg-muted animate-pulse rounded" />
-                    ))}
-                  </div>
-                  <div className="space-y-2 mb-4">
-                    <div className="h-4 w-full bg-muted animate-pulse rounded" />
-                    <div className="h-4 w-3/4 bg-muted animate-pulse rounded" />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 bg-muted animate-pulse rounded-full" />
-                    <div className="space-y-1">
-                      <div className="h-4 w-24 bg-muted animate-pulse rounded" />
-                      <div className="h-3 w-16 bg-muted animate-pulse rounded" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          /* Testimonials Carousel */
           <div className="relative max-w-5xl mx-auto">
             <Carousel
               setApi={setApi}
@@ -237,7 +208,6 @@ export function TestimonialsSection({
               ))}
             </div>
           </div>
-        )}
       </div>
     </section>
   );
@@ -308,41 +278,7 @@ function TestimonialCard({ testimonial }: TestimonialCardProps) {
   );
 }
 
-// Skeleton for loading state
+// Kept for import compatibility: never render a testimonials skeleton.
 export function TestimonialsSectionSkeleton() {
-  return (
-    <section className="py-12 md:py-16 bg-gradient-to-b from-background to-muted/30">
-      <div className="container px-4 md:px-8">
-        <div className="text-center mb-8 md:mb-12">
-          <div className="h-8 w-64 bg-muted animate-pulse rounded mx-auto" />
-          <div className="h-6 w-48 bg-muted animate-pulse rounded mx-auto mt-2" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="border-0 shadow-sm">
-              <CardContent className="p-6">
-                <div className="h-8 w-8 bg-muted animate-pulse rounded mb-4" />
-                <div className="flex gap-0.5 mb-4">
-                  {Array.from({ length: 5 }).map((_, j) => (
-                    <div key={j} className="h-4 w-4 bg-muted animate-pulse rounded" />
-                  ))}
-                </div>
-                <div className="space-y-2 mb-4">
-                  <div className="h-4 w-full bg-muted animate-pulse rounded" />
-                  <div className="h-4 w-3/4 bg-muted animate-pulse rounded" />
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 bg-muted animate-pulse rounded-full" />
-                  <div className="space-y-1">
-                    <div className="h-4 w-24 bg-muted animate-pulse rounded" />
-                    <div className="h-3 w-16 bg-muted animate-pulse rounded" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  return null;
 }
