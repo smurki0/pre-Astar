@@ -5,3 +5,5 @@
 UPDATE "Category" SET "active" = false, "updatedAt" = NOW()
 WHERE "slug" IN ('hijabs', 'winter', 'accessories')
   AND NOT EXISTS (SELECT 1 FROM "Product" p WHERE p."categoryId" = "Category"."id");
+
+-- redeploy after Prisma advisory lock P1002
