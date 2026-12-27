@@ -120,9 +120,9 @@ export function CategoriesPage() {
             aria-busy="true"
             aria-label={isAr ? 'جاري تحميل التصنيفات' : 'Loading categories'}
           >
-            {Array.from({ length: 8 }).map((_, i) => (
+            {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="overflow-hidden rounded-2xl border border-border/60 bg-card">
-                <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                <Skeleton className="aspect-[3/4] w-full rounded-none" />
                 <div className="space-y-2 p-4">
                   <Skeleton className="h-4 w-2/3" />
                   <Skeleton className="h-3 w-1/3" />
@@ -198,6 +198,12 @@ export function CategoriesPage() {
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {categories.map((category, index) => (
+              <div
+                key={category.id}
+                className={cn(
+                  categories.length % 2 === 1 && index === categories.length - 1 && 'col-span-2 md:col-span-1',
+                )}
+              >
               <CategoryCard
                 key={category.id}
                 category={category}
@@ -206,6 +212,7 @@ export function CategoriesPage() {
                 winter={winter}
                 reduceMotion={!!reduceMotion}
               />
+              </div>
             ))}
           </div>
         )}
@@ -229,7 +236,14 @@ function CategoryCard({
 }) {
   const [imageError, setImageError] = React.useState(false)
   const name = isAr ? category.nameAr || category.nameEn : category.nameEn || category.nameAr
-  const description = isAr ? category.descriptionAr : category.descriptionEn
+  const description =
+    category.slug.toLowerCase() === 'niqab'
+      ? isAr
+        ? 'نقابات بخامات مريحة وتصاميم عملية للاستخدام اليومي'
+        : 'Comfortable niqabs in practical everyday designs'
+      : isAr
+        ? category.descriptionAr
+        : category.descriptionEn
   const count = category._count?.products ?? 0
   const showImage = Boolean(category.image) && !imageError
 
@@ -251,7 +265,7 @@ function CategoryCard({
             : 'border-[#b98a8a]/25 hover:border-[#b98a8a]/60 focus-visible:ring-[#b98a8a]',
         )}
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <div className="relative aspect-[3/4] overflow-hidden bg-muted">
           {showImage ? (
             <SmartImage
               src={category.image as string}

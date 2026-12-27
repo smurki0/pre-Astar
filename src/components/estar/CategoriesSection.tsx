@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { SmartImage } from './SmartImage';
-import { ArrowRight, Moon, Sparkle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Moon, Sparkle } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -32,6 +33,8 @@ export function CategoriesSection({
   titleAr = 'تسوقي حسب الفئة',
   limit = 6,
 }: CategoriesSectionProps) {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -73,11 +76,11 @@ export function CategoriesSection({
       <div className="container mx-auto px-4 md:px-8">
         {/* Section Header */}
         <div className="text-center mb-8 md:mb-12">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-            {title}
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground font-arabic" dir={isAr ? 'rtl' : 'ltr'}>
+            {isAr ? titleAr : title}
           </h2>
-          <p className="text-lg md:text-xl text-muted-foreground mt-1 font-arabic" dir="rtl">
-            {titleAr}
+          <p className="text-base md:text-lg text-muted-foreground mt-1" dir={isAr ? 'ltr' : 'rtl'}>
+            {isAr ? title : titleAr}
           </p>
         </div>
 
@@ -93,11 +96,18 @@ export function CategoriesSection({
           )}
         >
           {loading
-            ? Array.from({ length: limit }).map((_, i) => (
+            ? Array.from({ length: Math.min(limit, 5) }).map((_, i) => (
                 <CategoryCardSkeleton key={i} />
               ))
-            : categories.map((category) => (
-                <CategoryCard key={category.id} category={category} />
+            : categories.map((category, index) => (
+                <div
+                  key={category.id}
+                  className={cn(
+                    categories.length % 2 === 1 && index === categories.length - 1 && 'col-span-2 md:col-span-1'
+                  )}
+                >
+                  <CategoryCard category={category} wide={categories.length % 2 === 1 && index === categories.length - 1} />
+                </div>
               ))}
         </div>
 
@@ -121,9 +131,12 @@ export function CategoriesSection({
 
 interface CategoryCardProps {
   category: Category;
+  wide?: boolean;
 }
 
-function CategoryCard({ category }: CategoryCardProps) {
+function CategoryCard({ category, wide = false }: CategoryCardProps) {
+  const { language } = useLanguage();
+  const isAr = language === 'ar';
   const [isHovered, setIsHovered] = useState(false);
   const [imageError, setImageError] = useState(false);
 
@@ -138,12 +151,12 @@ function CategoryCard({ category }: CategoryCardProps) {
     >
       <Card className="relative gap-0 overflow-hidden border-0 py-0 shadow-sm hover:shadow-lg transition-all duration-300 bg-card">
         {/* Image Container */}
-        <div className="relative aspect-square overflow-hidden">
+        <div className={cn("relative overflow-hidden", wide ? "aspect-[16/10] md:aspect-[3/4]" : "aspect-[3/4]")}>
           {showImage ? (
             <SmartImage
               src={category.image as string}
               onError={() => setImageError(true)}
-              alt={category.nameAr || category.nameEn}
+              alt={isAr ? category.nameAr || category.nameEn : category.nameEn || category.nameAr}
               fill
               className={cn(
                 'object-cover transition-transform duration-500',
@@ -176,10 +189,10 @@ function CategoryCard({ category }: CategoryCardProps) {
         {/* Content */}
         <CardContent className={cn("absolute bottom-0 left-0 right-0 p-4 pb-5 pe-14", showImage ? "text-white" : "text-[#4a2430] dark:text-white")}>
           <h3 className={cn("font-arabic text-base font-semibold leading-snug line-clamp-1 md:text-lg", showImage ? "text-[#f3e9dc]" : "category-placeholder__title text-[#4a2430] dark:text-[#f3e9dc]")} dir="rtl">
-            {category.nameAr}
+            {isAr ? category.nameAr : category.nameEn || category.nameAr}
           </h3>
           {category._count && (
-            <p className={cn("mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 backdrop-blur-sm", showImage ? "bg-black/45 text-[#e8c987] ring-[#d9b45c]/40" : "category-placeholder__count bg-white/60 text-[#7c4049] ring-[#8a4b57]/30 dark:bg-black/45 dark:text-[#e8c987] dark:ring-[#d9b45c]/40")} dir="rtl">
+            <p className={cn("mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 backdrop-blur-sm", showImage ? "category-count bg-black/45 text-[#e8c987] ring-[#d9b45c]/40" : "category-placeholder__count bg-white/60 text-[#7c4049] ring-[#8a4b57]/30 dark:bg-black/45 dark:text-[#e8c987] dark:ring-[#d9b45c]/40")} dir="rtl">
               {category._count.products} منتج
             </p>
           )}
@@ -187,11 +200,11 @@ function CategoryCard({ category }: CategoryCardProps) {
           {/* Arrow indicator */}
           <div
             className={cn(
-              'absolute right-4 top-1/2 -translate-y-1/2 transition-all duration-300',
-              isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
+              'absolute left-4 top-1/2 -translate-y-1/2 transition-all duration-300',
+              isHovered ? 'opacity-100 translate-x-0' : 'opacity-70 md:opacity-0 md:translate-x-2'
             )}
           >
-            <ArrowRight className="h-5 w-5 text-white" />
+            {isAr ? <ArrowLeft className="h-5 w-5 text-white" /> : <ArrowRight className="h-5 w-5 text-white" />}
           </div>
         </CardContent>
       </Card>
@@ -202,7 +215,7 @@ function CategoryCard({ category }: CategoryCardProps) {
 function CategoryCardSkeleton() {
   return (
     <Card className="overflow-hidden border-0 shadow-sm">
-      <div className="relative aspect-square">
+      <div className="relative aspect-[3/4]">
         <Skeleton className="w-full h-full" />
       </div>
       <CardContent className="p-4">

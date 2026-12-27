@@ -1062,6 +1062,12 @@ html[data-winter='true'].dark .category-placeholder__count {
   color: #bae6fd !important;
   --tw-ring-color: rgba(125, 211, 252, 0.45) !important;
 }
+/* Category count badge on photo cards: icy in winter, not evening gold. */
+html[data-winter='true'] .category-count {
+  background-color: rgba(5, 18, 32, 0.55) !important;
+  color: #bae6fd !important;
+  --tw-ring-color: rgba(125, 211, 252, 0.45) !important;
+}
 /* Hero base wash: icy navy in winter-dark instead of burgundy. */
 html[data-winter='true'].dark .hero-base-gradient {
   background-image: linear-gradient(135deg, #0d2f4f 0%, #081a2e 55%, #040c16 100%) !important;
