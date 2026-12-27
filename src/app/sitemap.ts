@@ -28,7 +28,7 @@ const xmlLoc = (url: string) => url.replace(/&/g, '&amp;')
  * 2026-12-19: favicon/identity fix, brand/services section, winter theme,
  * per-product meta descriptions.
  */
-const SITE_CONTENT_UPDATED = new Date('2026-12-27T00:00:00.000Z')
+const SITE_CONTENT_UPDATED = new Date('2026-12-28T00:00:00.000Z')
 
 const maxDate = (a: Date, b: Date) => (a.getTime() >= b.getTime() ? a : b)
 
@@ -58,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       db.category.findMany({
         // Only categories that actually contain active products; empty
         // categories (hijabs/accessories/new-arrivals) are thin pages.
-        where: { products: { some: { active: true } } },
+        where: { active: true, OR: [{ products: { some: { active: true } } }, { additionalProducts: { some: { active: true } } }] },
         select: { slug: true, updatedAt: true },
         orderBy: { updatedAt: 'desc' },
         take: 1000,

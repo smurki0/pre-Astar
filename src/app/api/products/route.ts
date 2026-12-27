@@ -37,12 +37,13 @@ export async function GET(request: NextRequest) {
           select: { id: true }
         });
         
-        if (categoryRecords.length > 0) {
-          where.categoryId = { in: categoryRecords.map(c => c.id) };
-        } else {
-          // If no categories found, try using them as IDs directly
-          where.categoryId = { in: categorySlugs };
-        }
+        const ids = categoryRecords.length > 0 ? categoryRecords.map(c => c.id) : categorySlugs;
+        // Primary category OR an additional category (e.g. the winter coat
+        // lives in new-arrivals and also shows under winter).
+        where.AND = [{ OR: [
+          { categoryId: { in: ids } },
+          { additionalCategories: { some: { id: { in: ids } } } },
+        ] }];
       }
     }
     

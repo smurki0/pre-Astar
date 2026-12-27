@@ -87,6 +87,15 @@ function categoryCopy(slug: string, nameAr: string): CategoryCopy {
         ORDERING_FACTS,
     };
   }
+  if (s.includes("winter") || nameAr.includes("شتوي")) {
+    return {
+      phrase: "ملابس شتوية للمحجبات",
+      intro:
+        "ملابس شتوية للمحجبات من ASTAR أبو أنس في الإسكندرية: بالطو شتوي طويل " +
+        "بكابيشو وأطقم شتوية دافئة، مع المقاسات والألوان المتاحة في صفحة كل منتج. " +
+        ORDERING_FACTS,
+    };
+  }
   if (s.includes("hijab") || nameAr.includes("حجاب")) {
     return {
       phrase: "حجاب وملابس محجبات",

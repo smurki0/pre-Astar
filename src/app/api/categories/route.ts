@@ -7,7 +7,7 @@ async function listCategories(includeInactive: boolean) {
   const categories = await db.category.findMany({
     where: includeInactive ? {} : { active: true },
     include: {
-      _count: { select: { products: { where: { active: true } } } },
+      _count: { select: { products: { where: { active: true } }, additionalProducts: { where: { active: true } } } },
       children: { select: { id: true, _count: { select: { products: { where: { active: true } } } } } },
     },
     orderBy: [{ order: 'asc' }, { nameEn: 'asc' }],
@@ -16,7 +16,7 @@ async function listCategories(includeInactive: boolean) {
   // subcategories is not shown as empty.
   return categories.map((c) => ({
     ...c,
-    _count: { products: c._count.products + c.children.reduce((sum, ch) => sum + ch._count.products, 0) },
+    _count: { products: c._count.products + c._count.additionalProducts + c.children.reduce((sum, ch) => sum + ch._count.products, 0) },
   }));
 }
 

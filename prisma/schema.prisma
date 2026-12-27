@@ -81,6 +81,7 @@ model Category {
   parent        Category?  @relation("CategoryToCategory", fields: [parentId], references: [id])
   children      Category[] @relation("CategoryToCategory")
   products      Product[]
+  additionalProducts Product[] @relation("ProductAdditionalCategories")
 }
 
 model ContactMessage {
@@ -211,6 +212,7 @@ model Product {
   cartItems     CartItem[]
   orderItems    OrderItem[]
   category      Category         @relation(fields: [categoryId], references: [id])
+  additionalCategories Category[] @relation("ProductAdditionalCategories")
   images        ProductImage[]
   variants      ProductVariant[]
   reviews       Review[]

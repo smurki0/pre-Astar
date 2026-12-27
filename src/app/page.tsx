@@ -78,7 +78,7 @@ const getCategory = cache(async (slug: string) => {
         descriptionAr: true,
         descriptionEn: true,
         image: true,
-        _count: { select: { products: { where: { active: true } } } },
+        _count: { select: { products: { where: { active: true } }, additionalProducts: { where: { active: true } } } },
         products: {
           where: { active: true },
           select: { images: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 1 } },
@@ -138,7 +138,7 @@ const getListingProducts = cache(async (categorySlug?: string) => {
 const getListingCategories = cache(async () => {
   try {
     return await db.category.findMany({
-      where: { active: true, products: { some: { active: true } } },
+      where: { active: true, OR: [{ products: { some: { active: true } } }, { additionalProducts: { some: { active: true } } }] },
       select: { nameAr: true, slug: true },
       orderBy: [{ order: "asc" }, { nameEn: "asc" }],
       take: 50,
@@ -242,7 +242,7 @@ export async function generateMetadata({
       ? categoryTitle(cat.slug, cat.nameAr || cat.nameEn)
       : `متجر عبايات وإدناء ونقاب وملابس محجبات | ${brand}`;
     const description = cat
-      ? categoryDescription(cat.slug, cat.nameAr || cat.nameEn, cat._count.products, cat.descriptionAr)
+      ? categoryDescription(cat.slug, cat.nameAr || cat.nameEn, cat._count.products + cat._count.additionalProducts, cat.descriptionAr)
       : `تسوقي كل منتجات ${brand}: عبايات وإدناء ونقاب وفساتين محتشمة في الإسكندرية. ${ORDERING_FACTS}`;
     const url = buildStoreUrl(origin, "shop", category ? { category: category.toLowerCase() } : undefined);
     const image =
