@@ -27,7 +27,7 @@ const xmlLoc = (url: string) => url.replace(/&/g, '&amp;')
  * ignore lastmod) and never a future date.
  * 2026-12-19: favicon/identity fix, brand/services section, winter theme,
  * per-product meta descriptions.
- * 2026-12-28: winter category visible with coat.
+ * 2026-12-28: winter category visible with coat (retry).
  */
 const SITE_CONTENT_UPDATED = new Date('2026-12-28T00:00:00.000Z')
 
